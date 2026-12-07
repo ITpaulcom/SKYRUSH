@@ -385,6 +385,13 @@ button.pill{cursor:pointer;font:inherit;font-weight:700;color:var(--ink)}
 #home .wrap{width:auto;max-width:calc(var(--wmax, 480px) + 24px);padding-left:12px;padding-right:12px;margin-left:max(-12px, calc((100% - var(--wmax, 480px) - 24px) / 2));margin-right:max(-12px, calc((100% - var(--wmax, 480px) - 24px) / 2))}
 /* Tablet hochkant: Menüs mitwachsen lassen statt klein in der Mitte (Handy-Größe × 1,25 bzw. × 1,45) */
 @media (min-width:700px) and (min-height:940px) and (orientation:portrait){#home .wrap{zoom:1.25}.sheet{zoom:1.2}}
+/* Handy quer: wenig Höhe → Anzeige oben kompakter, damit die Figur nicht unter Zahlen und Duell-Chips verschwindet */
+@media (orientation:landscape) and (max-height:520px){
+  #game .hud .meters b{font-size:30px}#game .hud .meters span{font-size:12px}
+  #game .rushbar{height:12px;margin-top:2px;width:min(180px,28vw);border-width:2.5px}#game .rushbar span{font-size:8px}
+  #game .duelhud{margin-top:4px}#game .duelhud div{font-size:11px!important;padding:0 7px!important}
+  #game .powers{margin-top:4px}
+}
 @media (min-width:960px) and (min-height:1250px) and (orientation:portrait){#home .wrap{zoom:1.45}.sheet{zoom:1.35}}
 #home .wrap>.row>*{flex-shrink:1;min-width:0}
 #home .wrap>.row .pill{flex-shrink:0}
@@ -435,11 +442,11 @@ button.pill{cursor:pointer;font:inherit;font-weight:700;color:var(--ink)}
 .hud .meters span{font-size:14px;text-shadow:-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink),1px 1px 0 var(--ink)}
 .icon{width:48px;height:48px;padding:0;display:grid;place-items:center;font-size:18px;border-radius:14px}
 .rushbar{position:relative;align-self:center;width:min(220px,56vw);height:16px;margin-top:6px;border:3px solid var(--ink);border-radius:999px;background:rgba(255,248,236,.85);overflow:hidden}
-.rushbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#FF5A7A,#FFC83D,#3BE8A4,#38C6FF,#B25CFF);transition:width .2s}
+.rushbar i{position:absolute;inset:0;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#FF5A7A,#FFC83D,#3BE8A4,#38C6FF,#B25CFF);transition:transform .2s;will-change:transform}
 .rushbar span{position:absolute;inset:0;display:grid;place-items:center;font:700 10px/1 var(--mono);letter-spacing:.2em;color:var(--ink)}
-.rushbar.on{animation:rushPulse .5s ease-in-out infinite alternate}
+.rushbar.on{box-shadow:0 0 14px #FFC83D;animation:rushPulse .5s ease-in-out infinite alternate}
 .rushbar.full i{animation:none}
-@keyframes rushPulse{to{transform:scale(1.08);box-shadow:0 0 18px #FFC83D}}
+@keyframes rushPulse{to{transform:scale(1.08)}}
 .banner{position:fixed;left:50%;top:22%;width:94vw;max-width:640px;transform:translate(-50%,-50%) scale(.6);opacity:0;text-align:center;pointer-events:none;color:#fff;z-index:5}
 .banner b{display:block;font-size:clamp(30px,10.5vw,56px);overflow-wrap:anywhere;line-height:1;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
 .banner span{display:inline-block;margin-top:8px;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700}
@@ -1206,21 +1213,27 @@ function buzz(k = 'LIGHT') {
 
 // ================= Canvas & Kamera =================
 const cv = $('cv');
-let ctx = cv.getContext('2d');
+// undurchsichtig (alpha: false): Der Hintergrund füllt immer das ganze Bild → der Browser muss die Fläche nicht mit der Seite darunter mischen
+let ctx = cv.getContext('2d', { alpha: false });
 let colX = 0, colW = 0;   // sichtbare Spielspalte (genau ~3 Bahnen), auf breiten Bildschirmen zentriert
 let cw = 0, ch = 0, dpr = 1, S = 1, offX = 0, cam = 0, camX = C.START_LANE * C.LANE_W + C.LANE_W / 2, alpha = 1;
 // Qualität: startet hoch, wird automatisch reduziert, wenn das Gerät nicht flüssig hinterherkommt
 // Grafikstufe 0–3 (0 = volle Effekte, scharf · 1 = weniger Effekte · 2/3 = zusätzlich geringere Auflösung).
 // Wird pro Gerät gemerkt (nicht in der Cloud), damit langsame Geräte nicht bei jedem Start erst ruckeln.
 const GFX = [[2, false], [2, true], [1.5, true], [1, true]];
-let gfxLv = 0; try { gfxLv = Math.max(0, Math.min(3, +localStorage.getItem('sr_gfx') || 0)); } catch {}
+// Erster Start ohne gemerkte Stufe: Geräte mit sehr wenig Arbeitsspeicher (nur Chrome/Android meldet das) starten gleich eine Stufe niedriger
+let gfxLv = 0; try { const st = localStorage.getItem('sr_gfx'), mem = navigator.deviceMemory || 8; gfxLv = Math.max(0, Math.min(3, st !== null ? +st || 0 : mem <= 1 ? 2 : mem <= 2 ? 1 : 0)); } catch {}
 let quality = GFX[gfxLv][0], lowFx = GFX[gfxLv][1], sab = 0, frameNo = 0;
 const WSPR = new Map();   // vorgezeichnete Wolkenwand-Kacheln (siehe drawWalls)
 const MIN_VIEW = 330;   // Handy hochkant: ~2,75 Bahnen sichtbar → große, gut erkennbare Figuren
+// Bildpunkt-Budget: Tablets und Retina-Monitore hätten bei voller Schärfe 4–6 Mio. Bildpunkte je Bild → ruckelt auf schwacher Grafik.
+// Oberhalb von ~2,6 Mio. wird die Zeichenauflösung gedeckelt (Handys liegen darunter und bleiben gestochen scharf; Anzeige/Knöpfe sind HTML und immer scharf).
+const PX_BUDGET = 2.6e6;
 function layout() {
-  dpr = Math.min(quality, devicePixelRatio || 1);
+  dpr = Math.min(quality, devicePixelRatio || 1, Math.max(1, Math.sqrt(PX_BUDGET / Math.max(1, innerWidth * innerHeight))));
   cw = innerWidth; ch = innerHeight;
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  ctx.fillStyle = '#2A1B5C'; ctx.fillRect(0, 0, cv.width, cv.height);   // bis zum nächsten Bild: Grundfarbe statt Schwarz
   // Responsiv, immer bildschirmfüllend:
   //  • Maßstab nach Höhe (~720 Welteinheiten sichtbar) → gleiches Sprunggefühl auf allen Geräten
   //  • schmale Hochformat-Handys: mindestens ~2,75 Bahnen, dafür groß
@@ -2723,6 +2736,9 @@ const PLAT_COLORS = [['#3BE8A4', '#FFC83D', '#B98BFF', '#38C6FF'], ['#FF8FB1', '
 
 // Vorgerenderte Bilder (einmal zeichnen, danach nur noch kopieren → deutlich schneller)
 var SPR = new Map();
+// Schrift geladen? (erst dann dürfen Texte in fertige Bilder – sonst bliebe die Ersatzschrift hängen)
+let fontsOk = false;
+const fontsReady = () => fontsOk || (fontsOk = !!(document.fonts && document.fonts.check('700 22px "Space Grotesk"')));
 function spr(key, w, h, draw) {
   const k = `${key}|${Math.round(w)}|${Math.round(h)}|${dpr}`;
   let c = SPR.get(k);
@@ -2757,11 +2773,20 @@ function platSprite(type, side, top, w, h) {
   });
 }
 // Plattformfarben: im Übergang zwischen zwei Welten mischen sich die Farben beider Welten (je Plattform zufällig, aber fest)
+// Farbe und fertiges Bild je Plattform merken: beides ändert sich während ihres Lebens nicht (außer bei neuer Bildschirmgröße)
+const PL_SPR = new WeakMap();
+function platSide(pl) { const o = PL_SPR.get(pl); if (o && o.y === pl.y) return o.side; const side = PLAT_COLORS[platBiome(pl)][(pl.id * 7) % 4]; PL_SPR.set(pl, { y: pl.y, side, img: null, w: 0, d: 0 }); return side; }
+function platImg(pl, side, top, w, h) {
+  let o = PL_SPR.get(pl);
+  if (o && o.img && o.side === side && o.w === w && o.d === dpr) return o.img;
+  const img = platSprite(pl.type, side, top, w, h);
+  if (!o) PL_SPR.set(pl, o = { y: pl.y, side }); o.side = side; o.img = img; o.w = w; o.d = dpr; return img;
+}
 function platBiome(pl) { const [A, B, k] = biomeBlend(pl.y); return k > 0 && hash(pl.id * 131 + 7) < k ? B.base : A.base; }
 function drawPlatform(pl, t, tick) {
   const w = SZ.platW * S, h = SZ.platH * S, cxw = (pl.x ?? pl.lane) * C.LANE_W + C.LANE_W / 2, x = sx(cxw) - w / 2, y = sy(pl.y);
   if (y < -60 || y > ch + 40 || x > cw + 140 * S || x + w < -140 * S) return;
-  const [top, side] = PLAT[pl.type] || ['#FFFFFF', PLAT_COLORS[platBiome(pl)][(pl.id * 7) % 4]];
+  const pc = PLAT[pl.type], top = pc ? pc[0] : '#FFFFFF', side = pc ? pc[1] : platSide(pl);
   const bob = pl.bounce ? Math.sin(pl.bounce * 25) * pl.bounce * 14 : 0;
   if (pl.type === 'm') {
     // Schiene zur nächsten Bahn + Ankündigung kurz vor dem Losgleiten
@@ -2790,7 +2815,7 @@ function drawPlatform(pl, t, tick) {
   }
   let shake = 0;
   if (pl.type === 'c') shake = Math.sin(t * 30 + pl.id) * .8 * S;           // leichtes Zittern: wirkt wackelig
-  ctx.drawImage(platSprite(pl.type, side, top, w, h), x - 2 + shake, y - 2 + bob, w + 8, h + 10);
+  ctx.drawImage(platImg(pl, side, top, w, h), x - 2 + shake, y - 2 + bob, w + 8, h + 10);
   if (pl.type === 'c') {                                                   // „1×“-Plakette
     const bx = x + w - 6 * S, by = y - 8 * S;
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1B1240'; ctx.lineWidth = 2; rr(bx - 13 * S, by - 8 * S, 26 * S, 16 * S, 8 * S); ctx.fill(); ctx.stroke();
@@ -3369,13 +3394,16 @@ function drawEdgeFog(t) {
     const hidden = side < 0 ? visibleEdge < L - 30 : visibleEdge > Rr + 30;
     if (!hidden) continue;
     const w = 54, e = side < 0 ? L : Rr;
-    const g = ctx.createLinearGradient(e, 0, e - side * w, 0);
-    g.addColorStop(0, 'rgba(27,18,64,.35)'); g.addColorStop(1, 'rgba(27,18,64,0)');
-    ctx.fillStyle = g; ctx.fillRect(side < 0 ? L : Rr - w, 0, w, ch);
+    ctx.drawImage(spr('fog' + side, w, 4, g => { const gr = g.createLinearGradient(side < 0 ? 0 : w, 0, side < 0 ? w : 0, 0);
+      gr.addColorStop(0, 'rgba(27,18,64,.35)'); gr.addColorStop(1, 'rgba(27,18,64,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, 4); }), side < 0 ? L : Rr - w, 0, w, ch);
     if (G) {
       const a = .55 + .25 * Math.sin(t * 3), y = ch * .55, x = e - side * 16;
-      ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.font = '700 22px "Space Grotesk",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(side < 0 ? '‹' : '›', x, y - 14); ctx.font = '700 13px "Space Grotesk",sans-serif'; ctx.fillText('?', x, y + 8);
+      ctx.globalAlpha = a;
+      if (fontsReady()) ctx.drawImage(spr('fogq' + side, 30, 44, g => { g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '700 22px "Space Grotesk",sans-serif'; g.fillText(side < 0 ? '‹' : '›', 15, 14); g.font = '700 13px "Space Grotesk",sans-serif'; g.fillText('?', 15, 36); }), x - 15, y - 28, 30, 44);
+      else { ctx.fillStyle = '#fff'; ctx.font = '700 22px "Space Grotesk",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(side < 0 ? '‹' : '›', x, y - 14); ctx.font = '700 13px "Space Grotesk",sans-serif'; ctx.fillText('?', x, y + 8); }
+      ctx.globalAlpha = 1;
     }
   }
 }
@@ -3418,7 +3446,7 @@ function burst(x, y, cols, n, sp = 1) { for (let i = 0; i < n; i++) { const a = 
 function word(x, y, txt, col, size = 26) { words.push({ x, y, txt, col, size, t: 0 }); }
 function drawFx(dt) {
   for (const q of parts) { q.t += dt; q.vy += (q.sh === 'ring' ? -200 : 700) * dt; q.x += q.vx * dt; q.y += q.vy * dt; const k = 1 - q.t / q.life; if (k <= 0) continue; ctx.globalAlpha = k; if (q.sh) shapeAt(ctx, q.sh, q.x, q.y, q.r * (.4 + .6 * k), q.col, q.t); else { ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (.4 + .6 * k), 0, 7); ctx.fill(); } }
-  ctx.globalAlpha = 1; parts = parts.filter(q => q.t < q.life);
+  ctx.globalAlpha = 1; let pn = 0; for (const q of parts) if (q.t < q.life) parts[pn++] = q; parts.length = pn;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const w of words) {
     w.t += dt; const k = w.t / .9; if (k >= 1) continue;
@@ -3427,7 +3455,7 @@ function drawFx(dt) {
     ctx.lineWidth = 5; ctx.strokeStyle = '#1B1240'; ctx.strokeText(w.txt, w.x, w.y - k * 50);
     ctx.fillStyle = w.col; ctx.fillText(w.txt, w.x, w.y - k * 50);
   }
-  ctx.globalAlpha = 1; words = words.filter(w => w.t < .9);
+  ctx.globalAlpha = 1; let wn = 0; for (const w of words) if (w.t < .9) words[wn++] = w; words.length = wn;
 }
 function banner(big, small) { const el = $('banner'); el.style.top = $('game').classList.contains('induel') ? '31%' : ''; el.querySelector('b').textContent = big; el.querySelector('span').textContent = small; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
 function hintPill(txt) { const el = $('hintpill'); el.textContent = txt; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
@@ -3493,12 +3521,12 @@ function setGfx(lv) {
   try { localStorage.setItem('sr_gfx', String(lv)); } catch {}
 }
 function autoQuality(rawDt) {
-  if (!running || paused || sheetOpen || document.hidden || rawDt > .25) { smoothN = 0; return; }
+  if (!running || paused || sheetOpen || document.hidden || rawDt > .25 || window.__noAutoGfx) { smoothN = 0; return; }
   perfSum += rawDt; perfN++;
-  if (perfN < 120) return;
+  if (perfN < 90) return;                   // ~1,5 s: schneller reagieren, damit ein schwaches Gerät nicht lange ruckelt
   const avg = perfSum / perfN; perfN = 0; perfSum = 0;
-  if (avg > 1 / 45) {                       // unter ~45 fps → Schritt für Schritt entlasten
-    smoothN = 0; if (gfxLv < 3) { gfxDown = true; setGfx(gfxLv + 1); }
+  if (avg > 1 / 45) {                       // unter ~45 fps → entlasten; deutlich unter 30 fps → gleich zwei Stufen
+    smoothN = 0; if (gfxLv < 3) { gfxDown = true; setGfx(Math.min(3, gfxLv + (avg > 1 / 28 ? 2 : 1))); }
   } else if (avg < 1 / 57 && gfxLv > 0 && !gfxDown) {
     // läuft lange völlig flüssig (z. B. Gerät war beim letzten Mal nur kurz heiß) → eine Stufe zurück nach oben, höchstens einmal pro Start
     if (++smoothN >= 12) { smoothN = 0; gfxDown = true; setGfx(gfxLv - 1); }
@@ -3507,6 +3535,9 @@ function autoQuality(rawDt) {
 // Bildschleife: ein Fehler in einem einzelnen Bild darf das Spiel nie einfrieren – das nächste Bild kommt immer
 let frameErrs = 0;
 let lastDraw = 0;
+// Nur für Leistungsmessungen (window.__seg vor dem Laden gesetzt): Zeichenzeit je Abschnitt inkl. Rastern; im Spiel: null → kostet nichts
+const SEG = window.__seg || null;
+function seg(k) { if (!SEG) return; ctx.getImageData(0, 0, 1, 1); const n = performance.now(); SEG[k] = (SEG[k] || 0) + n - SEG._t; SEG._t = n; }
 function frame(t) {
   requestAnimationFrame(frame);
   if (window.__freeze) return;   // nur für Screenshots/Tests
@@ -3547,27 +3578,28 @@ function frameBody(t) {
     camX += (tx - camX) * (1 - Math.exp(-dt * 7));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (shakeT > 0 && !reduceMotion) { shakeT -= dt; ctx.translate((Math.random() - .5) * 14, (Math.random() - .5) * 14); }
-    drawBackground(now, world.maxY);
+    if (SEG) { ctx.getImageData(0, 0, 1, 1); SEG._t = performance.now(); SEG.n = (SEG.n || 0) + 1; }
+    drawBackground(now, world.maxY); seg('bg');
     const wide = colW < cw - 2;
     ctx.save(); if (wide) { ctx.beginPath(); ctx.rect(colX, -50, colW, ch + 100); ctx.clip(); }
     ctx.fillStyle = 'rgba(255,255,255,.07)';
     for (let l = 0; l < C.LANES; l++) { const lx = laneX(l); if (lx > -60 * S && lx < cw + 60 * S) ctx.fillRect(lx - 48 * S, 0, 96 * S, ch); }
-    drawWalls(now, dt, world, ix, iy);
+    seg('lanes'); drawWalls(now, dt, world, ix, iy); seg('walls');
     if (G) drawBestLine();
     for (const pl of world.plats) { if (pl.bounce) pl.bounce = Math.max(0, pl.bounce - dt); if (pl.hit >= 0) drawPlatform(pl, now, world.tick); }
-    drawDebris(dt);
+    seg('plats'); drawDebris(dt);
     for (const it of world.items) if (!it.got) (it.kind === 'coin' ? drawCoin : it.kind === 'gem' ? drawGem : drawPower)(it, now);
-    { const pp = world.p, tpx = sx((pp.ox + (pp.x - pp.ox) * alpha) * C.LANE_W + C.LANE_W / 2), tpy = sy(pp.oy + (pp.y - pp.oy) * alpha) - SZ.player * S; for (const o of world.obst) if (!o.dead) drawDrone(o, now, tpx, tpy); }
-    const p = world.p;
+    seg('items'); { const pp = world.p, tpx = sx((pp.ox + (pp.x - pp.ox) * alpha) * C.LANE_W + C.LANE_W / 2), tpy = sy(pp.oy + (pp.y - pp.oy) * alpha) - SZ.player * S; for (const o of world.obst) if (!o.dead) drawDrone(o, now, tpx, tpy); }
+    seg('drones'); const p = world.p;
     const fast = p.vy > 17 || p.jet > 0 || p.rush > 0;
     if (Math.abs(p.vy) > 12 || p.jet > 0) { const tx0 = sx(p.x * C.LANE_W + C.LANE_W / 2) + (Math.random() - .5) * 10, ty0 = sy(p.y + 10); if (fast) { const tr = styleOf('trail'); particle(tx0, ty0, 0, 30, trailCol(tr, Math.floor(now * 9)), (tr.sh ? 6 : 9) * S, .5, tr.sh); } else particle(tx0, ty0, 0, 30, 'rgba(255,255,255,.6)', 6 * S, .3); }
     if (fast && !reduceMotion && !lowFx) { ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; for (let i = 0; i < 6; i++) { const lx = Math.random() * cw, ly = Math.random() * ch; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 40 + Math.random() * 60); ctx.stroke(); } }
     drawFx(dt); drawWaves(dt);
-    if (G && DUEL.on) drawOpps(now);
-    drawPlayer(world, now, save.char, ix, iy);
-    ctx.restore();
+    seg('fx'); if (G && DUEL.on) drawOpps(now);
+    seg('opps'); drawPlayer(world, now, save.char, ix, iy);
+    seg('player'); ctx.restore();
     if (wide) drawColumnFrame();
-    drawStorm(world, now);
+    seg('frame'); drawStorm(world, now); seg('storm');
     if (G && G.p.y < G.camHigh + 120 && G.p.down <= 0) {   // Fall-Puffer: roter Rand warnt, je tiefer man fällt
       const k = Math.min(1, (G.camHigh + 120 - G.p.y) / (C.FALL_BUFFER + 120));
       const pulse = .8 + .2 * Math.sin(now * 10), dg = ctx.createLinearGradient(0, ch, 0, ch * .45);
@@ -3580,17 +3612,18 @@ function frameBody(t) {
       const k = Math.min(1, G.p.rush / 40), w0 = 14 + 6 * Math.sin(now * 12);
       ctx.save(); ctx.globalAlpha = .55 * k; ctx.lineWidth = w0; ctx.strokeStyle = `hsl(${(now * 360) % 360},100%,60%)`; ctx.strokeRect(w0 / 2, w0 / 2, cw - w0, ch - w0); ctx.restore();
     }
-    drawEdgeFog(now);
+    seg('warn'); drawEdgeFog(now); seg('fog');
     drawEdgeBurst(dt, now);
     drawTiltGauge();
     drawFlyers(dt);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawMarks(dt);
-    if (G) drawLaneDots(ix);
+    seg('ui1'); if (G) drawLaneDots(ix);
     if (flashT > 0) { flashT -= dt; ctx.fillStyle = `rgba(255,255,220,${flashT})`; ctx.fillRect(-20, -20, cw + 40, ch + 40); }
     if (G) { drawWarnings(G, now); if (DUEL.on) { drawLadder(); drawDown(); } }
     else { const v = ctx.createLinearGradient(0, 0, 0, ch * .62); v.addColorStop(0, 'rgba(42,27,92,.82)'); v.addColorStop(.7, 'rgba(42,27,92,.55)'); v.addColorStop(1, 'rgba(42,27,92,0)'); ctx.fillStyle = v; ctx.fillRect(0, 0, cw, ch * .62); }
   }
-  if (G) { hud(); if (DUEL.on) duelHud(now); }
+  seg('ui2'); if (G) { hud(); if (DUEL.on) duelHud(now); }
+  if (SEG) { const n = performance.now(); SEG.hud = (SEG.hud || 0) + n - SEG._t; SEG._t = n; }
   if (!DUEL.on && !$('g-duel').hidden) { $('g-duel').hidden = true; $('g-duel').innerHTML = ''; $('game').classList.remove('induel'); }
 }
 
@@ -3614,7 +3647,7 @@ function hud() {
   if (G.score !== hudS) { hudS = G.score; $('g-score').textContent = `${fmt(G.score)} Punkte${G.mult > 1 ? ' · ×' + G.mult : ''}`; }
   if (G.coins !== hudC) { hudC = G.coins; $('g-coins').textContent = fmt(G.coins); }
   const rv = G.p.rush > 0 ? Math.round(G.p.rush / C.RUSH_TICKS * 100) : G.meter, ron = G.p.rush > 0;
-  if (rv !== hudR || ron !== hudRon) { hudR = rv; hudRon = ron; $('g-rush-fill').style.width = rv + '%'; $('g-rush').classList.toggle('on', ron); }
+  if (rv !== hudR || ron !== hudRon) { hudR = rv; hudRon = ron; $('g-rush-fill').style.transform = `scaleX(${rv / 100})`; $('g-rush').classList.toggle('on', ron); }
   const p = G.p, sig = ['jet', 'magnet', 'shield', 'boots'].map(k => p[k] > 0 ? k + Math.ceil(p[k] / 20) : '').join('|') + p.hits;
   if (sig !== hudSig) {
     hudSig = sig;
@@ -3764,6 +3797,7 @@ function act(code) {
   audio();
   const before = G.p.lane, ok = C.input(G, code);
   if (ok) {
+    lastDraw = 0;   // 120-Hz-Bildschirme: das nächste Bild sofort zeichnen, nicht erst eins später → Eingabe sichtbar ohne Verzögerung
     handleEvents(); hideHint();
     if (code === 'L' || code === 'R') buzz('LIGHT');
   } else if ((code === 'L' || code === 'R') && (before === 0 || before === C.LANES - 1)) {
@@ -3780,7 +3814,9 @@ cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch {}
   touch = { id: e.pointerId, x0: e.clientX, y0: e.clientY, ax: e.clientX, t0: performance.now(), done: false, dir: 0 };
 });
-cv.addEventListener('pointermove', e => {
+// Wischen auswerten: „pointerrawupdate“ (Chrome/Android) meldet Fingerbewegungen sofort statt gebündelt einmal pro Bild →
+// Bahnwechsel bis zu ein Bild früher. pointermove bleibt als Rückfall (Safari/iOS); die Auswertung ist doppelt aufrufbar ohne Doppelwirkung.
+function swipeMove(e) {
   if (!touch || e.pointerId !== touch.id) return;
   const dx = e.clientX - touch.x0, dy = e.clientY - touch.y0, adx = Math.abs(dx), ady = Math.abs(dy);
   if (!touch.done) {
@@ -3802,7 +3838,9 @@ cv.addEventListener('pointermove', e => {
     if (d >= need) { touch.ax += need * touch.dir; const code = touch.dir < 0 ? 'L' : 'R'; act(code); swipeMark(e.clientX, e.clientY, code); }
     else if (d < -need * .5) touch.dir = 0;                 // Richtungswechsel beendet die Kette
   }
-});
+}
+cv.addEventListener('pointermove', swipeMove);
+if ('onpointerrawupdate' in window) cv.addEventListener('pointerrawupdate', swipeMove);
 function endTouch(e) {
   if (!touch || e.pointerId !== touch.id) return;
   const t = touch; touch = null;
@@ -3833,7 +3871,7 @@ function drawMarks(dt) {
       ctx.fillText(map[0], m.x + map[1], m.y + map[2]);
     }
   }
-  ctx.globalAlpha = 1; marks = marks.filter(m => m.t < .35);
+  ctx.globalAlpha = 1; let mn = 0; for (const m of marks) if (m.t < .35) marks[mn++] = m; marks.length = mn;
 }
 addEventListener('keydown', e => {
   if (e.target.closest?.('input,textarea')) return;
@@ -4452,7 +4490,7 @@ function duelRanking() {
   })];
   return rows.sort((a, b) => ko ? ((a.dead - b.dead) || (a.dead ? b.t - a.t : 0) || (b.h - a.h) || (a.me ? -1 : 1)) : (b.h - a.h || (a.me ? -1 : 1)));
 }
-let duelHudT = 0;
+let duelHudT = 0, duelHtml = '';
 function duelHud(now) {
   if (now - duelHudT < .25) return; duelHudT = now;
   const rows = duelRanking(), i = rows.findIndex(r => r.me), place = i + 1, me = rows[i];
@@ -4460,9 +4498,10 @@ function duelHud(now) {
   // Abstand: Platz 1 → Vorsprung auf Platz 2, sonst Rückstand auf den Nächsten vor dir
   const gap = place === 1 ? (rows[1] ? me.h - rows[1].h : 0) : rows[i - 1].h - me.h;
   const medal = ['🥇', '🥈', '🥉', '4.'][i] || place + '.';
-  $('g-duel').innerHTML = (ko ? `<div class="dtime">💀 ${rows.filter(r => !r.dead).length} übrig</div>` : `<div class="dtime ${left <= 10 && running ? 'hot' : ''}">⏱ ${mm}:${ss}</div>`) + `<div class="dplace p${place}">${medal}<span><b>${place}</b>/${rows.length}</span></div>` +
+  const dh = (ko ? `<div class="dtime">💀 ${rows.filter(r => !r.dead).length} übrig</div>` : `<div class="dtime ${left <= 10 && running ? 'hot' : ''}">⏱ ${mm}:${ss}</div>`) + `<div class="dplace p${place}">${medal}<span><b>${place}</b>/${rows.length}</span></div>` +
     (rows.length > 1 ? `<div class="dgap ${place === 1 ? 'lead' : ''}">${place === 1 ? `▲ ${fmt(gap)} m` : `▼ ${fmt(gap)} m`}</div>` : '') +
     (DUEL.kind === 'live' && DUEL.opps.some(o => o.kind === 'human') ? `<div class="dnet n${duelNet()}" title="Verbindung"><s></s><s></s><s></s></div>` : '');
+  const del = $('g-duel'); if (dh !== duelHtml || !del.firstChild) { del.innerHTML = dh; duelHtml = dh; }   // nur bei Änderung neu aufbauen
   if (running && left <= 10 && left !== DUEL.lastSec) { DUEL.lastSec = left; if (left > 0) { tone(880, .07, 'square', .05); buzz('LIGHT'); } }
   if (!running) return;
   if (place !== DUEL.placeCand) { DUEL.placeCand = place; DUEL.placeT = now; }
@@ -4478,7 +4517,8 @@ function duelHud(now) {
 const niceStep = v => { const p = 10 ** Math.floor(Math.log10(Math.max(1, v))), m = v / p; return (m < 1.5 ? 1 : m < 3.5 ? 2.5 : m < 7.5 ? 5 : 10) * p; };
 function drawLadder() {
   const rows = duelRanking(); if (rows.length < 2) return;
-  const x = colX + colW - 13, top = 176, bot = ch - 118, mid = (top + bot) / 2, half = (bot - top) / 2, myH = Math.floor(G.maxY / 10);
+  // Handy quer (wenig Höhe): Leiste näher an Anzeige und Rand rücken, sonst stehen die Namen übereinander
+  const short = ch < 560, x = colX + colW - 13, top = short ? Math.max(104, ch * .27) : 176, bot = ch - (short ? Math.max(48, ch * .13) : 118), mid = (top + bot) / 2, half = (bot - top) / 2, myH = Math.floor(G.maxY / 10);
   const far = Math.max(30, ...rows.map(r => Math.abs(r.h - myH))) * 1.08;
   const yOf = h => { const d = h - myH; return mid - Math.sign(d) * Math.sqrt(Math.min(1, Math.abs(d) / far)) * half; };
   const font = (w, px) => `${w} ${px}px "Space Grotesk",sans-serif`;
@@ -5599,6 +5639,15 @@ function fitWords() {
     fitCv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const widest = Math.max(...h.textContent.trim().split(/\s+/).map(w => fitCv.measureText(w).width));
     if (widest > avail) h.style.fontSize = Math.max(11, Math.floor(parseFloat(cs.fontSize) * avail / widest * 10) / 10) + 'px';
+  }
+  // Kacheln unten (Erfolge, Shop, Rangliste …) und Extras: lange Wörter (z. B. „Achievements“, „Classificação“) auf kleinen Handys verkleinern statt abschneiden
+  for (const el of document.querySelectorAll('#home .foot .btn, #home .xbtn')) {
+    const lab = el.classList.contains('xbtn') ? el.querySelector('.xl') : el; if (!lab) continue;
+    lab.style.fontSize = ''; const cs = getComputedStyle(el), ls = getComputedStyle(lab), avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4; if (avail <= 0) continue;
+    const txt = (lab === el ? [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ') : lab.textContent).trim(); if (!txt) continue;
+    fitCv.font = `${ls.fontWeight} ${ls.fontSize} ${ls.fontFamily}`;
+    const widest = Math.max(...txt.split(/\s+/).map(w => fitCv.measureText(w).width));
+    if (widest > avail) lab.style.fontSize = Math.max(9, Math.floor(parseFloat(ls.fontSize) * avail / widest * 10) / 10) + 'px';
   }
 }
 function fitSoon() { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(() => { fitBoost(); fitWords(); fitHome(); }); }
