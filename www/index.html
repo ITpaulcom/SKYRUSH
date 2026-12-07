@@ -729,7 +729,7 @@ input.txt{font:inherit;font-size:18px;width:100%;padding:12px;border:3px solid v
 <div class="layer" id="home"><div class="wrap">
   <div class="row">
     <button class="pill lvl-pill" id="h-level" title="Dein Level"><b id="h-lv">1</b><span class="lvbar"><i id="h-xp"></i></span></button>
-    <button class="pill" id="h-streak" title="Tagesserie">🔥 <span id="h-streak-n">1</span></button>
+    <button class="pill" id="h-streak" title="Tagesserie" style="position:relative">🔥 <span id="h-streak-n">1</span><i class="dot" id="d-streak" hidden>1</i></button>
     <button class="pill" id="h-full" title="Vollbild (F)" hidden>⛶</button>
     <div class="grow"></div><div class="pill"><i class="coin"></i><span id="h-coins">0</span></div>
   </div>
@@ -5595,7 +5595,7 @@ $('h-boost').onclick = async e => {
   if (await Monetize.rewarded('headstart')) { const r = eco({ t: 'adHead' }); if (!r.ok) return toast(failMsg(r.err)); save.armed = true; persist(); boostUi(); sfx.cash(); } else if (!(G && !G.over)) toast('Video gerade nicht verfügbar');
 };
 $('h-level').onclick = openLevel;
-$('h-streak').onclick = () => openStreak(false);
+$('h-streak').onclick = () => openStreak(save.streak.claimed !== save.streak.day);   // noch nicht abgeholt → hier abholen
 $('x-wheel').onclick = openWheel;
 $('x-chest').onclick = openChests;
 $('x-season').onclick = () => openSeason();
@@ -5674,7 +5674,7 @@ function refreshHome() {
   $('m-tour').classList.toggle('gift', !tourOut);
   M.tasksCheck(save); M.spinCheck(save);
   $('h-lv').textContent = save.level; $('h-xp').style.width = (save.xp / M.xpNeed(save.level) * 100).toFixed(0) + '%';
-  $('h-streak-n').textContent = save.streak.count || 1;
+  $('h-streak-n').textContent = save.streak.count || 1; $('d-streak').hidden = save.streak.claimed === save.streak.day;
   const pd = M.pending(save);
   $('d-wheel').hidden = !pd.spin; $('d-wheel').textContent = '1';
   $('d-chest').hidden = !pd.chests; $('d-chest').textContent = pd.chests > 99 ? '99+' : pd.chests;
@@ -5720,7 +5720,8 @@ function dailyBonus() {
   const first = !save.tutorial;
   E.housekeeping(save); persist();
   if (save.streak.claimed === save.streak.day) return;
-  if (!first) setTimeout(() => openStreak(true), 600);
+  // Web-Portale (CrazyGames, Poki): kein Fenster beim Start – man soll sofort spielen können; die Belohnung wartet am 🔥-Knopf (Zahl-Abzeichen)
+  if (!first && !Monetize.portal) setTimeout(() => openStreak(true), 600);
   else eco({ t: 'streak' });
 }
 
