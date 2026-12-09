@@ -1230,7 +1230,7 @@ const MIN_VIEW = 330;   // Handy hochkant: ~2,75 Bahnen sichtbar → große, gut
 // Oberhalb von ~2,6 Mio. wird die Zeichenauflösung gedeckelt (Handys liegen darunter und bleiben gestochen scharf; Anzeige/Knöpfe sind HTML und immer scharf).
 const PX_BUDGET = 2.6e6;
 function layout() {
-  dpr = Math.min(quality, devicePixelRatio || 1, Math.max(1, Math.sqrt(PX_BUDGET / Math.max(1, innerWidth * innerHeight))));
+  dpr = Math.min(window.__dprMax || quality, devicePixelRatio || 1, Math.max(1, Math.sqrt(PX_BUDGET / Math.max(1, innerWidth * innerHeight))));   // __dprMax: nur für Video-Aufnahmen
   cw = innerWidth; ch = innerHeight;
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
   ctx.fillStyle = '#2A1B5C'; ctx.fillRect(0, 0, cv.width, cv.height);   // bis zum nächsten Bild: Grundfarbe statt Schwarz
