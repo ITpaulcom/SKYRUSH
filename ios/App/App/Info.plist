@@ -51,7 +51,7 @@
 		</dict>
 	</array>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Damit können dir passendere Anzeigen gezeigt werden. Das Spiel funktioniert auch ohne Zustimmung.</string>
+	<string>Allow tracking so this free game can show you ads that match your interests. Sky Duell works exactly the same if you don&apos;t allow it.</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
   <key>CAPACITOR_DEBUG</key>

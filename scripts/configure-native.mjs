@@ -36,7 +36,8 @@ if (fs.existsSync(pl)) {
     x = x.replace(/<dict>/, `<dict>\n\t<key>${key}</key>\n\t${xmlValue}`);
   };
   setKey('GADApplicationIdentifier', `<string>${CONFIG.ads.iosAppId}</string>`);
-  setKey('NSUserTrackingUsageDescription', '<string>Damit können dir passendere Anzeigen gezeigt werden. Das Spiel funktioniert auch ohne Zustimmung.</string>');
+  // Grundtext Englisch; Übersetzungen in ios/App/App/<Sprache>.lproj/InfoPlist.strings (11 Sprachen)
+  setKey('NSUserTrackingUsageDescription', "<string>"+"Allow tracking so this free game can show you ads that match your interests. Sky Duell works exactly the same if you don&apos;t allow it."+"</string>");
   // Google-Netzwerk-ID; weitere IDs der Werbepartner aus Googles iOS-Anleitung ergänzen (siehe RELEASE.md)
   setKey('SKAdNetworkItems', '<array>\n\t\t<dict>\n\t\t\t<key>SKAdNetworkIdentifier</key>\n\t\t\t<string>cstr6suwn9.skadnetwork</string>\n\t\t</dict>\n\t</array>');
   setKey('UISupportedInterfaceOrientations', '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>');

@@ -42,7 +42,7 @@ const blocked = placement => placement !== 'rescue' && inRun();
 let busy = 0, busySince = 0;
 const track = fn => async (...a) => { if (!busy) busySince = Date.now(); busy++; try { return await fn(...a); } finally { busy = Math.max(0, busy - 1); } };
 // Werbe-Diagnose: warum kommt (keine) Anzeige? Wird einmal pro Start an den Server gemeldet → Zentrale „Werbung“
-const diag = { platform, consent: '', canRequest: null, init: '', loads: 0, fails: 0, err: '', shown: 0, house: 0, web: '' };
+const diag = { platform, att: '', consent: '', canRequest: null, init: '', loads: 0, fails: 0, err: '', shown: 0, house: 0, web: '' };
 const errText = e => { if (!e) return '?'; const c = e.code ?? e.errorCode; const m = e.message || e.errorMessage || e.error || ''; return String((c != null ? c + ' ' : '') + m).slice(0, 120) || 'unbekannt'; };
 // Anbieter und Platzierungen lassen sich in der Zentrale abschalten (remote.js); ohne Eintrag ist alles an
 const prov = k => (k === 'house' && PORTAL) ? false : ((CONFIG.ads && CONFIG.ads.providers) || {})[k] !== false;   // Portale: keine Eigenwerbung für andere Produkte
@@ -96,8 +96,21 @@ const loading = { rewarded: 0, interstitial: 0 }, failedAt = { rewarded: 0, inte
 let webMiss = 0;   // wie oft AdSense zuletzt nichts hatte → beim nächsten Mal kürzer warten
 let pendingReward = null, pendingInter = null, rewardEarned = false;
 
+// iOS: Tracking-Erlaubnis (App Tracking Transparency) ZUERST und unabhängig von der Werbung abfragen (Apple 5.1.2(i)).
+// Die App fragt zusätzlich nativ beim ersten Aktivwerden (SceneDelegate); doppelt schadet nicht – iOS zeigt den Dialog nur einmal
+// und beantwortet beide Anfragen mit derselben Entscheidung. Erst danach startet die Werbung.
+async function askTracking() {
+  if (!isNative || platform !== 'ios' || !AdMob) return;
+  try {
+    let t = await AdMob.trackingAuthorizationStatus();
+    if (t.status === 'notDetermined') { await AdMob.requestTrackingAuthorization(); t = await AdMob.trackingAuthorizationStatus(); }
+    diag.att = t.status;
+  } catch (e) { diag.att = 'Fehler: ' + errText(e); }
+}
+
 async function init() {
   rollDay();
+  await askTracking();
   try { await initIap(); } catch (e) { console.warn('IAP init', e); }
   if (PORTAL) { try { await initPortal(); } catch {} ready = true; return; }
   if (isNative && AdMob && prov('admob')) {
@@ -111,10 +124,6 @@ async function init() {
       if (info.isConsentFormAvailable && info.status === 'REQUIRED') { try { consent = await AdMob.showConsentForm(); } catch (e) { diag.consent = 'Formular: ' + errText(e); } }
       adsAllowed = consent.canRequestAds !== false;
       diag.consent = diag.consent || String(consent.status || info.status || '?'); diag.canRequest = adsAllowed; diag.init = 'ok';
-      if (platform === 'ios') {
-        const t = await AdMob.trackingAuthorizationStatus();
-        if (t.status === 'notDetermined') await AdMob.requestTrackingAuthorization();
-      }
       bindNative();
       if (adsAllowed) { preload('rewarded'); if (!st.noAds) preload('interstitial'); }
     } catch (e) { console.warn('AdMob init', e); diag.init = 'Fehler: ' + errText(e); }
