@@ -5,10 +5,11 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 FMT, LANG, DUR = sys.argv[1], sys.argv[2], int(sys.argv[3])
 FPS = 30; BEAT = 60 / 128 * FPS                     # 14,0625 Bilder je Schlag
 bf = lambda b: int(round(b * BEAT))
-RAW = f'/home/claude/mkt/raw/{FMT}-{LANG}'
+APPSTORE = os.environ.get('APPSTORE') == '1'          # App-Store-Vorschau: 886×1920, nur echte Spielszenen + Texte, kein Abspann, keine Preise/Stores
+RAW = f'/home/claude/mkt/raw/' + (f'a-{LANG}' if APPSTORE else f'{FMT}-{LANG}')
 OUT = '/home/claude/mkt/out'; os.makedirs(OUT, exist_ok=True)
-TMP = f'/home/claude/mkt/tmp/{FMT}-{LANG}-{DUR}' + ('-clean' if os.environ.get('CLEAN') == '1' else ''); os.makedirs(TMP, exist_ok=True)
-W, H = {'v': (1080, 1920), 'f': (1080, 1350), 'l': (1920, 1080)}[FMT]
+TMP = f'/home/claude/mkt/tmp/{FMT}-{LANG}-{DUR}' + ('-clean' if os.environ.get('CLEAN') == '1' else '') + ('-appstore' if APPSTORE else ''); os.makedirs(TMP, exist_ok=True)
+W, H = (886, 1920) if APPSTORE else {'v': (1080, 1920), 'f': (1080, 1350), 'l': (1920, 1080)}[FMT]
 TY = {'v': .66, 'f': .70, 'l': .76}[FMT] * H          # Mitte der Texte (unter der Figur, über den Bedienelementen der Apps)
 TS = {'v': 112, 'f': 100, 'l': 88}[FMT]               # Schriftgröße
 F7 = '/home/claude/mkt/fonts/space-grotesk-latin-700-normal.ttf'
@@ -28,6 +29,7 @@ if DUR == 30:
 else:
     SEG = [('duel', 0, 12, 0), ('worlds', 12, 15, 0), ('gate', 15, 18, 10), ('lobby', 18, 22, 0), ('finish', 22, 26, 19), ('END', 26, 32, 0)]
     TXT = [('hook', 1.1, 4), ('win', 4, 8), ('finger', 8, 12), ('worlds', 12.3, 18), ('friends', 18.3, 22), ('last', 22, 24.5), ('first', 24.5, 26)]
+if APPSTORE and DUR == 30: SEG[-1] = ('home', 56, 63, 0)   # statt Abspann: echter Startbildschirm, 29,5 s (Apple: höchstens 30 s)
 FLASH = [4]                                            # weißer Blitz beim Einsatz des Beats
 CLEAN = os.environ.get('CLEAN') == '1'                 # reines Gameplay ohne Texte (Abspann bleibt)
 if CLEAN: TXT = []
@@ -89,6 +91,7 @@ def end_frame(t):
     return f
 # Bilder je Szene zeichnen und als eigene Datei kodieren
 ENC = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-g', '60']
+if APPSTORE: ENC = ['-c:v', 'libx264', '-preset', 'veryfast', '-b:v', '11M', '-maxrate', '12M', '-bufsize', '22M', '-profile:v', 'high', '-level', '4.0', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-g', '60']
 files = []
 PREVIEW = [int(x) for x in os.environ.get('PREVIEW', '').split(',') if x]
 for si, (scene, b0, b1, f0) in enumerate(SEG):
@@ -103,7 +106,7 @@ for si, (scene, b0, b1, f0) in enumerate(SEG):
         else:
             src = Image.open(f'{RAW}/{scene}/f{min(f0 + i, len(os.listdir(f"{RAW}/{scene}")) - 1):05d}.jpg').convert('RGB')
             if src.size != (W, H): src = src.resize((W, H), Image.LANCZOS)
-            if scene == 'lobby' and FMT in ('v', 'f') and not CLEAN:   # Warteraum als verkleinertes Bild, Text darüber frei lesbar
+            if scene == 'lobby' and FMT in ('v', 'f') and not CLEAN and not APPSTORE:   # Warteraum als verkleinertes Bild, Text darüber frei lesbar
                 bg = Image.blend(src.filter(ImageFilter.GaussianBlur(20)), Image.new('RGB', (W, H), (34, 20, 86)), .5)
                 k = .74 if FMT == 'v' else .66; sw, sh = int(W * k), int(H * k); inset = rounded(src.resize((sw, sh), Image.LANCZOS).convert('RGBA'), 36)
                 shadow = Image.new('RGBA', (sw + 80, sh + 80), (0, 0, 0, 0)); ImageDraw.Draw(shadow).rounded_rectangle((40, 50, sw + 40, sh + 50), 40, fill=(10, 5, 30, 170)); shadow = shadow.filter(ImageFilter.GaussianBlur(18))
@@ -135,8 +138,11 @@ lst = f'{TMP}/list.txt'; open(lst, 'w').write(''.join(f"file '{f}'\n" for f in f
 silent = f'{TMP}/video.mp4'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', silent], check=True)
 name = {'v': '9x16', 'f': '4x5', 'l': '16x9'}[FMT]
-final = f'{OUT}/SkyDuell-{LANG.upper()}-{name}-{DUR}s' + ('-Gameplay' if CLEAN else '') + '.mp4'; tmpf = final.replace('.mp4', '.tmp.mp4')
+final = f'{OUT}/SkyDuell-{LANG.upper()}-{name}-{DUR}s' + ('-Gameplay' if CLEAN else '') + '.mp4'
+if APPSTORE: final = f'{OUT}/SkyDuell-{LANG.upper()}-AppStore-Vorschau-886x1920.mp4'
+tmpf = final.replace('.mp4', '.tmp.mp4')
+AF, AB = ('loudnorm=I=-14:TP=-1.5:LRA=7', '192k') if not APPSTORE else ('loudnorm=I=-14:TP=-1.5:LRA=7,afade=t=out:st=28.2:d=1.3', '256k')
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', silent, '-i', f'/home/claude/mkt/track{DUR}.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-                '-af', 'loudnorm=I=-14:TP=-1.5:LRA=7', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', tmpf], check=True)
+                '-af', AF, '-c:a', 'aac', '-b:a', AB, '-ac', '2', '-ar', '48000', '-shortest', '-movflags', '+faststart', tmpf], check=True)
 os.replace(tmpf, final)
 print(final, round(os.path.getsize(final) / 1e6, 1), 'MB')

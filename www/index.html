@@ -4115,6 +4115,7 @@ async function finalize() {
   const x = r.res;
   showResults({ score, record: x.record || tourRec, h, ms: { done: x.ms.done.map(missionText), levelUp: x.ms.levelUp }, xp: x.xp, ups: x.ups, lvlBefore: x.lvlBefore, xpBefore: x.xpBefore, tasksDone: x.tasksDone, achs: x.achs, prevBest: x.prevBest, se: x.se });
   if (x.figs.length) setTimeout(() => toast(`Neue Figur: ${CHARS[x.figs[0]].name}!`), 1200);
+  else if ((x.record || tourRec) && !quit && h >= 100) Monetize.askReview();   // neuer Rekord = guter Moment für die Store-Bewertung
   const set = t => { const el = $('res-rank'); if (el && mode === mm) el.innerHTML = t; };
   if (!vaultOn() || quit || !G.inputs.length) { set(''); return; }
   if (tk) await tk.ok;
@@ -4695,7 +4696,7 @@ function duelResults(list, provisional = false) {
     const h = document.createElement('span'); h.className = 'mono'; h.textContent = fmt(x.h) + ' m'; row.appendChild(h);
     box.appendChild(row);
   });
-  if (win) { sfx.record(); burst(cw / 2, ch * .3, ['#FFC83D', '#FF5A7A', '#3BE8A4', '#38C6FF', '#fff'], 80, 2.2); }
+  if (win) { sfx.record(); burst(cw / 2, ch * .3, ['#FFC83D', '#FF5A7A', '#3BE8A4', '#38C6FF', '#fff'], 80, 2.2); Monetize.askReview(); }   // Sieg = guter Moment für die Store-Bewertung
   if (group) {
     // Zeigen, wer schon in der Revanche wartet
     const peek = async () => {

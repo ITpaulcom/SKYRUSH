@@ -16,6 +16,7 @@ const platform = isNative ? cap.getPlatform() : 'web';
 const plugin = name => (isNative ? (cap.Plugins?.[name] || cap.registerPlugin?.(name)) : null);
 const AdMob = plugin('AdMob');
 const Purchases = plugin('Purchases');
+const InAppReview = plugin('InAppReview');
 
 const LS = 'skyrush.monetize.v1';
 const st = load();
@@ -23,7 +24,7 @@ function load() {
   try { return Object.assign(defaults(), JSON.parse(localStorage.getItem(LS) || '{}')); } catch { return defaults(); }
 }
 function defaults() {
-  return { gamesFinished: 0, gamesSinceInter: 0, lastAdAt: 0, day: '', interToday: 0, rewardedToday: 0,
+  return { gamesFinished: 0, gamesSinceInter: 0, lastAdAt: 0, day: '', interToday: 0, rewardedToday: 0, firstSeen: 0, reviewAt: 0,
     noAds: false, revenue: { totalMicros: 0, byFormat: {}, byDay: {}, impressions: 0, currency: 'USD', estimated: 0 } };
 }
 function save() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch {} }
@@ -55,7 +56,7 @@ export const Monetize = {
   get adsOff() { return !!PORTAL && !PORTAL_ADS; },
   get revenue() { return st.revenue; },
   onRevenue(fn) { listeners.revenue.push(fn); },
-  init, setUser, rewarded: track(rewarded), maybeInterstitial: track(maybeInterstitial), gameFinished, buyNoAds, buyCoins, restore, privacyOptions, onGrant, shopInfo, loadProducts,
+  init, setUser, rewarded: track(rewarded), maybeInterstitial: track(maybeInterstitial), gameFinished, buyNoAds, buyCoins, restore, privacyOptions, onGrant, shopInfo, loadProducts, askReview,
   // Belohnungsvideo möglich? Berücksichtigt Tagesgrenze, in der Zentrale abgeschaltete Platzierungen und Anbieter
   canShowRewarded(placement) {
     rollDay();
@@ -274,7 +275,21 @@ async function rewarded(placement) {
 }
 
 // ---------- Interstitial: nur an natürlichen Pausen, mit Obergrenzen ----------
-function gameFinished() { gameplay(false); st.gamesFinished++; st.gamesSinceInter++; save(); }
+function gameFinished() { gameplay(false); st.gamesFinished++; st.gamesSinceInter++; if (!st.firstSeen) st.firstSeen = Date.now(); save(); }
+
+// ---------- Bewertung im Store ----------
+// Systemeigene Bewertungs-Abfrage (App Store / Google Play), nur direkt nach einem guten Moment (Sieg, neuer Rekord).
+// Frühestens nach 5 beendeten Spielen und 2 Tagen, von uns aus höchstens alle 60 Tage – Apple und Google begrenzen zusätzlich.
+// Bewusst ohne Vorab-Frage „Gefällt dir das Spiel?“: Filtern nach Zufriedenheit ist in beiden Stores verboten.
+const DAY = 864e5;
+function askReview() {
+  if (!isNative || !InAppReview || PORTAL || CHANNEL !== 'store') return false;
+  const now = Date.now();
+  if (st.gamesFinished < 5 || !st.firstSeen || now - st.firstSeen < 2 * DAY || now - (st.reviewAt || 0) < 60 * DAY) return false;
+  st.reviewAt = now; save();
+  setTimeout(() => { try { Promise.resolve(InAppReview.requestReview()).catch(() => {}); } catch {} }, 1800);   // erst nach Konfetti und Ergebnis
+  return true;
+}
 
 async function maybeInterstitial(placement) {
   rollDay(); placementNow = placement;
