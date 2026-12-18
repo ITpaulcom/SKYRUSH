@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:SG;font-weight:700;src:url(/fonts/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:SG;font-weight:700;src:url(/fonts/space-grotesk-latin-ext-700-normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF}
+@font-face{font-family:SG;font-weight:500;src:url(/fonts/space-grotesk-latin-500-normal.woff2)}
+@font-face{font-family:SG;font-weight:500;src:url(/fonts/space-grotesk-latin-ext-500-normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF}
+html,body{margin:0;width:3618px;height:2622px;overflow:hidden}
+body{position:relative;font-family:SG,'Noto Sans CJK JP','Noto Sans CJK KR','Noto Sans CJK TC',sans-serif;
+  background:
+    radial-gradient(1100px 900px at 420px 360px, rgba(255,236,170,.55), rgba(255,236,170,0) 70%),
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(20,8,60,.18)),
+    linear-gradient(90deg,#FFA25E 0%,#FF6C8A 20%,#C35BEA 41%,#7B44E6 58%,#3A2391 76%,#170D47 92%,#120A38 100%)}
+#stars{position:absolute;inset:0}
+.abs{position:absolute}
+/* Planet rechts oben */
+.planet{left:3170px;top:250px;width:620px;height:620px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#9CF3FF 0%,#3FC7E8 22%,#2F86D9 48%,#3A3FB0 75%,#241763 100%);
+  box-shadow:0 0 120px 30px rgba(120,200,255,.35), inset -60px -50px 90px rgba(18,8,60,.55)}
+.ring{left:3040px;top:500px;width:880px;height:170px;border-radius:50%;border:22px solid rgba(255,214,120,.75);transform:rotate(-14deg);
+  box-shadow:0 0 40px rgba(255,214,120,.35);clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%)}
+.ringback{clip-path:polygon(0 0,100% 0,100% 50%,0 50%);opacity:.55}
+/* Wolkenband unten */
+.cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.98),rgba(255,255,255,.92) 60%,rgba(255,255,255,0));}
+.skyline{left:0;bottom:250px;width:1500px;height:420px}
+/* Plattformen wie im Spiel */
+.plat{position:absolute;height:64px;border-radius:32px;border:7px solid #1B1240;box-sizing:border-box;
+  background:linear-gradient(180deg,var(--l) 0 46%,var(--d) 46% 100%);box-shadow:0 14px 0 rgba(27,18,64,.35)}
+.plat::after{content:'';position:absolute;left:18%;right:18%;top:7px;height:10px;border-radius:6px;background:rgba(255,255,255,.65)}
+.coin{position:absolute;border-radius:50%;border:6px solid #1B1240;box-sizing:border-box;
+  background:radial-gradient(circle at 35% 32%,#FFF3B0 0 18%,#FFD23F 36%,#F5A70F 78%);box-shadow:0 8px 0 rgba(27,18,64,.3)}
+.coin::after{content:'';position:absolute;inset:22%;border-radius:50%;border:5px solid rgba(160,90,0,.45)}
+/* Handys */
+.phone{position:absolute;width:840px;height:1790px;background:#1B1240;border-radius:118px;padding:26px;box-sizing:border-box;
+  box-shadow:0 0 0 7px rgba(255,255,255,.38),0 46px 90px rgba(18,8,60,.55)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:93px;display:block}
+/* Texte */
+.cap{position:absolute;top:170px;width:1206px;text-align:center;color:#fff}
+.cap h1{margin:0 70px;font-size:132px;line-height:1.0;letter-spacing:-.035em;font-weight:700;
+  text-shadow:0 12px 0 #1B1240,0 0 50px rgba(27,18,64,.35)}
+.cap h1 em{font-style:normal;color:#FFC83D}
+.cap p{margin:34px 110px 0;font-size:54px;font-weight:500;line-height:1.15;opacity:.96;text-shadow:0 5px 0 rgba(27,18,64,.5)}
+.logo{position:absolute;left:0;top:120px;width:1206px;text-align:center;font-weight:700;letter-spacing:-.04em;line-height:.86}
+.logo span{display:block;font-size:300px;-webkit-text-stroke:22px #1B1240;paint-order:stroke fill;text-shadow:0 22px 0 #1B1240}
+.logo .a{color:#fff}.logo .b{color:#FFC83D}
+.p1cap{top:770px}.p1cap h1{font-size:104px}
+.hero,.mate{position:absolute;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 99%);mask-image:linear-gradient(180deg,#000 80%,transparent 99%)}
+.hero{filter:drop-shadow(0 30px 40px rgba(20,8,60,.45))}
+.mate{filter:drop-shadow(0 18px 26px rgba(20,8,60,.4))}
+.badge{position:absolute;padding:18px 40px;border-radius:999px;background:#fff;color:#1B1240;font-weight:700;font-size:56px;border:7px solid #1B1240;box-shadow:0 12px 0 rgba(27,18,64,.35)}
+.badge b{color:#FF4F7B}
+</style></head><body>
+<canvas id="stars" width="3618" height="2622"></canvas>
+<div class="abs ring ringback"></div><div class="abs planet"></div><div class="abs ring"></div>
+<svg class="abs skyline" viewBox="0 0 1500 420" preserveAspectRatio="none"><g fill="#6A2F96" opacity=".4" id="sk"></g></svg>
+<div id="clouds"></div>
+<div id="plats"></div>
+<!-- Feld 1 -->
+<div class="logo"><span class="a">SKY</span><span class="b">DUELL</span></div>
+<div class="cap p1cap" style="left:0"><h1 id="c1"></h1></div>
+<div class="phone" style="left:150px;top:1040px;transform:rotate(-6deg)"><img id="i1"></div>
+<!-- Feld 2 -->
+<div class="cap" style="left:1206px"><h1 id="c2"></h1><p id="s2"></p></div>
+<div class="phone" style="left:1525px;top:820px;transform:rotate(5deg)"><img id="i2"></div>
+<!-- Feld 3 -->
+<div class="cap" style="left:2412px"><h1 id="c3"></h1><p id="s3"></p></div>
+<div class="phone" style="left:2560px;top:860px;transform:rotate(-4deg)"><img id="i3"></div>
+<div id="fg"></div>
+<script>
+const q = new URLSearchParams(location.search), L = q.get('lang') || 'de', C = JSON.parse(q.get('cap'));
+document.getElementById('c1').innerHTML = C.duel[0];
+document.getElementById('c2').innerHTML = C.lobby[0]; document.getElementById('s2').textContent = C.lobby[1];
+document.getElementById('c3').innerHTML = C.worlds[0]; document.getElementById('s3').textContent = C.worlds[1];
+document.getElementById('i1').src = `/__raw/${L}-phone-duel.png`;
+document.getElementById('i2').src = `/__raw/${L}-phone-lobby.png`;
+document.getElementById('i3').src = `/__raw/${L}-phone-worlds.png`;
+let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+// Sterne: nach rechts dichter
+const sc = document.getElementById('stars').getContext('2d');
+for (let k = 0; k < 900; k++) { const x = Math.pow(rnd(), .55) * 3618, y = rnd() * 2622, a = Math.min(1, x / 3618 * 1.4) * (.35 + rnd() * .65), s = .8 + rnd() * 2.6;
+  sc.globalAlpha = a; sc.fillStyle = '#fff'; sc.beginPath(); sc.arc(x, y, s, 0, 7); sc.fill(); }
+sc.globalAlpha = 1; sc.font = '64px SG'; sc.fillStyle = '#FFE58A';
+for (const [x, y, s] of [[2300, 150, 1.1], [3550, 1140, .8], [1980, 640, .7], [3330, 1720, .9], [740, 860, .7], [1560, 2480, .8], [2540, 1820, .6]]) { sc.save(); sc.translate(x, y); sc.scale(s, s); sc.fillText('★', 0, 0); sc.restore(); }
+// Skyline Feld 1
+const sk = document.getElementById('sk'); let x = 0;
+while (x < 1500) { const w = 70 + rnd() * 110, h = 120 + rnd() * 280; const e = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  e.setAttribute('x', x); e.setAttribute('y', 420 - h); e.setAttribute('width', w - 8); e.setAttribute('height', h); e.setAttribute('rx', 10); sk.appendChild(e); x += w; }
+// Wolkenband unten über alle drei Felder (rechts in Weltraum-Nebel übergehend)
+const cl = document.getElementById('clouds');
+for (let k = 0; k < 26; k++) { const cx = k * 150 - 100 + rnd() * 60, w = 380 + rnd() * 360, h = w * .55, e = document.createElement('div'); e.className = 'cloud';
+  const fade = Math.max(0, 1 - Math.max(0, cx - 1900) / 1500);
+  Object.assign(e.style, { left: cx + 'px', top: (2622 - h * .62 - rnd() * 80) + 'px', width: w + 'px', height: h + 'px', opacity: (.25 + .75 * fade).toFixed(2), filter: fade < .6 ? 'hue-rotate(40deg) saturate(.4)' : '' }); cl.appendChild(e); }
+// Plattformen (einige über die Bildgrenzen hinweg) und Münzen
+const COL = { teal: ['#6FF5C4', '#22B888'], pink: ['#FF9CC0', '#E2457E'], white: ['#FFFFFF', '#CFC8EE'], yellow: ['#FFE070', '#E6A21A'], blue: ['#8EDBFF', '#2E8FD9'], purple: ['#C9A2FF', '#7A4DE0'] };
+const P = [[130, 1430, 300, 'teal'], [1060, 1985, 330, 'yellow', 1], [2290, 1500, 380, 'teal', 1], [2420, 2330, 330, 'pink'], [3290, 2040, 320, 'white'], [1300, 2380, 300, 'blue'], [3420, 1160, 260, 'purple'], [560, 2470, 280, 'pink']];
+const pl = document.getElementById('plats');
+for (const [x, y, w, c, front] of P) { const e = document.createElement('div'); e.className = 'plat'; Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', zIndex: front ? 5 : 0 }); e.style.setProperty('--l', COL[c][0]); e.style.setProperty('--d', COL[c][1]); (front ? document.getElementById('fg') : pl).appendChild(e); }
+const fg = document.getElementById('fg');
+const coins = [[930, 1130, 92], [1050, 1040, 86], [1170, 980, 92], [1290, 960, 86], [2240, 690, 84], [2350, 620, 90], [3470, 1520, 86], [40, 1180, 80], [2610, 2210, 80], [3560, 2380, 70]];
+for (const [x, y, s] of coins) { const e = document.createElement('div'); e.className = 'coin'; Object.assign(e.style, { left: x + 'px', top: y + 'px', width: s + 'px', height: s + 'px', zIndex: 6 }); fg.appendChild(e); }
+// Figuren: großer Held über der Grenze Feld 1/2, Mitspieler verteilt
+const F = [['hero_hops', 700, 800, 980, -16, 'hero'], ['c_kiki', 2265, 610, 380, 12, 'mate'], ['c_robo', 3310, 1290, 330, -10, 'mate'], ['c_aurum', 2290, 2080, 330, -8, 'mate']];
+for (const [n, x, y, w, rot, cls] of F) { const e = document.createElement('img'); e.src = `/__pano/${n}.png`; e.className = cls; Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', transform: `rotate(${rot}deg)`, zIndex: 7 }); fg.appendChild(e); }
+</script></body></html>
