@@ -5839,7 +5839,7 @@ function fitHome() {
   if (need > have + 1) h.style.setProperty('--hz', String(Math.max(0.7, Math.floor((have - 2) / need * 1000) / 1000)));
   // Hops soll in der Bühne (zwischen Titel und Rekord) zu sehen sein, nicht hinter dem Bedienfeld
   const st = $('h-stage'), r = st && st.getBoundingClientRect();
-  if (r && r.height > 30 && ch) { const feet = ch - (C.VIEW_H * 0.42) * S - ch * 0.08, want = r.top + r.height * 0.8; homeLift = Math.max(0, feet - want); } else homeLift = 0;
+  if (r && r.height > 30 && ch) { const feet = ch - (C.VIEW_H * 0.42) * S - ch * 0.08, want = r.top + r.height * 0.7; homeLift = Math.max(0, feet - want); } else homeLift = 0;
   homeShiftX = grid && r && r.width > 60 ? Math.round(r.left + r.width / 2 - cw / 2) : 0;   // quer: Hops in der linken Spalte
 }
 var fitT = 0;
