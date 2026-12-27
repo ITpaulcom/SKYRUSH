@@ -47,6 +47,19 @@ Produkte anlegen (siehe `store/STORE.md`), in RevenueCat das Entitlement `no_ads
 ## 7. Store-Einträge
 Texte, Screenshots, Datensicherheit und Altersfreigabe stehen fertig in `store/STORE.md`.
 
+## 8. Microsoft Store
+Das Spiel selbst kommt von myskyrush.com und aktualisiert sich mit jedem Web-Update. Name, Paket, Texte und Bilder nicht – die gehören zu **jedem** Release dazu.
+- Partner Center → Produkt `9P9M93GWQ3GS`, Paketname `ITpaul.SkyRushJumpDuell` (bleibt so).
+- Bilder: `node scripts/ms-screenshots.cjs <url> /tmp/ms` (PC, 1920×1080, 11 Sprachen), dann `python3 scripts/ms-import.py` → Import-Ordner mit `listingData.csv`.
+- „Update starten“ → Store-Einträge → Eintrag importieren → Paket nur bei neuem Namen/Icon → übermitteln.
+
+## Jedes Release geht an alle
+- [ ] Web (Netlify)
+- [ ] Google Play
+- [ ] App Store
+- [ ] Microsoft Store
+- [ ] CrazyGames und Poki
+
 ## Checkliste vor der Veröffentlichung
 - [ ] `npm run setup` mit echten AdMob-IDs und „Echte Werbung“ = j, danach `npm run deploy`
 - [ ] Einwilligungsabfrage erscheint beim ersten Start (in der EU testen), iOS fragt nach Tracking

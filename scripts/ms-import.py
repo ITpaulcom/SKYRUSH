@@ -1,0 +1,30 @@
+# Import-Ordner für den Microsoft Store bauen: python3 build_ms.py  -> /tmp/msout/Import-Ordner
+import csv,json,os,shutil
+from PIL import Image
+OLD='/mnt/user-data/uploads/Projekte/sky-rush/MATERIAL/1 Store-Paket/Microsoft Store/Import-Ordner/listingData.csv'
+R='/home/claude/skyrush/'; O='/tmp/msout/Import-Ordner/'
+shutil.rmtree(O,ignore_errors=True); os.makedirs(O+'art'); os.makedirs(O+'screenshots')
+rows=list(csv.reader(open(OLD,encoding='utf-8-sig'))); H=rows[0]
+LOC={'de':'de-DE','en':'en-US','es':'es-ES','fr':'fr-FR','it':'it','pt-br':'pt-BR','tr':'tr','pl':'pl','id':'id','ja':'ja','ko':'ko'}
+play=json.load(open(R+'store/play-texte.json')); neu=json.load(open(R+'store/neu-in-1.7.0.json'))
+SH=['1-home','2-duel','3-run','4-rank','5-looks','6-shop']
+for r in rows[1:]:
+    for i,c in enumerate(H):
+        if c not in LOC: continue
+        l=LOC[c]; f=r[0]; k=c[:2]
+        if f=='Title': r[i]='Sky Duell'
+        elif f=='Description': r[i]=play[l]['fullDescription']
+        elif f=='ShortDescription': r[i]=play[l]['shortDescription']
+        elif f=='ReleaseNotes': r[i]=neu[l].split('\n',1)[1]
+        elif f.startswith('DesktopScreenshot') and f[17:].isdigit() and int(f[17:])<=6:
+            n=SH[int(f[17:])-1]; r[i]=f'screenshots/{k}-{n}.png'
+            im=Image.open(f'/tmp/ms/{k}/{n}.png').convert('RGB'); assert im.size==(1920,1080); im.save(O+r[i])
+        assert 'Sky Rush' not in r[i] and 'SkyRush' not in r[i],(f,l)
+w=csv.writer(open(O+'listingData.csv','w',encoding='utf-8-sig',newline='')); w.writerows(rows)
+C=R+'store/portal-cover/SkyDuell-'
+def fit(src,w,h,out):
+    im=Image.open(src).convert('RGB'); s=max(w/im.width,h/im.height); im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS); x=(im.width-w)//2; y=(im.height-h)//2
+    im.crop((x,y,x+w,y+h)).save(O+'art/'+out)
+fit(C+'portrait-800x1200.png',720,1080,'poster-720x1080.png'); fit(C+'square-800x800.png',1080,1080,'box-1080x1080.png'); fit(C+'icon-512.png',300,300,'logo-300x300.png'); fit(C+'landscape-1920x1080.png',1920,1080,'promo-1920x1080.png')
+for l in LOC.values(): assert len(play[l]['fullDescription'])<=10000 and len(play[l]['shortDescription'])<=1000
+print('ok',len(os.listdir(O+'screenshots')))
