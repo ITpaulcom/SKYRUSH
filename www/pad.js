@@ -151,7 +151,7 @@ export function focusables(root) {
 // Standard-Auswahl: [data-pad-default] → erster Haupt-Knopf ohne Werbung → erster Knopf ohne Werbung → erstes Element
 export function pickDefault(root) {
   const f = focusables(root);
-  return f.find(e => e.matches('[data-pad-default]')) || f.find(e => e.matches('.btn.go:not(.ad)')) || f.find(e => e.matches('.btn:not(.ad), .mode')) || f[0] || null;
+  return f.find(e => e.matches('[data-pad-default]')) || f.find(e => e.matches('.btn.go:not(.ad)')) || f.find(e => e.matches('.btn:not(.ad), .mode')) || f.find(e => !e.matches('[data-nopad]')) || f[0] || null;
 }
 export function focusEl(el) {
   if (!el) return false;

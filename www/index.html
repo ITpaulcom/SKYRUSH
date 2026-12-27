@@ -242,7 +242,7 @@ button.pill{cursor:pointer;font:inherit;font-weight:700;color:var(--ink)}
    damit immer alles sichtbar ist – nichts wird unten abgeschnitten. --hz setzt fitHome(). */
 #home .wrap>*{zoom:var(--hz,1)}
 #home .wrap::-webkit-scrollbar{display:none}
-.sheet{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:min(92%,calc(100% - 24px));padding-top:18px}
+.sheet{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:18px}
 .title{margin-top:6px}
 .title b{font-size:clamp(52px,17vw,92px);-webkit-text-stroke:3.5px var(--ink);text-shadow:0 6px 0 var(--ink)}
 .sub{margin-top:10px;font-size:15px}
@@ -898,6 +898,29 @@ input.txt{font:inherit;font-size:18px;width:100%;padding:12px;border:3px solid v
 .sheet.soft .rwr .ri{width:42px;height:42px;background:none;color:#2A0F3A}.sheet.soft .rwr .rt b{font-size:19px}.sheet.soft .rwr .rt span,.sheet.soft .rwr .rn,.sheet.soft .rwr .rc{color:#5D4466}
 .sheet.soft .rwr .ra{background:#2A0F3A;color:#FFD966;box-shadow:none}.sheet.soft .rwr .rb{background:#EADCC6}.sheet.soft .rwr .rb i{background:#F2603F}
 .sheet.soft .btn{border:0;box-shadow:none;border-radius:30px;background:#F3E3C8;color:#2A0F3A}.sheet.soft .btn.go{background:#2A0F3A;color:#FFD966}
+
+/* ================= Fenster: ein Rahmen für alles (fitSheet) =================
+   Die Knöpfe unten sind immer sichtbar, der Inhalt passt sich an oder scrollt darunter. Der Rahmen wächst weich mit und schrumpft beim Blättern nicht. */
+.sheet{--sz:1;--pb:calc(env(safe-area-inset-bottom, 0px) + 20px);display:flex;flex-direction:column;max-height:none;overflow:hidden auto;scrollbar-width:none;box-sizing:border-box}
+.sheet::-webkit-scrollbar{display:none}
+.sheet>*{zoom:var(--sz);flex:0 0 auto;min-width:0}
+.sheet.glide{transition:height .34s cubic-bezier(.2,.85,.25,1)}
+.sheet.ft{padding-bottom:0}
+.sheet.ft>.stack:last-child{position:sticky;bottom:0;z-index:2;margin:auto -8px 0;padding:14px 8px var(--pb);background:var(--paper)}
+.sheet.soft.ft>.stack:last-child{background:#FFF6E4}
+.sheet.ft.more>.stack:last-child{box-shadow:0 -16px 16px -4px var(--paper)}
+.sheet.soft.ft.more>.stack:last-child{box-shadow:0 -16px 16px -4px #FFF6E4}
+.sheet>.stack.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sheet>.stack.duo>*{min-width:0}
+.sheet>.stack.duo>p,.sheet>.stack.duo>.wide{grid-column:1/-1}
+.sheet>.stack.duo>.btn{white-space:normal;overflow-wrap:break-word}
+.sh-x{position:sticky;top:0;z-index:4;align-self:flex-end;width:44px;height:0;border:0;padding:0;background:none;color:inherit;cursor:pointer;overflow:visible;-webkit-appearance:none;appearance:none}
+.sh-x svg{display:block;width:44px;height:44px;margin:-8px 0 0 10px;padding:12px;box-sizing:border-box;border-radius:50%;background:var(--paper);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.sheet.soft .sh-x svg{background:#FFF6E4}
+.sheet>.sh-x+*,.sheet>.sh-x+.mono+h2{padding-right:46px}
+.sheet.more:not(.ft)::after{content:'';position:sticky;bottom:0;z-index:2;flex:0 0 auto;height:0;margin:0 -30px;box-shadow:0 0 20px 26px var(--paper);pointer-events:none}
+.sheet.soft.more:not(.ft)::after{box-shadow:0 0 20px 26px #FFF6E4}
+@media (prefers-reduced-motion:reduce){.sheet.glide{transition:none}}
 </style>
 </head>
 <body>
@@ -5090,8 +5113,39 @@ function duelResults(list, provisional = false) {
 
 // ================= Sheets =================
 let sheetOpen = false, sheetDismiss = true;
+// Rahmengröße: so hoch wie der Inhalt, aber nie höher als der Bildschirm. Passt es knapp nicht, rückt der Inhalt zusammen (bis 84 %), erst dann wird gescrollt.
+let shKeep = 0, shClosed = 0, shRaf = 0;
+function fitSheet() {
+  const sh = $('sheet'), bg = $('sheet-bg'); if (!sheetOpen || !bg.clientHeight) return;
+  const from = sh.offsetHeight, top = sh.scrollTop, zs = from ? sh.getBoundingClientRect().height / from || 1 : 1, hadH = !!sh.style.height;
+  const avail = Math.floor((bg.clientHeight - Math.max(14, bg.clientHeight * .03)) / zs);
+  const foot = sh.lastElementChild, isF = !!foot && foot.classList.contains('stack');
+  sh.classList.remove('glide', 'more'); sh.classList.toggle('ft', isF); sh.style.height = 'auto'; sh.style.setProperty('--sz', '1');
+  if (isF) {   // viele Knöpfe: zwei nebeneinander, der erste bleibt breit, wenn es eine ungerade Zahl ist
+    const kids = [...foot.children].filter(k => k.offsetParent !== null || k.offsetHeight), b = kids.filter(k => k.classList.contains('btn')), plain = kids.every(k => k.classList.contains('btn') || k.tagName === 'P');
+    foot.classList.remove('duo'); for (const k of b) k.classList.remove('wide');
+    if (plain && b.length >= 3 || plain && b.length === 2 && sh.scrollHeight > avail) { foot.classList.add('duo'); if (b.length % 2) b[0].classList.add('wide'); }
+  }
+  let need = sh.scrollHeight + 3, z = 1;
+  for (let n = 0; n < 3 && need > avail && z > .84; n++) { z = Math.max(.84, Math.floor(z * avail / need * 100) / 100); sh.style.setProperty('--sz', String(z)); need = sh.scrollHeight + 3; }
+  if (need > avail && z < 1) { z = 1; sh.style.setProperty('--sz', '1'); need = sh.scrollHeight + 3; }   // passt auch zusammengerückt nicht: lieber volle Schriftgröße und scrollen
+  if (isF && foot.offsetHeight > avail * .5) sh.classList.remove('ft');   // sehr hoher Fuß (z. B. Eingaben): normal mitscrollen
+  shKeep = Math.min(avail, Math.max(need, shKeep));
+  if (hadH && from && Math.abs(from - shKeep) > 1) { sh.style.height = from + 'px'; void sh.offsetHeight; sh.classList.add('glide'); }
+  sh.style.height = shKeep + 'px'; sh.scrollTop = top; shMore();
+}
+const shMore = () => { const sh = $('sheet'); sh.classList.toggle('more', sh.scrollHeight - sh.scrollTop - sh.clientHeight > 12); };   // weicher Rand, solange unten noch etwas kommt
+$('sheet').addEventListener('scroll', shMore, { passive: true }); $('sheet').addEventListener('transitionend', e => { if (e.target.id === 'sheet') shMore(); });
+const fitSheetSoon = () => { cancelAnimationFrame(shRaf); shRaf = requestAnimationFrame(fitSheet); };
+new MutationObserver(fitSheetSoon).observe($('sheet'), { childList: true, subtree: true, characterData: true });
+addEventListener('resize', () => { shKeep = 0; fitSheetSoon(); });
 function openSheet(html, dismissable = true, cls = '') {
-  $('sheet').className = cls ? 'sheet ' + cls : 'sheet'; $('sheet').innerHTML = html; $('sheet-bg').classList.add('on'); sheetOpen = true; sheetDismiss = dismissable;
+  const sh = $('sheet'), stay = sheetOpen || performance.now() - shClosed < 260; if (!stay) { shKeep = 0; sh.style.height = ''; }
+  sh.className = cls ? 'sheet ' + cls : 'sheet';
+  sh.innerHTML = (dismissable ? `<button class="sh-x" id="sh-x" data-nopad aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>` : '') + html;
+  sh.scrollTop = 0; $('sheet-bg').classList.add('on'); sheetOpen = true; sheetDismiss = dismissable;
+  if (dismissable) $('sh-x').onclick = () => closeSheet();
+  fitSheet();
   if (Pad.recent(60000)) {   // Controller in Benutzung: sinnvolle Taste vorauswählen (nie Werbung), kurz sperren gegen Durchtippen
     const safe = padSafe(); padLock = performance.now() + (safe ? 900 : 450);
     $('sheet').scrollTop = 0;
@@ -5099,7 +5153,7 @@ function openSheet(html, dismissable = true, cls = '') {
   }
 }
 function closeSheet() {
-  $('sheet-bg').classList.remove('on'); sheetOpen = false;
+  $('sheet-bg').classList.remove('on'); sheetOpen = false; shClosed = performance.now();
   if (Pad.recent(60000)) requestAnimationFrame(() => { if (!sheetOpen && !$('home').hidden) padFocus(padHomeEl && padHomeEl.isConnected && !padHomeEl.closest('[hidden]') ? padHomeEl : pickDefault($('home'))); });
 }
 $('sheet-bg').addEventListener('click', e => { if (e.target.id === 'sheet-bg' && sheetDismiss) closeSheet(); });
@@ -6008,10 +6062,10 @@ function openRewards() {
     ${row('rw-ach', 'medal', '#FDE7CF', '#B85A0C', 'Erfolge', `${got} von ${M.ACH.length} geschafft`, chev)}
     ${row('rw-lvl', 'star', '#E6E0FA', '#5B47C7', `Level ${save.level}`, `${fmt(save.xp)} / ${fmt(M.xpNeed(save.level))} XP`, chev, Math.min(100, save.xp / M.xpNeed(save.level) * 100).toFixed(0))}
     ${hsAd ? row('rw-head', 'rocket', '#FFE0C8', '#B8470C', 'Kopfstart', 'Mit Video einen holen', chev) : ''}
-  </div><div class="stack"><button class="btn" id="rw-x">Schließen</button></div>`, true, 'soft');
+  </div>`, true, 'soft');
   $('rw-streak').onclick = () => openStreak(streakOpen()); $('rw-lvl').onclick = openLevel; if ($('rw-head')) $('rw-head').onclick = headstartAd;
   $('rw-wheel').onclick = openWheel; $('rw-chest').onclick = () => openChests(); $('rw-season').onclick = () => openSeason();
-  $('rw-tasks').onclick = openTasks; $('rw-ach').onclick = openAchievements; $('rw-x').onclick = closeSheet;
+  $('rw-tasks').onclick = openTasks; $('rw-ach').onclick = openAchievements;
 }
 
 // ================= Navigation =================
