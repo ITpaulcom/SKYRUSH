@@ -859,6 +859,57 @@ input.txt{font:inherit;font-size:18px;width:100%;padding:12px;border:3px solid v
 /* Große Tablets hochkant: alles größer */
 @media (min-width:700px) and (min-height:940px) and (orientation:portrait){#home .hwrap{max-width:560px}#home .hwrap>*{zoom:calc(var(--hz,1) * 1.2)}}
 
+/* ---- Startseite: lebhafter und einladender (Farbe, Tiefe, kleine Bewegungen) ---- */
+#home .hm-panel{background:linear-gradient(180deg,#FCF8F1 0%,#EFE8DC 100%);box-shadow:0 -12px 34px rgba(22,14,56,.32),inset 0 2px 0 rgba(255,255,255,.95)}
+.hm-title b{animation:hmFloat 4.2s ease-in-out infinite}
+.hm-title b+b{animation-delay:-.6s;color:#FFD23F;text-shadow:0 4px 0 #C2410C,0 7px 0 #22185A,0 14px 28px rgba(10,6,40,.4)}
+@keyframes hmFloat{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-5px) rotate(.6deg)}}
+.hm-ring{background:conic-gradient(#FF5CA8 0, #8C6CFF var(--p),#DDD5C8 var(--p) 100%)}
+.hm-chip.hm-coins{background:linear-gradient(180deg,#FFF6D6,#FFE9A8);color:#6B4300}
+.hm-bar{background:rgba(255,255,255,.22)}
+.hm-bar i{background:repeating-linear-gradient(-45deg,#FFC83D 0 9px,#FFE07A 9px 18px);background-size:26px 26px;animation:hmBar 1.2s linear infinite;box-shadow:0 0 10px rgba(255,200,61,.6)}
+@keyframes hmBar{to{background-position:26px 0}}
+/* Spielen: sonnig, glänzend, mit Lichtstreif */
+.hm-play{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#FFE66E 0%,#FFC531 48%,#FF9A1A 100%);color:#3A1F00;box-shadow:0 6px 0 #C46A00,0 14px 28px rgba(255,138,0,.42),inset 0 2px 0 rgba(255,255,255,.75);animation:hmBreathe 2.6s ease-in-out infinite}
+.hm-play::before{content:'';position:absolute;left:8px;right:8px;top:4px;height:42%;border-radius:22px 22px 40px 40px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));z-index:-1;pointer-events:none}
+.hm-play::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-40%;width:28%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.65),rgba(255,255,255,0));transform:skewX(-20deg);animation:hmShine 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes hmShine{0%,55%{left:-40%}85%,100%{left:120%}}
+@keyframes hmBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.hm-play:active{animation:none;transform:translateY(4px);box-shadow:0 2px 0 #C46A00,0 6px 12px rgba(255,138,0,.3),inset 0 2px 0 rgba(255,255,255,.75)}
+.hm-pc{position:relative;background:#fff;color:#EE6A00;box-shadow:0 3px 0 rgba(150,70,0,.35)}
+.hm-pc svg{width:24px!important;height:24px!important;margin-left:3px}
+.hm-pc::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:3px solid rgba(255,255,255,.85);animation:hmPing 2.6s ease-out infinite}
+@keyframes hmPing{0%{transform:scale(.85);opacity:.9}70%,100%{transform:scale(1.35);opacity:0}}
+.hm-pt h3{text-shadow:0 1px 0 rgba(255,255,255,.55);letter-spacing:-.02em}
+.hm-pt span{color:#7A4300;font-weight:700}
+/* Kopfstart: kräftiges Orange-Rot, im An-Zustand grün */
+.hm-boost{background:linear-gradient(180deg,#FF9A66 0%,#F2542D 100%);color:#fff;box-shadow:0 5px 0 #B3311A,0 10px 20px rgba(242,84,45,.38),inset 0 2px 0 rgba(255,255,255,.5)}
+.hm-boost:active{transform:translateY(3px);box-shadow:0 2px 0 #B3311A,0 5px 10px rgba(242,84,45,.3),inset 0 2px 0 rgba(255,255,255,.5)}
+.hm-boost svg{stroke-width:2.3!important;filter:drop-shadow(0 1px 0 rgba(120,20,0,.35))}
+.hm-boost span{text-shadow:0 1px 0 rgba(120,20,0,.35)}
+.hm-n{background:#fff;color:#B3311A;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#home .hm-boost{color:#fff}
+.hm-boost.on{background:linear-gradient(180deg,#6BEBB2 0%,#1FB477 100%);box-shadow:0 5px 0 #0E7F53,0 10px 20px rgba(31,180,119,.4),inset 0 2px 0 rgba(255,255,255,.5)}
+.hm-boost.on .hm-n{background:#fff;color:#0E7F53}
+/* Spielarten: glänzende Bonbon-Knöpfe mit weißem Symbol */
+.hm-mi{--g1:#FFD166;--g2:#FF8A1F;--sh:#C25A06;--tt:#FFE9CF;--tc:#934400;background:linear-gradient(160deg,var(--g1),var(--g2));color:#fff;box-shadow:0 5px 0 var(--sh),0 10px 18px rgba(0,0,0,.16),inset 0 2px 0 rgba(255,255,255,.6);overflow:visible}
+.hm-mi::before{content:'';position:absolute;left:18%;top:10%;width:46%;height:30%;border-radius:50%;background:rgba(255,255,255,.45);filter:blur(1px);pointer-events:none}
+.hm-mi>svg{stroke-width:2.4!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25));position:relative}
+.a-tour .hm-mi{--g1:#FF9BB0;--g2:#E5364F;--sh:#A31C33;--tt:#FFE1E6;--tc:#A31C33}
+.a-duel .hm-mi{--g1:#62F2BE;--g2:#10B583;--sh:#0A7F5B;--tt:#D4F7EA;--tc:#0A6B4C}
+.hm-mode:active .hm-mi{transform:translateY(3px);box-shadow:0 2px 0 var(--sh),0 5px 10px rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.6)}
+.hm-ms{margin-top:0;padding:2px 9px;border-radius:10px;background:var(--tt,#EEE);color:var(--tc,#5A5349);font-weight:700;font-size:12.5px}
+.a-daily{--tt:#FFE9CF;--tc:#934400}.a-tour{--tt:#FFE1E6;--tc:#A31C33}.a-duel{--tt:#D4F7EA;--tc:#0A6B4C}
+.hm-mode.done .hm-ms{background:#F3DCDC;color:#A31C33}
+/* Menü-Knöpfe: helle Karten mit farbigem Symbol */
+.hm-nb{background:#FFFDF8;box-shadow:0 4px 0 #DCD1C1,0 9px 18px rgba(110,90,60,.14)}
+.hm-nb:active{transform:translateY(3px);box-shadow:0 1px 0 #DCD1C1,0 4px 8px rgba(110,90,60,.12)}
+.hm-ni{width:36px;height:30px;align-items:center;justify-content:center;border-radius:12px;background:var(--nt);color:var(--nc)}
+.hm-ni svg{width:22px!important;height:22px!important;stroke-width:2.3!important}
+#b-rew{--nt:#ECE6FF;--nc:#6B4DFF}#b-shop{--nt:#E1EEFF;--nc:#1F7BEF}#b-lb{--nt:#FFF1CC;--nc:#C28A00}
+.hm-ni .hm-dot{top:-9px;right:-12px}
+@media (prefers-reduced-motion:reduce){.hm-title b,.hm-play,.hm-play::after,.hm-pc::after,.hm-bar i{animation:none}}
+
 /* Belohnungen-Fenster */
 .sheet.soft{background:#ECE7DE;color:#2B2823;border:0;box-shadow:0 -12px 34px rgba(16,10,40,.35);border-radius:32px 32px 0 0}
 .sheet.soft h2{margin-bottom:12px}
@@ -951,6 +1002,7 @@ import { initI18n, LANGS, setLang, locale, lang as uiLang, tr, addWords } from '
 import { customNames } from './shopcfg.js';
 import { Pad, pickDefault, focusEl, move as padMove } from './pad.js';
 import { loadCachedRemote, refreshRemote } from './remote.js';
+import { createMesh, p2pOk } from './p2p.js';
 loadCachedRemote();   // Werbe-/Anbieter-Einstellungen aus der Zentrale (letzter Stand) – vor dem Start der Werbung
 // Adresse der Website (in der App: die Server-Adresse, im Browser: diese Seite)
 window.__tr = tr;
@@ -3727,7 +3779,21 @@ function frameBody(t) {
   padFrame(t);
   if (bumpT > 0) bumpT = Math.max(0, bumpT - dt);
   if (dropFx > 0) dropFx = Math.max(0, dropFx - dt);
-  if (G && running && !paused && !sheetOpen) {
+  if (G && running && !paused && !sheetOpen && DUEL.on && DUEL.kind === 'live' && DUEL.room && DUEL.room.startAt) {
+    // Live-Duell: Spielzeit hängt an der gemeinsamen Server-Uhr – alle Geräte sind im selben Moment beim selben Tick.
+    // Fällt ein Gerät zurück (kurzer Hänger, App im Hintergrund), holt es sofort auf statt dauerhaft hinterherzulaufen.
+    const real = serverNow() - DUEL.room.startAt;
+    if (DUEL.rt == null || Math.abs(real - DUEL.rt) > 1000) DUEL.rt = real;
+    else { DUEL.rt += Math.min(250, rawDt * 1000); DUEL.rt += Math.max(-2, Math.min(2, real - DUEL.rt)); }
+    const target = Math.min(raceTicks() + 1, DUEL.rt * C.TPS / 1000), cap = target - G.tick > 20 ? 240 : 6;
+    let n = 0;
+    while (G.tick + 1 <= target && n < cap) { C.step(G); n++; if (G.R.collide) duelCollide(); handleEvents(); if (G.over) break; }
+    duelStepOpps(Math.max(dt, n / C.TPS));
+    peerPump();
+    tiltFrame(dt);
+    if (G.over && running) { running = false; setTimeout(onGameOver, 800); }
+    alpha = Math.max(0, Math.min(1, target - G.tick)); acc = 0;
+  } else if (G && running && !paused && !sheetOpen) {
     acc += dt; let n = 0;
     while (acc >= 1 / C.TPS && n < 5) { C.step(G); acc -= 1 / C.TPS; n++; if (DUEL.on && G.R.collide) duelCollide(); handleEvents(); if (G.over) break; }
     if (n >= 5) acc = 0;
@@ -4369,9 +4435,9 @@ function breakCheck() {
 //   vorausberechnet. Kommen neue Eingaben, wird ab dem letzten sicheren Stand neu gerechnet und die Figur weich nachgeführt – nichts hängt.
 // • Geister (Aufzeichnungen echter Läufe dieser Strecke) und Bots laufen auf jedem Gerät identisch und im Gleichschritt mit dir.
 // • Training: offline gegen drei Bots.
-const DUEL = { on: false, kind: '', room: null, opps: [], sent: 0, timer: 0, poll: 0, offset: 0, busy: false, place: 0, placeCand: 0, placeT: 0, lastSec: -1, lastSync: 0, lag: 30, delay: 18, ping: 0 };
+const DUEL = { on: false, kind: '', room: null, opps: [], sent: 0, timer: 0, poll: 0, offset: 0, busy: false, place: 0, placeCand: 0, placeT: 0, lastSec: -1, lastSync: 0, lag: 30, delay: 18, ping: 0, mesh: null, pSent: 0, pBeat: 0, rt: null };
 const OPP_COL = ['#38C6FF', '#FF5A7A', '#3BE8A4', '#B25CFF'];
-const DELAY_MIN = 4, DELAY_MAX = 60;         // Anzeige-Puffer für Menschen in Ticks (passt sich der Verbindung an)
+const DELAY_MIN = 2, DELAY_MAX = 60;         // Anzeige-Puffer für Menschen in Ticks (passt sich der Verbindung an, je Mitspieler)
 const PRED_MAX = 120;                         // so weit (2 s) wird höchstens vorausberechnet
 const raceTicks = () => (DUEL.rules || C.duelRules({})).time;
 const ruleOptsOf = r => ({ ko: !!(r && r.ko), collide: !!(r && r.collide), time: (r && r.time) || 90 });
@@ -4410,6 +4476,7 @@ async function duelCall(action, body, ms) {
   // Figur/Style/Niveau braucht der Server nur beim Beitreten – im Rennen bleiben die Abgleiche winzig
   const extra = action === 'sync' ? {} : { char: save.char, style: save.style, best: duelRating() };
   const t0 = Date.now(), r = await Net.duel(action, { ...extra, ...body }, ms), rtt = Date.now() - t0;
+  if (Array.isArray(r.ice) && r.ice.length) DUEL.ice = r.ice;   // Relais-Zugang für Direktverbindungen (falls eingerichtet)
   if (r.now) {
     // Uhrzeit-Abgleich: nur schnelle Antworten sind genau – langsame (Netz-Stau) verschieben die Uhr nicht
     const est = r.now - (t0 + rtt / 2);
@@ -4419,7 +4486,7 @@ async function duelCall(action, body, ms) {
   return r;
 }
 function duelStop() { clearInterval(DUEL.timer); clearInterval(DUEL.poll); DUEL.timer = DUEL.poll = 0; }
-function duelReset() { duelStop(); Object.assign(DUEL, { on: false, kind: '', room: null, opps: [], sent: 0, busy: false, place: 0, placeCand: 0, lastSec: -1, lastSync: 0, lag: 30, delay: 18, fails: 0, ping: 0 }); $('g-duel').hidden = true; $('g-duel').innerHTML = ''; $('game').classList.remove('induel'); }
+function duelReset() { duelStop(); meshClose(); Object.assign(DUEL, { on: false, kind: '', room: null, opps: [], sent: 0, busy: false, place: 0, placeCand: 0, lastSec: -1, lastSync: 0, lag: 30, delay: 18, fails: 0, ping: 0, pSent: 0, pBeat: 0, rt: null }); $('g-duel').hidden = true; $('g-duel').innerHTML = ''; $('game').classList.remove('induel'); }
 const duelErr = e => ({ notfound: 'Diesen Raum gibt es nicht (mehr).', full: 'Der Raum ist schon voll (max. 4).', started: 'Das Rennen hat schon begonnen.', code: 'Der Code hat 5 Zeichen.', alone: 'Warte auf Mitspieler – oder starte mit Bots.' }[e?.message] || 'Server gerade nicht erreichbar. Versuch es gleich nochmal.');
 function charCanvas(ch, st) { const cn = document.createElement('canvas'); cn.width = cn.height = 168; previewChar(cn, ch, { sty: st }); return cn; }
 const kindTag = k => k === 'ghost' ? '<span class="tag">Aufzeichnung</span>' : k === 'bot' ? '<span class="tag">Bot</span>' : '';
@@ -4502,7 +4569,7 @@ function duelLobby(room, quick, rematch = false) {
     if (DUEL.busy) return; DUEL.busy = true;
     try {
       const r = await duelCall('state', { code: DUEL.room.code }); errors = 0;
-      DUEL.room = r.room;
+      DUEL.room = r.room; meshEnsure(r.room); meshSignals(r.sig);
       if (r.room.locked) { duelStop(); return startRace(r.room); }
       if (!stopPoll) render();
     } catch (e) {
@@ -4511,10 +4578,65 @@ function duelLobby(room, quick, rematch = false) {
   }, 1000);
 }
 
+// ---------- Direktverbindung (WebRTC) zu den anderen Menschen im Raum ----------
+// Eingaben kommen so in 20–80 ms an statt über den Server (300–800 ms). Der Server bleibt Rückfall und Prüfer.
+const PEER_CODE = new RegExp('^[LRUD]$|' + C.HIT_RE.source);
+function meshClose() { if (DUEL.mesh) { try { DUEL.mesh.close(); } catch {} DUEL.mesh = null; } }
+function meshEnsure(room) {
+  if (!room || !p2pOk() || DUEL.kind !== 'live') return;
+  const me = Net.uid(), others = (room.players || []).map(p => p.u).filter(u => u && u !== me);
+  if (!others.length) return;
+  if (DUEL.mesh && DUEL.meshRoom !== room.code) meshClose();
+  if (!DUEL.mesh) {
+    DUEL.meshRoom = room.code;
+    DUEL.mesh = createMesh({
+      me, iceServers: DUEL.ice || (CONFIG.duel && CONFIG.duel.iceServers),
+      signal: (to, msg) => duelCall('signal', { code: room.code, to, msg }, 4000).catch(() => {}),
+      onMessage: peerMsg,
+      onOpen: u => { if (G && DUEL.on && DUEL.kind === 'live') DUEL.mesh.send(u, { k: 'i', n: 0, a: G.inputs, t: G.tick, h: Math.floor(G.maxY / 10) }); },
+    });
+  }
+  DUEL.mesh.want(others);
+}
+function meshSignals(sig) { if (Array.isArray(sig) && sig.length && DUEL.room) { meshEnsure(DUEL.room); for (const m of sig) DUEL.mesh && DUEL.mesh.handle(m.f, m); } }
+// neue Eingaben eines Mitspielers übernehmen (doppelte überspringen, Lücken abwarten) → true, wenn etwas dazukam
+function addOppInputs(o, from, list) {
+  if (!Array.isArray(list) || !Number.isInteger(from) || from < 0 || from > o.inputs.length) return false;
+  let lastT = o.inputs.length ? o.inputs[o.inputs.length - 1][0] : -1, added = false;
+  for (const m of list.slice(o.inputs.length - from)) {
+    if (!Array.isArray(m) || m.length !== 2 || !Number.isInteger(m[0]) || m[0] < lastT || typeof m[1] !== 'string' || !PEER_CODE.test(m[1])) break;
+    o.inputs.push(m); lastT = m[0]; added = true;
+    if (DUEL.rules.collide) { const c = m[1]; if ((c[0] === 'S' || c[0] === 'P') && +c[1] === DUEL.mySeat) DUEL.hitQ.push('k' + o.seat + (c[0] === 'S' ? 's' : c[2])); }
+  }
+  if (added) o.dirty = true;
+  return added;
+}
+// wie alt ist der Stand des anderen? – je Mitspieler, steigt schnell, sinkt langsam
+function oppLag(o, tick) { if (!G || !Number.isInteger(tick)) return; const lag = Math.max(0, G.tick - tick); o.lag = o.lag == null ? lag : o.lag + (lag - o.lag) * (lag > o.lag ? .35 : .08); }
+function peerMsg(u, m) {
+  const o = DUEL.opps.find(q => q.u === u);
+  if (!o || !G || !DUEL.on || !m || typeof m !== 'object') return;
+  if (m.k === 'i') addOppInputs(o, m.n, m.a);
+  if ((m.k === 'i' || m.k === 'h') && Number.isInteger(m.t) && m.t >= 0 && m.t <= raceTicks() + 5) {
+    const n = m.k === 'i' ? m.n + (Array.isArray(m.a) ? m.a.length : 0) : m.n;
+    if (n === o.inputs.length && m.t > o.known) o.known = m.t;   // alle Eingaben bis zu diesem Tick sind da
+    o.pAt = Date.now(); oppLag(o, m.t);
+    if (Number.isFinite(m.h)) o.h = Math.max(o.h, Math.min(1e5, Math.floor(m.h)));
+  }
+}
+// eigene Eingaben sofort an alle schicken, sonst alle 6 Ticks ein Lebenszeichen
+function peerPump() {
+  const M = DUEL.mesh; if (!M || !G || DUEL.kind !== 'live' || !M.count()) return;
+  const n = G.inputs.length;
+  if (n > DUEL.pSent) { M.broadcast({ k: 'i', n: DUEL.pSent, a: G.inputs.slice(DUEL.pSent), t: G.tick, h: Math.floor(G.maxY / 10) }); DUEL.pSent = n; DUEL.pBeat = G.tick; }
+  else if (G.tick - DUEL.pBeat >= 6 || G.tick < DUEL.pBeat) { M.broadcast({ k: 'h', t: G.tick, n, h: Math.floor(G.maxY / 10) }); DUEL.pBeat = G.tick; }
+}
+const peerOpen = o => !!(DUEL.mesh && o.kind === 'human' && DUEL.mesh.open(o.u) && Date.now() - (o.pAt || 0) < 1500);
+
 // ---------- Rennen starten ----------
 function makeOpp(p, i) {
   const o = { u: p.u, n: p.n, kind: p.kind || 'human', ch: p.ch || 'hops', st: p.st || { jet: 'classic', trail: 'fire', shoe: 'basic' }, col: OPP_COL[i % 4], s: C.createGame(DUEL.room.seed, 'duel', DUEL.ropts), seat: DUEL.seats.indexOf(p.u), cool: 0, inputs: [], ip: 0, known: 0, h: 0, done: false, idle: false, fx: 0, fy: 0 };
-  if (o.kind === 'human') { o.c = o.s; o.pred = null; o.dirty = false; }   // c = sicherer Stand, s = was angezeigt wird
+  if (o.kind === 'human') { o.c = o.s; o.pred = null; o.dirty = false; o.delay = 18; o.lag = null; o.pAt = 0; }   // c = sicherer Stand, s = was angezeigt wird
   if (o.kind === 'ghost') { o.inputs = p.inputs || []; o.known = Infinity; }
   if (o.kind === 'bot') { o.bot = makeBot(p.skill, p.bseed); o.known = Infinity; }
   return o;
@@ -4522,7 +4644,7 @@ function makeOpp(p, i) {
 function beginRace(room, label) {
   Monetize.abortAds();   // Duell-Start lässt sich nicht verschieben → offene Eigenwerbung schließen
   Monetize.gameStart();
-  DUEL.room = room; DUEL.on = true; DUEL.sent = 0; DUEL.place = 0; DUEL.placeCand = 0; DUEL.lastSec = -1;
+  DUEL.room = room; DUEL.on = true; DUEL.sent = 0; DUEL.place = 0; DUEL.placeCand = 0; DUEL.lastSec = -1; DUEL.pSent = 0; DUEL.pBeat = 0; DUEL.rt = null;
   DUEL.ropts = ruleOptsOf(room.rules); DUEL.rules = C.duelRules(DUEL.ropts); DUEL.hitQ = [];
   // Sitzplätze: dieselbe Reihenfolge auf allen Geräten (Menschen, dann Geister/Bots) – für Kollisions-Treffer
   DUEL.seats = [...(room.players || []).map(p => p.u), ...(room.fill || []).map(f => f.u)]; DUEL.mySeat = DUEL.seats.indexOf(Net.uid());
@@ -4549,6 +4671,7 @@ function startRace(room) {
   DUEL.kind = 'live';
   DUEL.opps = [...humans, ...(room.fill || [])].map((p, i) => makeOpp(p, i));
   DUEL.lastSync = 0; DUEL.timer = setInterval(duelPump, 40);
+  meshEnsure(room);
   raceCountdown(room.startAt);
 }
 function startTraining(rules) {
@@ -4598,7 +4721,7 @@ function stepHuman(o, disp) {
 function blend(o, a, b) {
   if (!a || a === b || a.p.down > 0 || b.p.down > 0) return;
   const dx = a.p.x - b.p.x + o.fx, dy = a.p.y - b.p.y + o.fy;
-  if (Math.abs(dx) < 3 && Math.abs(dy) < 500) { o.fx = dx; o.fy = dy; } else o.fx = o.fy = 0;
+  if (Math.abs(dx) < 3 && Math.abs(dy) < 1500) { o.fx = dx; o.fy = dy; } else o.fx = o.fy = 0;
 }
 // Kollision: Ich lande auf jemandem → Abprall (S); ich wechsle auf seine Bahn → Rempler (P). Getroffen werden kommt über seine Eingaben (hitQ).
 function duelCollide() {
@@ -4614,18 +4737,20 @@ function duelCollide() {
 }
 // Geister/Bots im Gleichschritt, Menschen mit kleinem, angepasstem Puffer
 function duelStepOpps(dt = 1 / 60) {
-  // Puffer ≈ ¾ der typischen Verzögerung: der Rest wird vorausberechnet. Ändert sich nur langsam (kein Tempo-Ruckeln).
-  const want = Math.max(DELAY_MIN, Math.min(DELAY_MAX, Math.round(DUEL.lag * .75)));
-  if (want > DUEL.delay && G.tick % 2 === 0) DUEL.delay++; else if (want < DUEL.delay && G.tick % 4 === 0) DUEL.delay--;
-  const disp = G.tick - DUEL.delay;
-  // Rechenbudget pro Bild: auch bei Netz-Schluckauf nie mehr als ~200 Schritte → kein Ruckeln auf schwachen Handys
-  DUEL.budget = 200; DUEL.rebuilt = false;
-  // Korrektur-Sprünge über 0,07 s (gute Verbindung) bis 0,16 s (schwache) abbauen – unabhängig von der Bildrate
-  const fade = Math.exp(-dt / (DUEL.lag > 24 ? .16 : DUEL.lag > 12 ? .11 : .07));
+  // Rechenbudget pro Bild: auch bei Netz-Schluckauf nie mehr als ~240 Schritte → kein Ruckeln auf schwachen Handys
+  DUEL.budget = 240; DUEL.rebuilt = false;
   for (const o of DUEL.opps) {
-    if (o.kind === 'human') { stepHuman(o, disp); o.h = Math.max(o.h, Math.floor(o.c.maxY / 10)); }
-    else { let n = 0; while (!o.s.over && o.s.tick < G.tick && n++ < 3) stepOpp(o); o.h = Math.floor(o.s.maxY / 10); }
-    o.fx *= fade; o.fy *= fade; if (Math.abs(o.fx) < .002) o.fx = 0; if (Math.abs(o.fy) < .3) o.fy = 0;
+    if (o.kind === 'human') {
+      // Puffer je Mitspieler: direkt verbunden ~½ der Laufzeit (meist 2–4 Ticks), über den Server ~0,6 der Verzögerung.
+      // Der Rest wird vorausberechnet. Er ändert sich nur langsam (kein Tempo-Ruckeln).
+      const lag = o.lag == null ? DUEL.lag : o.lag, direct = peerOpen(o);
+      const want = Math.max(DELAY_MIN, Math.min(DELAY_MAX, Math.round(lag * (direct ? .5 : .6))));
+      if (want > o.delay && G.tick % 2 === 0) o.delay++; else if (want < o.delay && G.tick % 3 === 0) o.delay--;
+      stepHuman(o, G.tick - o.delay); o.h = Math.max(o.h, Math.floor(o.c.maxY / 10));
+      // Korrektur-Sprünge über 0,06 s (direkt) bis 0,16 s (schwache Verbindung) weich abbauen – unabhängig von der Bildrate
+      const fade = Math.exp(-dt / (direct ? .06 : lag > 24 ? .16 : lag > 12 ? .11 : .07));
+      o.fx *= fade; o.fy *= fade; if (Math.abs(o.fx) < .002) o.fx = 0; if (Math.abs(o.fy) < .3) o.fy = 0;
+    } else { let n = 0; while (!o.s.over && o.s.tick < G.tick && n++ < 240) stepOpp(o); o.h = Math.floor(o.s.maxY / 10); }
   }
 }
 // Abgleich: mit Menschen im Rennen sehr häufig (neue eigene Eingabe → sofort), sonst nur selten (spart Server)
@@ -4633,11 +4758,13 @@ function duelPump() {
   if (!DUEL.on || DUEL.kind !== 'live' || DUEL.busy || !G || paused) return;
   const humans = DUEL.opps.some(o => o.kind === 'human' && !o.done && !o.idle);
   // nach einem Fehler schnell nochmal (kurz gestaffelt), sonst im normalen Takt
-  const every = DUEL.fails ? Math.min(1200, 120 * DUEL.fails) : humans ? (G.inputs.length > DUEL.sent ? 150 : 300) : 2500;
+  const live = DUEL.opps.filter(o => o.kind === 'human' && !o.done && !o.idle), direct = live.length && live.every(peerOpen);
+  // direkt verbunden: Server nur noch zum Mitschreiben und als Rückfall (alle 0,8 s); sonst so oft wie möglich
+  const every = DUEL.fails ? Math.min(1200, 120 * DUEL.fails) : humans ? (direct ? 800 : G.inputs.length > DUEL.sent ? 150 : 300) : 2500;
   if (Date.now() - DUEL.lastSync >= every) duelSync();
 }
 // Verbindungsgüte fürs HUD: 3 = gut, 2 = geht, 1 = schwach, 0 = gerade weg
-const duelNet = () => DUEL.fails >= 3 ? 0 : DUEL.fails || DUEL.ping > 700 ? 1 : DUEL.ping > 280 ? 2 : 3;
+const duelNet = () => { const live = DUEL.opps.filter(o => o.kind === 'human' && !o.done && !o.idle); if (live.length && live.every(peerOpen)) return 3; return DUEL.fails >= 3 ? 0 : DUEL.fails || DUEL.ping > 700 ? 1 : DUEL.ping > 280 ? 2 : 3; };
 async function duelSync() {
   if (!DUEL.on || DUEL.kind !== 'live' || DUEL.busy || !G || paused) return;
   DUEL.busy = true; DUEL.lastSync = Date.now();
@@ -4649,16 +4776,14 @@ async function duelSync() {
     const r = await duelCall('sync', { code: DUEL.room.code, from, inputs: add, tick: G.tick, h: Math.floor(G.maxY / 10), have }, limit);
     DUEL.ping = DUEL.ping ? DUEL.ping * .8 + (Date.now() - t0) * .2 : Date.now() - t0; DUEL.fails = 0;
     DUEL.sent = Number.isInteger(r.mine) ? r.mine : from + add.length;
+    meshSignals(r.sig); if (DUEL.room) meshEnsure(DUEL.room);
     for (const x of r.others) {
       const o = DUEL.opps.find(q => q.u === x.u); if (!o) continue;
-      if (x.from === o.inputs.length && x.inputs.length) {
-        o.inputs.push(...x.inputs); o.dirty = true;
-        if (DUEL.rules.collide) for (const [, c] of x.inputs) if ((c[0] === 'S' || c[0] === 'P') && +c[1] === DUEL.mySeat) DUEL.hitQ.push('k' + o.seat + (c[0] === 'S' ? 's' : c[2]));
-      }
+      if (x.inputs.length) addOppInputs(o, x.from, x.inputs);
       if (o.inputs.length === x.total && x.tick > o.known) o.known = x.tick;   // ohne neue Eingaben stimmt die Vorhersage bereits
-      o.h = Math.max(x.h, Math.floor(o.c.maxY / 10)); o.done = x.done; o.idle = x.idle;
-      // Verzögerung messen (wie alt ist der Stand des anderen?) – steigt schnell, sinkt langsam
-      if (!x.done && x.tick > 0) { const lag = Math.max(0, G.tick - x.tick); DUEL.lag += (lag - DUEL.lag) * (lag > DUEL.lag ? .35 : .06); }
+      o.h = Math.max(x.h, o.h, Math.floor(o.c.maxY / 10)); o.done = x.done; o.idle = x.idle;
+      // Verzögerung messen (wie alt ist der Stand des anderen?) – nur über den Server, wenn keine Direktverbindung steht
+      if (!x.done && x.tick > 0) { const lag = Math.max(0, G.tick - x.tick); DUEL.lag += (lag - DUEL.lag) * (lag > DUEL.lag ? .35 : .06); if (!peerOpen(o)) oppLag(o, x.tick); }
     }
   } catch { DUEL.fails = (DUEL.fails || 0) + 1; /* kurz kein Netz – der nächste Abgleich holt alles nach */ } finally { DUEL.busy = false; }
 }

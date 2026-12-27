@@ -64,6 +64,9 @@ if (token) run(`${NL} env:set ADMIN_TOKEN ${token} --force`, { stdio: ['inherit'
 else console.log('  (kein .env gefunden – erst `npm run setup` ausführen, dann ist /admin.html nutzbar)');
 const rcSecret = (env.match(/REVENUECAT_SECRET=(sk_\S+)/) || [])[1];
 if (rcSecret) run(`${NL} env:set REVENUECAT_SECRET ${rcSecret} --force`, { stdio: ['inherit', 'ignore', 'inherit'] });
+// Duell-Relais (Cloudflare TURN): Direktverbindung auch in strengen Mobilfunknetzen – optional, per SKY-RUSH-DUELL-RELAIS.bat eingetragen
+const turnId = ((env.match(/CF_TURN_KEY_ID=([A-Za-z0-9_-]+)/) || [])[1] || '').trim(), turnTok = ((env.match(/CF_TURN_KEY_TOKEN=([A-Za-z0-9_.-]+)/) || [])[1] || '').trim();
+if (turnId && turnTok) { run(`${NL} env:set CF_TURN_KEY_ID ${turnId} --force`, { stdio: ['inherit', 'ignore', 'inherit'] }); run(`${NL} env:set CF_TURN_KEY_TOKEN ${turnTok} --force`, { stdio: ['inherit', 'ignore', 'inherit'] }); console.log('  ✔ Duell-Relais (Cloudflare TURN) eingerichtet'); }
 
 step('Sichtbarkeit: Info-Seiten in 11 Sprachen, Sitemap, strukturierte Daten, llms.txt');
 const seo = await import('./seo.mjs');

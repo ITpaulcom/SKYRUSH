@@ -55,6 +55,22 @@ t((await call(Cc, 'join', { code })).status === 409, 'feste Aufstellung: kein Be
 const c3 = await call(Cc, 'quick');
 t(c3.room.code !== code, 'neue Schnellsuche öffnet nach dem Festschreiben einen neuen Raum');
 
+// ---------- Direktverbindung: Verbindungsdaten werden genau einmal zugestellt ----------
+{
+  const sg = await call(A, 'signal', { code, to: B.uid, msg: { t: 'offer', sdp: 'v=0 test', id: 7 } });
+  t(sg.ok, 'Angebot an B angenommen');
+  t((await call(A, 'signal', { code, to: Cc.uid, msg: { t: 'offer', sdp: 'x', id: 1 } })).status === 400, 'Signal an Fremde abgelehnt');
+  t((await call(A, 'signal', { code, to: B.uid, msg: { t: 'evil', sdp: 'x' } })).status === 400, 'unbekannte Signal-Art abgelehnt');
+  const s1 = await call(B, 'state', { code });
+  t(Array.isArray(s1.sig) && s1.sig.length === 1 && s1.sig[0].f === A.uid && s1.sig[0].sdp === 'v=0 test' && s1.sig[0].id === 7, 'B bekommt das Angebot beim nächsten Abgleich');
+  const s2 = await call(B, 'state', { code });
+  t(!s2.sig, '… und nur einmal');
+  await call(B, 'signal', { code, to: A.uid, msg: { t: 'answer', sdp: 'v=0 antwort', id: 7 } });
+  const s3 = await call(A, 'sync', { code, from: 0, inputs: [], tick: 0, h: 0, have: {} });
+  t(s3.ok && s3.sig && s3.sig[0].t === 'answer', 'Antwort kommt auch über den Renn-Abgleich');
+  t(!('ice' in a) || a.ice === null, 'ohne TURN-Schlüssel kein Relais (nur STUN)');
+}
+
 // ---------- 2) Rennen ----------
 NOW = a.room.startAt;
 const R = [A, B].map((p, i) => ({ p, st: C.createGame(seed, 'duel'), think: makeBot(.3 + i * .4, 21 + i), sent: 0, got: {} }));

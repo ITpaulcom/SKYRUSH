@@ -1,10 +1,12 @@
 // POST /api/duel – Duelle: 90-Sekunden-Rennen für 4 Springer auf derselben Strecke.
-// Ablauf: quick (sofort mitspielen) | create (Raum mit Code) | join | state | start | sync | finish | results | leave
+// Ablauf: quick (sofort mitspielen) | create (Raum mit Code) | join | state | start | sync | signal | finish | results | leave
 //
 // • Schnellsuche wartet höchstens 6 s auf echte Mitspieler. Freie Plätze füllt der Server mit „Geistern“
 //   (Aufzeichnungen echter Läufe auf derselben Strecke) oder Bots auf – alle Geräte sehen dieselbe Aufstellung.
 // • Jeder Spieler schickt nur seine Eingaben. Die Geräte rechnen die Läufe der anderen mit demselben
 //   deterministischen Spielkern nach; Geister und Bots laufen auf jedem Gerät identisch mit.
+// • Direktverbindung: Die Geräte tauschen über „signal“ einmalig Verbindungsdaten aus (WebRTC) und schicken sich
+//   die Eingaben danach direkt (20–80 ms). Der Server bleibt Rückfall und prüft am Ende jeden Lauf.
 // • Am Ende prüft der Server jeden Lauf per Replay.
 import { simulate, VERSION, RULES, dayKey, duelRules, isStdDuel, HIT_RE, makeTrace, traceStep } from '../../www/core.js';
 import { analyze, flag } from '../lib/anticheat.mjs';
@@ -45,6 +47,38 @@ const look = b0 => { const b = { ...b0, style: b0.style && typeof b0.style === '
   st: { jet: STYLE_RE.test(b.style?.jet) ? b.style.jet : 'classic', trail: STYLE_RE.test(b.style?.trail) ? b.style.trail : 'fire', shoe: STYLE_RE.test(b.style?.shoe) ? b.style.shoe : 'basic', hat: STYLE_RE.test(b.style?.hat) ? b.style.hat : 'none', land: STYLE_RE.test(b.style?.land) ? b.style.land : 'dust', face: STYLE_RE.test(b.style?.face) ? b.style.face : 'happy' },
 }; };
 export const roomKey = c => `duel/rooms/${c}`, runKey = (c, u) => `duel/runs/${c}/${u}`;
+const sigKey = (c, u) => `duel/sig/${c}/${u}`;
+// Relais für Direktverbindungen (Cloudflare TURN): sorgt dafür, dass die Geräte sich auch in strengen Mobilfunknetzen
+// direkt erreichen. Optional – ohne CF_TURN_KEY_ID/CF_TURN_KEY_TOKEN (Netlify-Umgebungsvariablen) gibt es nur STUN.
+// Zugangsdaten gelten 3 h und werden 30 min lang für alle Rennen wiederverwendet (ein Abruf statt einer pro Spieler).
+let iceMem = null;
+async function iceServers() {
+  const id = process.env.CF_TURN_KEY_ID, tok = process.env.CF_TURN_KEY_TOKEN;
+  if (!id || !tok) return null;
+  const now = Date.now();
+  if (iceMem && now - iceMem.at < 30 * 60e3) return iceMem.list;
+  try {
+    const c = await store().get('duel/ice', { type: 'json' }).catch(() => null);
+    if (c && now - c.at < 30 * 60e3 && Array.isArray(c.list)) { iceMem = c; return c.list; }
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 2500);
+    const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(id)}/credentials/generate-ice-servers`, {
+      method: 'POST', signal: ctl.signal, headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl: 3 * 3600, customIdentifier: 'skyduell' }),
+    }).finally(() => clearTimeout(tm));
+    const j = await res.json().catch(() => null);
+    // Port 53 lassen Browser nicht zu → weglassen
+    const list = j && Array.isArray(j.iceServers) ? j.iceServers.map(x => ({ ...x, urls: [].concat(x.urls).filter(u => !/:53(\?|$)/.test(u)) })).filter(x => x.urls.length) : null;
+    if (!list) return iceMem ? iceMem.list : null;
+    iceMem = { at: now, list };
+    await store().setJSON('duel/ice', iceMem).catch(() => {});
+    return list;
+  } catch { return iceMem ? iceMem.list : null; }
+}
+// Verbindungsdaten für mich abholen (und dabei löschen) – nur ein Lesezugriff, wenn nichts wartet
+async function takeSig(code, uid) {
+  let out = [];
+  await update(sigKey(code, uid), cur => { if (!cur || !Array.isArray(cur.l) || !cur.l.length) return undefined; out = cur.l; return { l: [] }; }).catch(() => {});
+  return out.map(x => ({ f: x.f, t: x.t, sdp: x.sdp, id: x.id }));
+}
 const ghostKey = s => `duel/ghosts/${s}`;
 
 // Status aus der Zeit ableiten: lobby → run → done
@@ -198,11 +232,11 @@ export default async req => {
         joined = await newRoom(player, uid, lk, b.best, true, now);
         return { code: joined.code, at: now };
       });
-      return json({ ok: true, room: view(joined, now), now });
+      return json({ ok: true, room: view(joined, now), ice: await iceServers(), now });
     }
     case 'create': {
       const room = await newRoom(player, uid, lk, b.best, false, now, b.rules);
-      return json({ ok: true, room: view(room, now), now });
+      return json({ ok: true, room: view(room, now), ice: await iceServers(), now });
     }
     case 'join': {
       if (!validCode(code)) return json({ error: 'code' }, 400);
@@ -214,13 +248,26 @@ export default async req => {
         return cur;
       });
       if (why) return json({ error: why }, why === 'notfound' ? 404 : 409);
-      return json({ ok: true, room: view(r, now), now });
+      return json({ ok: true, room: view(r, now), ice: await iceServers(), now });
     }
     case 'state': {
-      let r = await getRoom();
+      let [r, sig] = await Promise.all([getRoom(), validCode(code) ? takeSig(code, uid) : []]);
       if (!r) return json({ error: 'notfound' }, 404);
       r = await lockIfDue(r, now);
-      return json({ ok: true, room: view(r, now), now });
+      return json({ ok: true, room: view(r, now), ...(sig.length ? { sig } : {}), now });
+    }
+    // Direktverbindung aufbauen: Angebot/Antwort an einen Mitspieler im selben Raum weiterreichen
+    case 'signal': {
+      const r = await getRoom();
+      if (!r || !r.players.some(p => p.u === uid)) return json({ error: 'notfound' }, 404);
+      const to = String(b.to || ''), m = b.msg;
+      if (to === uid || !r.players.some(p => p.u === to) || !m || !['offer', 'answer'].includes(m.t) || typeof m.sdp !== 'string' || m.sdp.length > 16000) return json({ error: 'signal' }, 400);
+      await update(sigKey(code, to), cur => {
+        const l = ((cur && cur.l) || []).filter(x => now - x.at < 90000);
+        l.push({ f: uid, t: m.t, sdp: m.sdp, id: Number(m.id) || 0, at: now });
+        return { l: l.slice(-8) };
+      });
+      return json({ ok: true, now });
     }
     // Gastgeber startet; mit „fill“ werden freie Plätze mit Geistern/Bots belegt (auch allein möglich)
     case 'start': {
@@ -264,7 +311,7 @@ export default async req => {
     // ---------- Während des Rennens: eigene neue Eingaben schicken, die der anderen abholen ----------
     case 'sync': {
       // Raum und eigener Lauf parallel lesen, Schreiben und Lesen der anderen ebenfalls parallel → kurze Antwortzeit
-      const [r, mine0] = await Promise.all([getRoom(), validCode(code) ? store().get(runKey(code, uid), { type: 'json' }).catch(() => null) : null]);
+      const [r, mine0, sig] = await Promise.all([getRoom(), validCode(code) ? store().get(runKey(code, uid), { type: 'json' }).catch(() => null) : null, validCode(code) ? takeSig(code, uid) : []]);
       if (!r || !r.players.some(p => p.u === uid)) return json({ error: 'notfound' }, 404);
       const mine = mine0 || { inputs: [], tick: 0, h: 0 };
       let write = null;
@@ -290,7 +337,7 @@ export default async req => {
         return { u: p.u, from, inputs: run.inputs.slice(from), total: run.inputs.length, tick: run.tick, h: run.final ? run.vh : run.h, done: !!run.final, idle: run.last ? now - run.last > IDLE_OUT : now > r.startAt + IDLE_OUT };
       }));
       await write;
-      return json({ ok: true, others, mine: mine.inputs.length, now });
+      return json({ ok: true, others, mine: mine.inputs.length, ...(sig.length ? { sig } : {}), now });
     }
     // ---------- Ende: vollständigen Lauf prüfen, Ergebnis eintragen, guten Lauf als Geist speichern ----------
     case 'finish': {
@@ -327,7 +374,7 @@ export default async req => {
         const nr = await update(roomKey(c), cur => { if (!cur) { res = 'gone'; return undefined; } res = addPlayer(cur, player, uid, lk, b.best, now); return res === 'ok' ? cur : undefined; });
         return res === 'ok' ? nr : null;
       };
-      if (r.next) { const nr = await tryJoin(r.next); if (nr) return json({ ok: true, room: view(nr, now), now }); }
+      if (r.next) { const nr = await tryJoin(r.next); if (nr) return json({ ok: true, room: view(nr, now), ice: await iceServers(), now }); }
       // noch kein Folgeraum (oder er läuft schon) → neuen öffnen und im alten Raum verlinken
       const fresh = await newRoom(player, uid, lk, b.best, false, now, ruleOpts(r));
       fresh.wantFill = !!r.wantFill;
@@ -338,8 +385,8 @@ export default async req => {
         if (cur.next && cur.next !== r.next) { linked = cur.next; return undefined; }   // jemand war schneller
         cur.next = fresh.code; return cur;
       });
-      if (linked !== fresh.code) { const nr = await tryJoin(linked); if (nr) return json({ ok: true, room: view(nr, now), now }); }
-      return json({ ok: true, room: view(fresh, now), now });
+      if (linked !== fresh.code) { const nr = await tryJoin(linked); if (nr) return json({ ok: true, room: view(nr, now), ice: await iceServers(), now }); }
+      return json({ ok: true, room: view(fresh, now), ice: await iceServers(), now });
     }
     case 'results': {
       const r = await getRoom();
