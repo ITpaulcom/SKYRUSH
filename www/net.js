@@ -8,9 +8,12 @@ import { CONFIG } from './config.js';
 const cap = window.Capacitor, isApp = !!cap?.isNativePlatform?.();
 const sameOrigin = !isApp && /^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.hostname) ? location.origin : '';
 let BASE = (CONFIG.apiBase || sameOrigin || '').replace(/\/$/, '');
-let up = false, checked = null;
+let up = false, checked = null, lastCheck = 0;
 const LS = 'skyrush.device.v1';
 export const online = () => up;
+// Wieder online? → alle Interessenten benachrichtigen (z. B. vorgemerkte Läufe hochladen)
+const upFns = [];
+function setUp(v) { const was = up; up = v; if (v && !was) for (const f of upFns) { try { f(); } catch {} } }
 async function check() {
   const tryBase = async b => {
     if (!b) return false;
@@ -21,10 +24,26 @@ async function check() {
       return r.ok && j.ok === true;
     } catch { return false; }
   };
-  if (await tryBase(BASE)) { up = true; return true; }
-  if (sameOrigin && BASE !== sameOrigin && await tryBase(sameOrigin)) { BASE = sameOrigin; up = true; return true; }
-  up = false; return false;
+  if (await tryBase(BASE)) { setUp(true); return true; }
+  if (sameOrigin && BASE !== sameOrigin && await tryBase(sameOrigin)) { BASE = sameOrigin; setUp(true); return true; }
+  setUp(false); return false;
 }
+// Verbindung prüfen: Ist der Server erreichbar, sofort ja. Sonst höchstens alle 8 s neu nachsehen (nicht nur einmal beim Start –
+// wer im Funkloch gestartet hat, ist sonst bis zum nächsten App-Start offline und Läufe würden nicht hochgeladen).
+function ensure(force = false) {
+  if (checked && checked.pending) return checked;
+  if (up) return Promise.resolve(true);
+  if (force || !checked || Date.now() - lastCheck > 8000) {
+    lastCheck = Date.now();
+    const p = check(); p.pending = true; p.finally(() => { p.pending = false; lastCheck = Date.now(); });
+    return (checked = p);
+  }
+  return Promise.resolve(false);
+}
+try {
+  addEventListener('online', () => { if (!up) ensure(true); });
+  addEventListener('offline', () => { setUp(false); });
+} catch {}
 
 function rand(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); }
 let dev = null;
@@ -40,7 +59,11 @@ if (!dev) {
 // Jede Anfrage hat eine Zeitgrenze – hängt das Netz, geht es mit dem nächsten Versuch weiter statt zu blockieren
 async function call(path, body, ms = 8000) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
-  const r = await fetch(BASE + path, { signal: ctl.signal, ...(body ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body) } : {}) }).finally(() => clearTimeout(tm));
+  let r;
+  try { r = await fetch(BASE + path, { signal: ctl.signal, ...(body ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body) } : {}) }); }
+  catch (e) { setUp(false); throw e; }   // kein Netz / Zeitgrenze → als offline merken, beim nächsten ensure() wird neu geprüft
+  finally { clearTimeout(tm); }
+  if (r.status !== 503 && r.status < 520) setUp(true);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || 'http ' + r.status);
   return j;
@@ -49,7 +72,8 @@ async function call(path, body, ms = 8000) {
 export const Net = {
   online,
   uid: () => dev.uid,
-  ensure() { return (checked ||= check()); },   // einmalige Server-Prüfung, Ergebnis wird gemerkt
+  ensure,                                       // Server erreichbar? (wird bei Bedarf neu geprüft)
+  onUp(fn) { upFns.push(fn); },                 // Rückruf, sobald die Verbindung (wieder) da ist
   status: () => ({ base: BASE, up }),
   hasServer: () => !!BASE,
   setName: (name, country) => call('/api/player', { uid: dev.uid, secret: dev.secret, name, country }),

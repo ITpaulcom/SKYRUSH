@@ -1,8 +1,8 @@
 // POST /api/run  { uid, secret, action }
-//   action 'seed'  → { seed }            Welt für den nächsten Endlos-Lauf (bis zum Start immer dieselbe)
+//   action 'seed'  → { seed, pool }      kommende Endlos-Welten in fester Reihenfolge (gültig ist nur die vorderste)
 //   action 'begin' { id, mode, seed, opts } → { ok }   Lauf-Ticket: Startzeit, Welt und Aufrüstungen stehen ab jetzt fest
 import { json, preflight, auth } from '../lib/db.mjs';
-import { nextSeed, begin } from '../lib/anticheat.mjs';
+import { seedPool, begin } from '../lib/anticheat.mjs';
 
 export default async req => {
   const pre = preflight(req); if (pre) return pre;
@@ -13,7 +13,7 @@ export default async req => {
   const player = await auth(b.uid, b.secret);
   if (!player) return json({ error: 'auth' }, 401);
   try {
-    if (b.action === 'seed') return json({ ok: true, seed: await nextSeed(b.uid) });
+    if (b.action === 'seed') { const pool = await seedPool(b.uid); return json({ ok: true, seed: pool[0], pool }); }
     if (b.action === 'begin') { const r = await begin(b.uid, b); return r.error ? json({ error: r.error }, r.status || 400) : json(r); }
   } catch (e) { return json({ error: 'busy' }, 503); }
   return json({ error: 'action' }, 400);

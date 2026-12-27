@@ -14,7 +14,10 @@ export const LIMITS = {
   beginsPerDay: 500,         // mehr Starts schafft kein Mensch an einem Tag
   daily: 2,                  // 1 Versuch + 1 Reserve (App-Absturz direkt beim Start)
   tournament: 6,             // 2 frei + 1 per Video, mit Reserve
-  ticketTtlMs: 3 * 3600e3,   // ein Lauf (max. 30 min Spielzeit) samt Pausen
+  ticketTtlMs: 7 * 86400e3,  // Ticket gilt eine Woche: Läufe im Funkloch werden auch Tage später noch gewertet
+  lateMs: 2 * 60e3,          // später hochgeladen (Gerät war offline) → Zeit nach dem Laufende auf dem Gerät, weich vermerkt
+  maxAgeMs: 7 * 86400e3,     // so alt darf ein nachgereichter Lauf höchstens sein
+  pool: 3,                   // so viele kommende Endlos-Welten kennt das Gerät vorab (für Läufe ohne Netz; nur der Reihe nach gültig)
   fast: .9, fastSlackMs: 5000,        // schneller als Echtzeit → Speedhack/Bot
   slow: 2.5, slowSlackMs: 20 * 60e3,  // viel langsamer → Zeitlupe (Pausen und schwache Geräte bleiben erlaubt)
   burstHard: 20, burstSoft: 13,       // Eingaben in 1 Sekunde: ab hart = abgelehnt, ab weich = vermerkt
@@ -34,16 +37,28 @@ export function cleanOpts(mode, o) {
 
 export async function isBanned(uid) { const b = await store().get('ac/bans', { type: 'json' }); return !!(b && b[uid]); }
 
-// Welt für den nächsten Endlos-Lauf. Solange sie nicht gestartet wurde, gibt es immer dieselbe (kein Durchprobieren).
-export async function nextSeed(uid) {
-  let seed;
+// Kommende Endlos-Welten: eine feste Reihenfolge, die der Server vergibt. Gültig ist immer nur die vorderste –
+// so kann niemand Welten aussuchen, aber das Gerät kann auch ohne Netz mehrere Läufe auf echten Server-Welten spielen.
+const newSeed = () => 'e' + Date.now().toString(36) + rid(4);
+const poolOf = p => { const l = Array.isArray(p.pool) ? p.pool.filter(x => typeof x === 'string') : []; if (p.next && l[0] !== p.next) l.unshift(p.next); return l.slice(0, LIMITS.pool); };
+export async function seedPool(uid) {
+  let pool;
   await update(pKey(uid), cur => {
-    const p = cur || {};
-    if (p.next) { seed = p.next; return undefined; }
-    seed = p.next = 'e' + Date.now().toString(36) + rid(4);
+    const p = cur || {}; pool = poolOf(p);
+    if (pool.length >= LIMITS.pool && p.next === pool[0]) return undefined;
+    while (pool.length < LIMITS.pool) pool.push(newSeed());
+    p.pool = pool; p.next = pool[0];
     return p;
   });
-  return seed;
+  return pool;
+}
+export async function nextSeed(uid) { return (await seedPool(uid))[0]; }
+// Vorderste Welt verbrauchen, falls sie passt → true/false
+function takeSeed(p, seed) {
+  const pool = poolOf(p);
+  if (!pool.length || pool[0] !== seed) return false;
+  pool.shift(); p.pool = pool; p.next = pool[0] || null;
+  return true;
 }
 
 // Lauf-Start: legt das Ticket an. Antwort { ok, id } oder { error }.
@@ -60,8 +75,9 @@ export async function begin(uid, b) {
     if (p.last && now - p.last < LIMITS.beginGapMs) { err = 'rate'; return undefined; }
     if (p.begins >= LIMITS.beginsPerDay) { err = 'rate'; return undefined; }
     if (mode === 'endless') {
-      if (!p.next || p.next !== b.seed) { err = 'seed'; return undefined; }   // nur die vom Server vergebene Welt
-      seed = p.next; p.next = null;
+      const head = poolOf(p)[0];
+      if (!head || head !== b.seed) { err = 'seed'; return undefined; }   // nur die vom Server vergebene (vorderste) Welt
+      takeSeed(p, head); seed = head;
     } else {
       const c = p[mode] && p[mode].period === period ? p[mode] : { period, n: 0 };
       if (c.n >= LIMITS[mode]) { err = 'attempts'; return undefined; }
@@ -76,6 +92,27 @@ export async function begin(uid, b) {
   const opts = (await ticketOpts(uid, mode, b.opts && b.opts.headstart === true)) || cleanOpts(mode, b.opts);
   await store().setJSON(tKey(uid, b.id), { mode, period, seed, opts, t0: now, cf: Array.isArray(b.flags) ? b.flags.filter(f => typeof f === 'string').slice(0, 4).map(f => f.slice(0, 12)) : [] });
   return { ok: true, id: b.id, seed, period, opts };
+}
+
+// Lauf ohne Ticket (Start im Funkloch): Gilt nur auf der vordersten Server-Welt bzw. der Welt des laufenden Tages/der laufenden Woche,
+// Versuche zählen wie beim normalen Start. → { mode, period, seed } oder null (dann: Offline-Lauf ohne Rangliste)
+export async function lateBegin(uid, mode, seed, period) {
+  const now = Date.now();
+  if (!['endless', 'daily', 'tournament'].includes(mode) || typeof seed !== 'string') return null;
+  const cur = mode === 'daily' ? dayKey(new Date(now)) : mode === 'tournament' ? weekKey(new Date(now)) : 'all';
+  if (mode !== 'endless' && (period !== cur || seed !== seedFor(mode, cur))) return null;
+  let okay = false;
+  await update(pKey(uid), c => {
+    const p = c || {}; okay = false;
+    if (mode === 'endless') { if (!takeSeed(p, seed)) return undefined; }
+    else {
+      const k = p[mode] && p[mode].period === cur ? p[mode] : { period: cur, n: 0 };
+      if (k.n >= LIMITS[mode]) return undefined;
+      k.n++; p[mode] = k;
+    }
+    okay = true; return p;
+  });
+  return okay ? { mode, period: cur, seed } : null;
 }
 
 // Ticket einlösen (genau einmal). Gibt das Ticket zurück oder { error }.
@@ -99,6 +136,8 @@ export function analyze(inputs) {
   return { hard, flags, maxBurst };
 }
 
+// Zeit seit dem Laufende auf dem Gerät (vom Gerät gemessen, nie negativ, höchstens eine Woche)
+export const ageOf = a => Math.max(0, Math.min(LIMITS.maxAgeMs, Math.floor(Number(a) || 0)));
 // Echtzeit gegen Spielzeit. → Grund oder null
 export function timeCheck(t0, ticks, now = Date.now()) {
   const real = now - t0, game = ticks / TPS * 1000;

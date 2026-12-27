@@ -8,8 +8,8 @@ import * as E from '../../www/economy.js';
 import { simulate, MAX_TICKS, weekKey, dayKey } from '../../www/core.js';
 import { day, TOUR_SETTLE, DAILY_SETTLE, topCut } from '../../www/meta.js';
 import { store, update } from './db.mjs';
-import { analyze, flag, isBanned } from './anticheat.mjs';
-import { verifyRun } from './runs.mjs';
+import { analyze, flag, isBanned, lateBegin } from './anticheat.mjs';
+import { verifyRun, verifyLate } from './runs.mjs';
 import { catchUpOps, indexPut, summary } from './admin.mjs';
 import { applyShopCfg } from './appcfg.mjs';
 import { recordSales } from './sales.mjs';
@@ -32,18 +32,29 @@ async function processRun(uid, player, v, a) {
   let st, mode, info = {};
   let r = null;
   if (a.ticket) {
-    r = await verifyRun(uid, player, { ticket: a.ticket, moves, score: a.score });
+    r = await verifyRun(uid, player, { ticket: a.ticket, moves, score: a.score, age: a.age });
     // Ticket fehlt/abgelaufen (z. B. Start im Funkloch) → wie ein Offline-Lauf behandeln; alles andere ist eine echte Ablehnung
     if (r.error && !['ticket', 'expired'].includes(r.error)) return { ok: false, err: r.error, why: r.why };
     if (r.error) r = null;
   }
-  if (r) { st = r.sim.state; mode = r.mode; info = { rank: r.rank, best: r.best, total: r.total, ranked: r.rankable }; }
+  mode = ['endless', 'daily', 'tournament'].includes(a.mode) ? a.mode : 'endless';
+  if (!r && typeof a.seed === 'string' && a.seed.length <= 48) {
+    // Start im Funkloch: Lief der Lauf auf der vordersten Server-Welt (bzw. dem heutigen Tages-Run / dem Turnier dieser Woche),
+    // wird er ganz normal gewertet – mit Rangliste. Die Aufrüstungen kommen aus dem Tresor, Versuche zählen wie sonst.
+    const lb = await lateBegin(uid, mode, a.seed, a.period);
+    if (lb) {
+      const opts = mode === 'endless' ? { levels: v.s.levels, mult: v.s.mult, ...(a.head && E.useHeadstart(v.s) ? { headstart: true } : {}) } : {};
+      r = await verifyLate(uid, player, { ...lb, opts, moves, score: a.score });
+      if (r.error) return { ok: false, err: r.error, why: r.why };
+    }
+  }
+  if (r) { st = r.sim.state; mode = r.mode; info = { rank: r.rank, best: r.best, total: r.total, ranked: r.rankable, ...(r.late ? { late: true } : {}) }; }
   else {
-    // Offline gestarteter Lauf: wird nachgerechnet (mit den Server-Werten), aber nur begrenzt gutgeschrieben, keine Rangliste
-    mode = ['endless', 'daily', 'tournament'].includes(a.mode) ? a.mode : 'endless';
+    // Offline gestarteter Lauf auf eigener Welt: wird nachgerechnet (mit den Server-Werten), aber nur begrenzt gutgeschrieben, keine Rangliste
     if (typeof a.seed !== 'string' || a.seed.length > 48) return { ok: false, err: 'seed' };
     const off = offlineBudget(v);
-    if (off.runs >= E.OFFLINE.runs) return { ok: false, err: 'offline-limit' };
+    // Tagesgrenze erreicht: Lauf bleibt auf dem Gerät vorgemerkt und wird morgen gewertet (Rekord geht nie verloren)
+    if (off.runs >= E.OFFLINE.runs) return { ok: false, err: 'offline-limit', retry: true };
     const opts = mode === 'endless' ? { levels: v.s.levels, mult: v.s.mult, ...(a.head && E.useHeadstart(v.s) ? { headstart: true } : {}) } : {};
     const sim = simulate(a.seed, mode, moves, opts, MAX_TICKS);
     if (!sim.ok) { await flag(uid, player.name, 'replay:' + sim.err, { mode, offline: 1 }); return { ok: false, err: 'replay:' + sim.err }; }

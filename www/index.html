@@ -721,40 +721,193 @@ input.txt{font:inherit;font-size:18px;width:100%;padding:12px;border:3px solid v
   #home .mode.mini.arc::before,#home .xbtn::before,#home .foot .btn::before{top:4px;height:5px}
 }
 @media (max-width:370px){ #home .mode.mini.arc h3{font-size:14.5px;letter-spacing:-.03em;padding:0} #home .mode.mini.arc{padding-left:3px;padding-right:3px} #home .mode.mini.arc .chip{font-size:9px;letter-spacing:.03em} #home .mode.mini.arc .live{right:-18px;font-size:8px;padding:0 4px} #home .xbtn,#home .foot .btn{font-size:11px} }
+
+/* ================= Startseite 3.7 „Bühne“: Spielwelt oben, ruhiges Bedienfeld unten ================= */
+#home{--hc:#ECE7DE;--hi:#2B2823;--hs:#5A5349;--hr:3px 3px 8px rgba(160,148,130,.5),-3px -3px 8px rgba(255,255,255,.92);padding:0}
+#home .hwrap{position:relative;display:flex;flex-direction:column;width:100%;max-width:520px;height:100%;margin:0 auto;min-height:0;padding-top:calc(env(safe-area-inset-top, 0px) + 12px)}
+#home .hwrap>*{zoom:var(--hz,1);pointer-events:auto;flex-shrink:0}
+#home [hidden]{display:none!important}
+#home .hwrap>.hm-stage{pointer-events:none}
+#home svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#home svg .f{fill:currentColor;stroke:currentColor;stroke-width:1.5}
+#home h3{margin:0;font-weight:700;letter-spacing:-.01em}
+#home button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+#home [role=button]{cursor:pointer}
+#home :focus-visible{outline:3px solid #fff;outline-offset:3px}
+#home .hm-panel :focus-visible{outline-color:#6C5CE7}
+
+/* Kopfzeile */
+.hm-top{display:flex;align-items:center;gap:8px;padding:0 max(16px, env(safe-area-inset-left, 0px)) 0 max(16px, env(safe-area-inset-right, 0px));min-width:0}
+.hm-grow{flex:1 1 0;min-width:0}
+.hm-chip{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border:0;border-radius:22px;background:#F6F2EC;color:var(--hi);box-shadow:0 3px 0 rgba(22,14,56,.38);font-weight:700;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none;transition:transform .08s}
+.hm-chip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(22,14,56,.38)}
+.hm-chip.hm-ic{width:44px;padding:0;justify-content:center}
+.hm-chip.hm-coins{cursor:default}.hm-chip.hm-coins:active{transform:none;box-shadow:0 3px 0 rgba(22,14,56,.38)}
+.hm-chip .coin{width:22px;height:23px}
+.hm-lvl{padding-left:6px}
+.hm-ring{--p:0%;width:32px;height:32px;border-radius:50%;background:conic-gradient(#6C5CE7 0 var(--p),#DDD5C8 var(--p) 100%);display:grid;place-items:center;flex:none}
+.hm-ring b{width:24px;height:24px;border-radius:50%;background:#F6F2EC;display:grid;place-items:center;font-size:13px}
+.hm-flame{color:#E8590C;stroke-width:2.2!important;width:22px!important;height:22px!important}
+.hm-dot{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#E5484D;border:2px solid var(--hc);color:#fff;font:700 12px/18px var(--display);font-style:normal;text-align:center;pointer-events:none}
+.hm-dot[hidden]{display:none}
+
+/* Titel + Bühne (hier hüpft die echte Spielwelt) */
+.hm-title{margin:10px 0 0;text-align:center;font-weight:700;line-height:.9;letter-spacing:-.035em;pointer-events:none!important}
+.hm-title b{display:block;font-size:clamp(46px,14.5vw,60px);color:#fff;text-shadow:0 4px 0 #22185A,0 10px 24px rgba(10,6,40,.35)}
+.hm-title b+b{color:var(--sun)}
+.hm-stage{flex:1 1 auto;min-height:24px}
+
+/* Rekord + nächstes Ziel */
+.hm-goal{display:flex;align-items:center;gap:14px;margin:0 max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px));padding:12px 16px;min-height:72px;box-sizing:border-box;border-radius:22px;background:rgba(22,14,58,.62);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff}
+.hm-goal:empty{visibility:hidden}
+.hm-rec{display:flex;flex-direction:column;gap:2px;flex:none}
+.hm-rec .mono{font-size:11px;letter-spacing:.12em;opacity:.82}
+.hm-rec b{font-size:24px;line-height:1;color:var(--sun);font-variant-numeric:tabular-nums}
+.hm-sep{width:1px;align-self:stretch;margin:4px 0;background:rgba(255,255,255,.2);flex:none}
+.hm-gi{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-width:0}
+.hm-gt{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
+.hm-bar i{display:block;height:100%;border-radius:4px;background:var(--sun)}
+.hm-gs{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Bedienfeld */
+.hm-panel{display:flex;flex-direction:column;gap:18px;background:var(--hc);color:var(--hi);border-radius:32px 32px 0 0;padding:22px max(18px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 18px) max(18px, env(safe-area-inset-left, 0px));box-shadow:0 -10px 30px rgba(22,14,56,.28)}
+.hm-playrow{display:flex;gap:12px;min-width:0}
+.hm-play{flex:1 1 auto;min-width:0;height:80px;display:flex;align-items:center;gap:14px;padding:0 18px;border-radius:26px;background:linear-gradient(180deg,#FFD65F,#FFC22E);color:var(--hi);box-shadow:0 6px 0 #D49A14,0 12px 22px rgba(201,138,0,.28);transition:transform .08s,box-shadow .08s}
+.hm-play:active{transform:translateY(4px);box-shadow:0 2px 0 #D49A14,0 6px 12px rgba(201,138,0,.25)}
+.hm-pc{width:46px;height:46px;border-radius:50%;background:var(--hi);color:var(--sun);display:grid;place-items:center;flex:none}
+.hm-pc svg{width:22px!important;height:22px!important;margin-left:2px}
+.hm-pt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hm-pt h3{font-size:30px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-pt span{font-size:13px;font-weight:500;color:#6B4E0E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-boost{position:relative;width:80px;height:80px;flex:none;border:0;border-radius:24px;background:var(--hc);box-shadow:5px 5px 12px rgba(160,148,130,.5),-5px -5px 12px rgba(255,255,255,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 4px;transition:transform .08s,background .2s}
+.hm-boost:active{transform:scale(.96)}
+.hm-boost svg{width:28px!important;height:28px!important}
+#home #h-boost-t{display:block}
+.hm-boost span{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;line-height:1.05;text-align:center;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hm-boost.on{background:#CFF3E2;box-shadow:inset 0 0 0 3px #2FA37A,5px 5px 12px rgba(160,148,130,.5),-5px -5px 12px rgba(255,255,255,.92)}
+.hm-n{position:absolute;top:-6px;right:-6px;min-width:26px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:var(--hi);color:#fff;font:700 13px/24px var(--display);font-style:normal;text-align:center}
+.hm-n[hidden]{display:none}
+.hm-boost.on .hm-n{background:#2FA37A}
+.hm-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hm-mode{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center;padding:2px 0;border-radius:18px}
+.hm-mode:active .hm-mi{transform:scale(.94)}
+.hm-mi{--t:#FDE7CF;--c:#B85A0C;position:relative;width:64px;height:64px;border-radius:50%;background:var(--t);color:var(--c);box-shadow:var(--hr);display:grid;place-items:center;transition:transform .08s}
+.hm-mi>svg{width:30px!important;height:30px!important}
+.a-tour .hm-mi{--t:#F9D9DC;--c:#B42A37}
+.a-duel .hm-mi{--t:#D3EFE4;--c:#0B7453}
+.hm-mode h3{font-size:16px;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-ms{font-size:13px;color:var(--hs);margin-top:-3px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-gift{display:none;position:absolute;top:-4px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--sun);border:2px solid var(--hc);color:var(--hi);place-items:center;font-style:normal;animation:hmGift 2.6s ease-in-out infinite}
+.hm-gift svg{width:15px!important;height:15px!important;stroke-width:2.2!important}
+.hm-mode.gift:not(.done) .hm-gift{display:grid}
+@keyframes hmGift{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-6deg)}}
+.hm-live{position:absolute;top:-6px;right:-16px;height:22px;padding:0 8px 0 6px;border-radius:11px;background:#E5484D;border:2px solid var(--hc);color:#fff;font:500 11px/18px var(--mono);font-style:normal;display:flex;align-items:center;gap:4px}
+.hm-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:hmLive 1.4s ease-in-out infinite}
+@keyframes hmLive{50%{opacity:.25}}
+.hm-mode.done .hm-mi{filter:grayscale(.85);opacity:.55}
+.hm-mode.done .hm-ms{color:#B42A37;font-weight:700}
+.hm-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:auto}
+.hm-nb{position:relative;height:64px;min-width:0;border:0;border-radius:20px;background:var(--hc);box-shadow:var(--hr);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 4px;transition:transform .08s}
+.hm-nb:active{transform:scale(.96)}
+.hm-ni{position:relative;display:flex}
+.hm-ni .hm-dot{top:-9px;right:-15px}
+.hm-nl{font-size:14px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.hm-gift,.hm-live::before{animation:none}}
+
+/* Breite Bildschirme (Tablet, Browser, CrazyGames, Poki): schwebende Karte */
+@media (min-width:560px){
+  .hm-top{padding:0 16px}.hm-goal{margin-left:16px;margin-right:16px}
+  .hm-panel{margin:0 16px calc(env(safe-area-inset-bottom, 0px) + 16px);border-radius:30px;padding:20px;box-shadow:0 18px 40px rgba(16,10,40,.35)}
+}
+/* Niedrige Bildschirme: alles etwas kompakter */
+@media (max-height:720px){
+  .hm-title b{font-size:clamp(40px,12vw,50px)}
+  .hm-panel{gap:14px;padding-top:18px}
+  .hm-play,.hm-boost{height:70px}.hm-boost{width:74px}
+  .hm-pt h3{font-size:27px}.hm-pc{width:42px;height:42px}
+  .hm-mi{width:54px;height:54px}.hm-mi>svg{width:26px!important;height:26px!important}
+  .hm-mode h3{font-size:15px}
+  .hm-nb{height:56px}
+  .hm-goal{min-height:62px;padding:9px 14px;margin-bottom:12px}.hm-rec b{font-size:21px}.hm-gt{font-size:15px}
+}
+@media (max-height:620px){
+  .hm-title{margin-top:4px}.hm-title b{font-size:clamp(34px,10vw,42px)}
+  .hm-chip{height:40px;font-size:15px}.hm-chip.hm-ic{width:40px}.hm-ring{width:30px;height:30px}.hm-ring b{width:22px;height:22px}
+}
+/* Schmale Handys */
+@media (max-width:420px){ #home .hm-top:has(#h-full:not([hidden])) .hm-lvt{display:none} #home .hm-top:has(#h-full:not([hidden])) .hm-lvl{padding-right:6px} }
+@media (max-width:370px){
+  .hm-top{gap:6px}.hm-chip{padding:0 10px 0 8px;font-size:15px}.hm-lvl{padding-left:5px}
+  .hm-lvt{display:none}.hm-lvl{padding-right:5px}
+  .hm-play{gap:10px;padding:0 14px}.hm-pt h3{font-size:26px}
+  .hm-mode h3{font-size:14.5px}.hm-ms{font-size:12px}.hm-nl{font-size:13px}.hm-nav{gap:8px}
+  .hm-goal{gap:10px;padding-left:12px;padding-right:12px}.hm-rec b{font-size:20px}.hm-gt{font-size:14px}
+}
+/* Handy quer / sehr flache Fenster: Spielwelt links, Bedienfeld rechts */
+@media (orientation:landscape) and (max-height:520px){
+  #home .hwrap{max-width:940px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,410px);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:20px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-top:calc(env(safe-area-inset-top, 0px) + 10px)}
+  .hm-top{grid-column:1/-1;padding:0}
+  .hm-title{grid-column:1;grid-row:2}.hm-title b{font-size:clamp(34px,9vh,52px)}
+  .hm-stage{grid-column:1;grid-row:3}
+  .hm-goal{grid-column:1;grid-row:4;margin:0 0 calc(env(safe-area-inset-bottom, 0px) + 12px)}
+  .hm-panel{grid-column:2;grid-row:2/5;align-self:end;margin:10px 0 calc(env(safe-area-inset-bottom, 0px) + 12px);border-radius:28px;padding:16px;gap:12px;box-shadow:0 14px 34px rgba(16,10,40,.35)}
+  .hm-play,.hm-boost{height:64px}.hm-boost{width:68px}.hm-pt h3{font-size:25px}.hm-pc{width:40px;height:40px}
+  .hm-mi{width:50px;height:50px}.hm-mi>svg{width:24px!important;height:24px!important}.hm-mode h3{font-size:14.5px}.hm-ms{font-size:12px}
+  .hm-nb{height:52px}.hm-nl{font-size:13px}
+}
+/* Große Tablets hochkant: alles größer */
+@media (min-width:700px) and (min-height:940px) and (orientation:portrait){#home .hwrap{max-width:560px}#home .hwrap>*{zoom:calc(var(--hz,1) * 1.2)}}
+
+/* Belohnungen-Fenster */
+.sheet.soft{background:#ECE7DE;color:#2B2823;border:0;box-shadow:0 -12px 34px rgba(16,10,40,.35);border-radius:32px 32px 0 0}
+.sheet.soft h2{margin-bottom:12px}
+.rw{display:flex;flex-direction:column;gap:12px;margin:4px 0 16px}
+.rw button{font:inherit;color:#2B2823;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.rwr{display:flex;align-items:center;gap:14px;min-height:74px;width:100%;padding:12px 14px;border:0;border-radius:22px;background:#ECE7DE;box-shadow:3px 3px 8px rgba(160,148,130,.5),-3px -3px 8px rgba(255,255,255,.92);transition:transform .08s}
+.rwr:active{transform:scale(.98)}
+.rwr .ri{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--t);color:var(--c)}
+.rwr svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rwr .rt{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-width:0}
+.rwr .rt b{font-size:17px}
+.rwr .rt span{font-size:14px;color:#5A5349;overflow:hidden;text-overflow:ellipsis}
+.rwr .rb{height:8px;border-radius:4px;background:#D8D0C3;overflow:hidden;margin-top:2px}.rwr .rb i{display:block;height:100%;border-radius:4px;background:#2FA37A}
+.rwr .ra{height:40px;padding:0 16px;border-radius:20px;background:#FFC83D;box-shadow:0 3px 0 #D49A14;font-size:15px;font-weight:700;display:flex;align-items:center;flex:none;white-space:nowrap}
+.rwr .rn{font:500 14px var(--mono);color:#5A5349;flex:none}
+.rwr .rc{width:22px;height:22px;color:#5A5349;flex:none}
+.sheet.soft .btn{border-color:#2B2823}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 
-<div class="layer" id="home"><div class="wrap">
-  <div class="row">
-    <button class="pill lvl-pill" id="h-level" title="Dein Level"><b id="h-lv">1</b><span class="lvbar"><i id="h-xp"></i></span></button>
-    <button class="pill" id="h-streak" title="Tagesserie" style="position:relative">🔥 <span id="h-streak-n">1</span><i class="dot" id="d-streak" hidden>1</i></button>
-    <button class="pill" id="h-full" title="Vollbild (F)" hidden>⛶</button>
-    <div class="grow"></div><div class="pill"><i class="coin"></i><span id="h-coins">0</span></div>
+<div class="layer" id="home"><div class="hwrap">
+  <div class="hm-top">
+    <button class="hm-chip hm-lvl" id="h-level" title="Dein Level"><span class="hm-ring" id="h-ring"><b id="h-lv">1</b></span><span class="hm-lvt" id="h-lvt">Level 1</span></button>
+    <button class="hm-chip" id="h-streak" title="Tagesserie"><svg viewBox="0 0 24 24" aria-hidden="true" class="hm-flame"><path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.3 3 2.5 3-1-3 0-6 0-8.5z"/></svg><span id="h-streak-n">1</span><i class="hm-dot" id="d-streak" hidden>1</i></button>
+    <button class="hm-chip hm-ic" id="h-full" title="Vollbild (F)" aria-label="Vollbild (F)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <span class="hm-grow"></span>
+    <div class="hm-chip hm-coins"><i class="coin"></i><span id="h-coins">0</span></div>
+    <button class="hm-chip hm-ic" id="b-set" title="Optionen" aria-label="Optionen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
   </div>
-  <div class="title" translate="no"><b>SKY</b><b>DUELL</b></div>
-  <div class="goal" id="h-goal"></div>
-  <div class="modes">
-    <div class="mode big" id="m-endless" tabindex="0"><div class="ico" style="background:#fff">🚀</div><div class="grow"><h3>Spielen</h3><div class="mono" id="m-endless-sub">Endlos</div></div><button class="boost" id="h-boost" title="Kopfstart: mit Jetpack starten">🚀 <span id="h-boost-t">Kopfstart</span></button></div>
-    <div class="trio">
-      <div class="mode mini arc a-daily" id="m-daily" data-ico="☀️" tabindex="0"><span class="ico">☀️<span class="gift" aria-hidden="true">🎁</span></span><h3>Tages-Run</h3><div class="mono chip" id="m-daily-sub">1 Versuch</div></div>
-      <div class="mode mini arc a-tour" id="m-tour" data-ico="🏆" tabindex="0"><span class="ico">🏆<span class="gift" aria-hidden="true">🎁</span></span><h3>Turnier</h3><div class="mono chip" id="m-tour-sub">KW</div></div>
-      <div class="mode mini arc a-duel" id="m-duel" data-ico="⚔️" tabindex="0"><span class="ico">⚔️<span class="live">LIVE</span></span><h3>Duell</h3><div class="mono chip" id="m-duel-sub">Zu viert</div></div>
+  <div class="hm-title" translate="no"><b>SKY</b><b>DUELL</b></div>
+  <div class="hm-stage" id="h-stage" aria-hidden="true"></div>
+  <div class="hm-goal" id="h-goal" role="button" tabindex="0"></div>
+  <div class="hm-panel">
+    <div class="hm-playrow">
+      <div class="hm-play" id="m-endless" role="button" tabindex="0" data-pad-default><span class="hm-pc"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7.5 4.8v14.4L19.5 12z"/></svg></span><span class="hm-pt"><h3>Spielen</h3><span id="m-endless-sub">Endlos</span></span></div>
+      <button class="hm-boost" id="h-boost" title="Kopfstart: mit Jetpack starten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 2.5 5 6 5 10l-2.5 3h-5L7 13c0-4 1.5-7.5 5-10z"/><circle cx="12" cy="10" r="1.8"/><path d="M9.5 16l-2 4.5 3-1.5M14.5 16l2 4.5-3-1.5"/></svg><span id="h-boost-t">Kopfstart</span><i class="hm-n" id="h-boost-n" hidden></i></button>
     </div>
-  </div>
-  <div class="extras">
-    <button class="xbtn t-sun" id="x-wheel"><span class="xi">🎡</span><span class="xl">Glücksrad</span><i class="dot" id="d-wheel" hidden></i></button>
-    <button class="xbtn t-coral" id="x-chest"><span class="xi"><i class="chi gold"></i></span><span class="xl">Truhen</span><i class="dot" id="d-chest" hidden></i></button>
-    <button class="xbtn t-mint" id="x-tasks"><span class="xi">🎯</span><span class="xl">Aufgaben</span><i class="dot" id="d-tasks" hidden></i></button>
-    <button class="xbtn t-lilac" id="x-season"><span class="xi">🎟️</span><span class="xl">Saison</span><i class="dot" id="d-season" hidden></i></button>
-  </div>
-  <div class="mission-strip" id="h-mission"></div>
-  <div class="foot">
-    <button class="btn t-sun" id="b-ach"><span>🏅</span>Erfolge</button>
-    <button class="btn t-sky" id="b-shop"><span>🛒</span>Shop</button>
-    <button class="btn t-lilac" id="b-lb"><span>👑</span>Rangliste</button>
-    <button class="btn t-grey" id="b-set"><span>⚙️</span>Optionen</button>
+    <div class="hm-modes">
+      <div class="hm-mode a-daily" id="m-daily" role="button" tabindex="0"><span class="hm-mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><i class="hm-gift" title="Belohnung wartet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg></i></span><h3>Tages-Run</h3><span class="hm-ms" id="m-daily-sub">1 Versuch</span></div>
+      <div class="hm-mode a-tour" id="m-tour" role="button" tabindex="0"><span class="hm-mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8.5 20h7"/></svg><i class="hm-gift" title="Belohnung wartet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg></i></span><h3>Turnier</h3><span class="hm-ms" id="m-tour-sub">2 Versuche</span></div>
+      <div class="hm-mode a-duel" id="m-duel" role="button" tabindex="0"><span class="hm-mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l11 11M15 19l4-4M20 4L9 15M5 15l4 4"/></svg><i class="hm-live">LIVE</i></span><h3>Duell</h3><span class="hm-ms" id="m-duel-sub">Zu viert</span></div>
+    </div>
+    <nav class="hm-nav">
+      <button class="hm-nb" id="b-rew"><span class="hm-ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg><i class="hm-dot" id="d-rew" hidden></i></span><span class="hm-nl">Belohnungen</span></button>
+      <button class="hm-nb" id="b-shop"><span class="hm-ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><span class="hm-nl">Shop</span></button>
+      <button class="hm-nb" id="b-lb"><span class="hm-ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V6M19 20v-9"/></svg></span><span class="hm-nl">Rangliste</span></button>
+    </nav>
   </div>
 </div></div>
 
@@ -822,7 +975,11 @@ function gameRef() { return G; }
 // • Spielstand trägt eine Prüfsumme, die an dieses Gerät gebunden ist. Wurde er von Hand verändert, kommt der letzte
 //   unveränderte Stand zurück (gibt es keinen, wird der Vorfall dem Server gemeldet).
 // • Welt, Aufrüstungen und Startzeit jedes Ranglisten-Laufs werden vor dem Start beim Server festgeschrieben.
-const AC = { tamper: false, seed: null, seedBusy: false };
+const AC = { tamper: false, seedBusy: false };
+// Kommende Endlos-Welten vom Server (feste Reihenfolge) – bleiben auf dem Gerät, damit auch Läufe ohne Netz in die Rangliste kommen
+const SEEDS = 'skyrush.seeds.v1';
+AC.pool = (() => { try { const l = JSON.parse(localStorage.getItem(SEEDS) || '[]'); return Array.isArray(l) ? l.filter(x => typeof x === 'string' && /^e[a-z0-9]{4,40}$/.test(x)).slice(0, 5) : []; } catch { return []; } })();
+const poolSave = () => { try { localStorage.setItem(SEEDS, JSON.stringify(AC.pool)); } catch {} };
 function saveSig(j) {
   let k = ''; try { k = (JSON.parse(localStorage.getItem('skyrush.device.v1') || '{}').secret || ''); } catch {}
   const str = k + '|' + j + '|' + k.length; let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
@@ -900,14 +1057,20 @@ function vaultAdopt(econ, pending) {
   for (const a of pending) { if (a._srv) continue; try { E.apply(save, a, a._g ? { run: a._g } : {}); } catch {} }
   persist();
 }
+// Nicht erreicht (Funkloch, Server kurz weg): automatisch wieder versuchen – 5 s, 10 s, 20 s … höchstens alle 5 min, solange etwas wartet
+let vaultFails = 0, vaultRetryT = 0;
 async function vaultFlush(waitFor = null) {
   if (!vaultOn()) return null;
   if (vaultBusy) { await vaultBusy.catch(() => {}); if (!waitFor || !Vault.q.some(x => x.id === waitFor)) return waitFor ? null : true; }
-  let out = null;
+  let out = null, sentOk = false;
+  const lateRuns = [];
   vaultBusy = (async () => {
     if (!(await Net.ensure()) || !Net.online()) return;
     const sent = Vault.q.slice(0, 40);
-    const r = await Net.vault({ actions: sent.map(strip), wear: { char: save.char, style: save.style }, ...(Vault.rev ? {} : { init: E.econOf(save) }) });
+    // Läufe: wie lange das Laufende auf dem Gerät her ist (Gerät war offline) – der Server misst die Spielzeit bis dahin
+    const r = await Net.vault({ actions: sent.map(a => { const x = strip(a); if (a._fin) x.age = Math.max(0, Date.now() - a._fin); return x; }), wear: { char: save.char, style: save.style }, ...(Vault.rev ? {} : { init: E.econOf(save) }) });
+    sentOk = true;
+    for (const a of sent) if (a.t === 'run' && a._fin && Date.now() - a._fin > 90e3 && r.results[a.id]?.ok) lateRuns.push(r.results[a.id].res || {});
     Vault.rev = r.rev;
     const keep = sent.filter(a => r.results[a.id]?.retry), done = new Set(sent.map(a => a.id));
     Vault.q = [...keep, ...Vault.q.filter(a => !done.has(a.id))];
@@ -919,7 +1082,14 @@ async function vaultFlush(waitFor = null) {
     if (typeof refreshHome === 'function') refreshHome();
   })();
   try { await vaultBusy; } catch { out = null; } finally { vaultBusy = null; }
-  return waitFor ? out : true;
+  clearTimeout(vaultRetryT);
+  if (sentOk) vaultFails = 0;
+  else if (Vault.q.length) { vaultFails++; vaultRetryT = setTimeout(vaultFlush, Math.min(300e3, 5000 * 2 ** Math.min(6, vaultFails - 1))); }
+  if (lateRuns.length) {   // im Funkloch gespielte Läufe sind angekommen → kurz Bescheid geben
+    const best = lateRuns.filter(x => x.rank).sort((a, b) => a.rank - b.rank)[0];
+    setTimeout(() => toast(best ? `Offline-Lauf hochgeladen · Rang #${fmt(best.rank)}` : 'Offline-Lauf gespeichert'), 400);
+  }
+  return waitFor ? out : sentOk;
 }
 
 // Missionen: drei aktive; alle erledigt → Score-Multiplikator +1
@@ -3572,6 +3742,8 @@ function frameBody(t) {
     const wp = world.p;
     const ix = wp.ox + (wp.x - wp.ox) * alpha, iy = wp.oy + (wp.y - wp.oy) * alpha;
     cam = world.ocam + (world.cam - world.ocam) * alpha;
+    if (!G && homeLift) cam -= homeLift / S;
+    offX = G ? 0 : homeShiftX;   // Startseite: Spielwelt so verschieben, dass Hops zwischen Titel und Rekord hüpft
     // Kamera folgt seitlich weich; an den Weltkanten bleibt sie stehen
     const half = cw / S / 2;   // halbe sichtbare Weltbreite
     const tx = half * 2 >= C.WORLD_W ? C.WORLD_W / 2 : Math.max(half - 26, Math.min(C.WORLD_W - half + 26, wp.lane * C.LANE_W + C.LANE_W / 2));   // an der Kante etwas Wolkenwand zeigen
@@ -3620,7 +3792,7 @@ function frameBody(t) {
     seg('ui1'); if (G) drawLaneDots(ix);
     if (flashT > 0) { flashT -= dt; ctx.fillStyle = `rgba(255,255,220,${flashT})`; ctx.fillRect(-20, -20, cw + 40, ch + 40); }
     if (G) { drawWarnings(G, now); if (DUEL.on) { drawLadder(); drawDown(); } }
-    else { const v = ctx.createLinearGradient(0, 0, 0, ch * .62); v.addColorStop(0, 'rgba(42,27,92,.82)'); v.addColorStop(.7, 'rgba(42,27,92,.55)'); v.addColorStop(1, 'rgba(42,27,92,0)'); ctx.fillStyle = v; ctx.fillRect(0, 0, cw, ch * .62); }
+    else { const v = ctx.createLinearGradient(0, 0, 0, ch * .62); v.addColorStop(0, 'rgba(42,27,92,.7)'); v.addColorStop(.6, 'rgba(42,27,92,.28)'); v.addColorStop(1, 'rgba(42,27,92,0)'); ctx.fillStyle = v; ctx.fillRect(0, 0, cw, ch * .62); }
   }
   seg('ui2'); if (G) { hud(); if (DUEL.on) duelHud(now); }
   if (SEG) { const n = performance.now(); SEG.hud = (SEG.hud || 0) + n - SEG._t; SEG._t = n; }
@@ -3985,7 +4157,7 @@ function startGame(m) {
   Monetize.gameStart();   // Web-Portale: Spielphase melden (keine Werbung mitten im Lauf)
   const period = m === 'daily' ? C.dayKey() : m === 'tournament' ? C.weekKey() : 'all';
   // Endlos: Die Welt vergibt der Server (kein Aussuchen leichter Welten). Ohne Verbindung läuft der Lauf mit eigener Welt – dann ohne Rangliste.
-  const srvSeed = m === 'endless' ? AC.seed : null; if (srvSeed) AC.seed = null;
+  const srvSeed = m === 'endless' ? AC.pool.shift() || null : null; if (srvSeed) poolSave();
   const seed = m === 'endless' ? (srvSeed || 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)) : C.seedFor(m, period);
   const head = m === 'endless' && save.armed && save.tokens.headstart > 0;
   if (head) { save.tokens.headstart--; if (!save.tokens.headstart) save.armed = false; }
@@ -4028,7 +4200,7 @@ function acBegin(m, seed, opts) {
     await vaultFlush();   // Käufe von eben müssen auf dem Server sein, bevor das Ticket die Aufrüstungen festschreibt
     for (const wait of [0, 2000, 4000]) {
       if (wait) await new Promise(r => setTimeout(r, wait));
-      try { await Net.run('begin', body); return true; } catch (e) { if (/seed|attempts|rate|id|mode|auth/.test(e.message)) return false; }
+      try { await Net.run('begin', body); return true; } catch (e) { if (/seed/.test(e.message)) { AC.pool = []; poolSave(); } if (/seed|attempts|rate|id|mode|auth/.test(e.message)) return false; }
     }
     return false;
   })();
@@ -4037,9 +4209,16 @@ function acBegin(m, seed, opts) {
 }
 // Welt für den nächsten Endlos-Lauf vorab holen
 async function acSeed() {
-  if (AC.seed || AC.seedBusy) return;
+  if (AC.pool.length >= 3 || AC.seedBusy) return;
   AC.seedBusy = true;
-  try { if (await Net.ensure()) AC.seed = (await Net.run('seed')).seed || null; } catch {}
+  try {
+    if (await Net.ensure()) {
+      const j = await Net.run('seed'), list = (Array.isArray(j.pool) ? j.pool : [j.seed]).filter(x => typeof x === 'string');
+      // Welten, die schon gespielt, aber noch nicht hochgeladen sind, nicht noch einmal vergeben
+      const used = new Set([...Vault.q.filter(a => a.t === 'run').map(a => a.seed), ...(G && G.seed ? [G.seed] : [])]);
+      AC.pool = list.filter(x => !used.has(x)).slice(0, 5); poolSave();
+    }
+  } catch {}
   AC.seedBusy = false;
 }
 function pause() {
@@ -4109,7 +4288,7 @@ async function finalize() {
   if (m === 'tournament' && score > save.tour.best) { save.tour.best = score; tourRec = true; }
   // Auswertung als Tresor-Aktion: hier sofort angezeigt, verbindlich rechnet der Server den Lauf aus den Eingaben nach
   const tk = mode.ticket, quit = G.cause === 'quit', mm = mode;
-  const act = { t: 'run', mode: m, coinRev: G.coinRev || 0, quit, moves: G.inputs, score, seed: G.seed, head: !!mode.opts.headstart, ...(tk ? { ticket: tk.id } : {}), _g: runSum(G) };
+  const act = { t: 'run', mode: m, period: mode.period, coinRev: G.coinRev || 0, quit, moves: G.inputs, score, seed: G.seed, head: !!mode.opts.headstart, ...(tk ? { ticket: tk.id } : {}), _g: runSum(G), _fin: Date.now() };
   const r = eco(act, { run: G });
   if (!r.ok) return goHome();
   const x = r.res;
@@ -4120,7 +4299,7 @@ async function finalize() {
   if (!vaultOn() || quit || !G.inputs.length) { set(''); return; }
   if (tk) await tk.ok;
   ecoResult(r.id).then(v => {
-    if (!v || !v.ok) return set(/rejected|replay/.test(v?.err || '') ? 'Lauf konnte nicht gewertet werden' : 'Rangliste gerade nicht erreichbar');
+    if (!v || !v.ok) return set(/rejected|replay/.test(v?.err || '') ? 'Lauf konnte nicht gewertet werden' : v?.retry ? OFF_MSG : 'Rangliste gerade nicht erreichbar');
     const q = v.res || {};
     set(q.offline ? 'Ohne Rangliste – Lauf wurde offline gestartet' : q.rank ? `Rang <b>#${q.rank}</b> ${m === 'endless' ? 'weltweit' : m === 'daily' ? 'heute' : 'diese Woche'}` : q.ranked === false ? 'Lauf konnte nicht gewertet werden' : '');
     const dd = $('res-daily');
@@ -4128,9 +4307,10 @@ async function finalize() {
     const bestRank = m === 'tournament' ? q.rank : null, pz = $('res-prize');
     if (pz && mode === mm && bestRank && bestRank <= 3) { pz.className = 'near onpod'; pz.innerHTML = `${MEDAL[bestRank - 1]} <b>Du bist auf Preiskurs!</b> <span>Endstand am Montag – halte deinen Platz.</span>`; sfx.record(); confetti(30); }
   });
-  vaultFlush().then(ok => { if (!ok) set(Net.online() ? 'Rangliste gerade nicht erreichbar' : ''); });
+  vaultFlush().then(ok => { if (!ok) set(OFF_MSG); });
   acSeed();
 }
+const OFF_MSG = 'Offline gespielt – wird hochgeladen, sobald du Internet hast';
 function showResults({ score, record, h, ms, xp = 0, ups = [], lvlBefore = save.level, xpBefore = save.xp, tasksDone = [], achs = [], prevBest = 0, se = { pts: 0, tiers: 0 } }) {
   let doubled = false;
   const m = mode.mode, coins = G.coins;
@@ -4138,7 +4318,7 @@ function showResults({ score, record, h, ms, xp = 0, ups = [], lvlBefore = save.
   const tourAdOk = m === 'tournament' && tourLeft <= 0 && !save.tour.adUsed && Monetize.canShowRewarded('tournament_attempt');
   openSheet(`<div class="mono">${mode.label}</div><h2>${record ? '🎉 Neuer Rekord!' : 'Lauf vorbei'}</h2>
     <div class="big">${fmt(score)}</div>
-    <div class="mono" id="res-rank" style="margin-top:6px">${Net.online() ? 'Rang wird geprüft …' : ''}</div>
+    <div class="mono" id="res-rank" style="margin-top:6px">${Net.online() ? 'Rang wird geprüft …' : vaultOn() && G.inputs.length ? OFF_MSG : ''}</div>
     <div class="stats">
       <div class="stat"><span class="mono">Höhe</span><b>${fmt(h)} m</b></div>
       <div class="stat"><span class="mono">Münzen</span><b id="res-coins">${fmt(coins)}</b></div>
@@ -4723,8 +4903,8 @@ function duelResults(list, provisional = false) {
 
 // ================= Sheets =================
 let sheetOpen = false, sheetDismiss = true;
-function openSheet(html, dismissable = true) {
-  $('sheet').innerHTML = html; $('sheet-bg').classList.add('on'); sheetOpen = true; sheetDismiss = dismissable;
+function openSheet(html, dismissable = true, cls = '') {
+  $('sheet').className = cls ? 'sheet ' + cls : 'sheet'; $('sheet').innerHTML = html; $('sheet-bg').classList.add('on'); sheetOpen = true; sheetDismiss = dismissable;
   if (Pad.recent(60000)) {   // Controller in Benutzung: sinnvolle Taste vorauswählen (nie Werbung), kurz sperren gegen Durchtippen
     const safe = padSafe(); padLock = performance.now() + (safe ? 900 : 450);
     $('sheet').scrollTop = 0;
@@ -5586,8 +5766,9 @@ function openLevel() {
 // Kopfstart: mit Jetpack über die ersten Meter
 function boostUi() {
   const n = save.tokens.headstart, el = $('h-boost');
-  el.classList.toggle('on', !!save.armed && n > 0);
-  $('h-boost-t').textContent = save.armed && n > 0 ? `Kopfstart an (${n})` : n > 0 ? `Kopfstart ${n}×` : 'Kopfstart ▶';
+  el.classList.toggle('on', !!save.armed && n > 0); el.setAttribute('aria-pressed', String(!!save.armed && n > 0));
+  $('h-boost-t').textContent = save.armed && n > 0 ? 'An' : 'Kopfstart';
+  const nb = $('h-boost-n'); nb.hidden = false; nb.textContent = n > 0 ? `${n}×` : '▶';
 }
 $('h-boost').onclick = async e => {
   e.stopPropagation();
@@ -5597,11 +5778,37 @@ $('h-boost').onclick = async e => {
 };
 $('h-level').onclick = openLevel;
 $('h-streak').onclick = () => openStreak(save.streak.claimed !== save.streak.day);   // noch nicht abgeholt → hier abholen
-$('x-wheel').onclick = openWheel;
-$('x-chest').onclick = openChests;
-$('x-season').onclick = () => openSeason();
-$('x-tasks').onclick = openTasks;
-$('b-ach').onclick = openAchievements;
+$('b-rew').onclick = openRewards;
+
+// Belohnungen: Glücksrad, Truhen, Saison, Aufgaben und Erfolge an einem Ort (Startseite bleibt ruhig)
+const rewardsWaiting = pd => (pd.spin ? 1 : 0) + pd.chests + pd.season + pd.tasks;
+const RW_ICO = {
+  wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3.5v6.7M12 13.8v6.7M3.5 12h6.7M13.8 12h6.7M6 6l4.7 4.7M13.3 13.3L18 18M6 18l4.7-4.7M13.3 10.7L18 6"/>',
+  chest: '<path d="M3.5 10h17v9.5h-17zM3.5 10a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4"/><path d="M10 10v3h4v-3"/>',
+  ticket: '<path d="M3.5 7.5h17v3a1.8 1.8 0 0 0 0 3.5v3h-17v-3a1.8 1.8 0 0 0 0-3.5z"/><path d="M14.5 7.5v10" stroke-dasharray="2 2"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  medal: '<path d="M8 3l2.5 6M16 3l-2.5 6"/><circle cx="12" cy="14.5" r="5.5"/><path d="M12 12l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>',
+  chev: '<path d="M9 5l7 7-7 7"/>',
+};
+function openRewards() {
+  M.tasksCheck(save); M.spinCheck(save);
+  const pd = M.pending(save), n = rewardsWaiting(pd), sn = M.seasonEnsure(save), tier = M.seasonProgress(sn).tier;
+  const L = save.tasks.list, tdone = L.filter(t => t.claimed).length, topen = L.find(t => !t.claimed && t.prog < t.goal) || L.find(t => !t.claimed);
+  const got = M.ACH.filter(a => save.ach[a.id]).length;
+  const ico = (k, t, c) => `<span class="ri" style="--t:${t};--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${RW_ICO[k]}</svg></span>`;
+  const row = (id, k, t, c, name, line, right, bar) => `<button class="rwr" id="${id}">${ico(k, t, c)}<span class="rt"><b>${name}</b><span>${line}</span>${bar != null ? `<span class="rb"><i style="width:${bar}%"></i></span>` : ''}</span>${right}</button>`;
+  const act = t => `<span class="ra">${t}</span>`, chev = `<svg class="rc" viewBox="0 0 24 24" aria-hidden="true">${RW_ICO.chev}</svg>`;
+  const canAd = save.spin.ad && Monetize.canShowRewarded('wheel_spin');
+  openSheet(`<div class="mono">Belohnungen</div><h2>${n ? `${n} warten auf dich` : 'Alles abgeholt'}</h2><div class="rw">
+    ${row('rw-wheel', 'wheel', '#FFF0C2', '#9A6A00', 'Glücksrad', save.spin.free ? 'Heute 1× gratis drehen' : canAd ? 'Mit Video nochmal drehen' : 'Morgen wieder gratis', save.spin.free ? act('Drehen') : chev)}
+    ${row('rw-chest', 'chest', '#F9D9DC', '#B42A37', 'Truhen', pd.chests ? `${pd.chests} Truhe${pd.chests > 1 ? 'n' : ''} bereit` : 'Gerade keine Truhe', pd.chests ? act('Öffnen') : chev)}
+    ${row('rw-season', 'ticket', '#E6E0FA', '#5B47C7', 'Saison', `Stufe ${tier}`, pd.season ? act('Holen') : chev)}
+    ${row('rw-tasks', 'target', '#D3EFE4', '#0B7453', 'Aufgaben', topen ? M.taskText(topen) : 'Alles geschafft!', pd.tasks ? act('Holen') : `<span class="rn">${tdone}/${L.length}</span>`, topen && !pd.tasks ? Math.min(100, topen.prog / topen.goal * 100).toFixed(0) : null)}
+    ${row('rw-ach', 'medal', '#FDE7CF', '#B85A0C', 'Erfolge', `${got} von ${M.ACH.length} geschafft`, chev)}
+  </div><div class="stack"><button class="btn" id="rw-x">Schließen</button></div>`, true, 'soft');
+  $('rw-wheel').onclick = openWheel; $('rw-chest').onclick = () => openChests(); $('rw-season').onclick = () => openSeason();
+  $('rw-tasks').onclick = openTasks; $('rw-ach').onclick = openAchievements; $('rw-x').onclick = closeSheet;
+}
 
 // ================= Navigation =================
 function goHome() { if (DUEL.on || DUEL.timer || DUEL.poll) duelReset(); G = null; running = false; mode = null; $('game').hidden = true; $('home').hidden = false; startDemo(); refreshHome(); }
@@ -5617,41 +5824,35 @@ function nextGoal() {
 }
 function renderGoal() {
   const rec = save.bestH || 0, g = nextGoal(), k = Math.max(0, Math.min(1, (rec - g.prev) / Math.max(1, g.m - g.prev)));
-  $('h-goal').innerHTML = `<div class="rec"><div class="mono">REKORD</div><b>${fmt(rec)} m</b></div><div class="grow"><div class="gt">${g.ico} ${esc(g.t)}</div><div class="bar"><i style="width:${(k * 100).toFixed(0)}%"></i></div><div class="gs">${rec ? `bei ${fmt(g.m)} m · noch ${fmt(g.m - rec)} m${save.lastH ? ` · letzter Lauf ${fmt(save.lastH)} m` : ''}` : `bei ${fmt(g.m)} m · los geht’s!`}</div></div>`;
+  $('h-goal').innerHTML = `<span class="hm-rec"><span class="mono">REKORD</span><b>${fmt(rec)} m</b></span><span class="hm-sep"></span><span class="hm-gi"><span class="hm-gt">${esc(g.t)}</span><span class="hm-bar"><i style="width:${(k * 100).toFixed(0)}%"></i></span><span class="hm-gs">${rec ? `Nur noch ${fmt(g.m - rec)} m` : `bei ${fmt(g.m)} m · los geht’s!`}</span></span>`;
 }
-// Wird der Untertitel von „Spielen“ abgeschnitten (lange Sprachen, schmale Handys), zeigt der Kopfstart-Knopf nur sein Symbol
-function fitBoost() {
-  const t = $('m-endless'), sub = $('m-endless-sub'); if (!t || t.offsetParent === null) return;
-  t.classList.remove('tight');
-  if (sub.scrollWidth > sub.clientWidth + 1 || t.querySelector('h3').scrollWidth > t.querySelector('h3').clientWidth + 1) t.classList.add('tight');
-}
-addEventListener('resize', () => requestAnimationFrame(() => { fitBoost(); fitWords(); }));
+// Startseite an jede Größe anpassen: passt sie nicht ganz, wird sie minimal verkleinert (nie abgeschnitten);
+// lange Wörter (andere Sprachen) werden kleiner statt abgeschnitten; die Spielwelt rückt so, dass Hops in der freien Bühne hüpft.
+let homeLift = 0, homeShiftX = 0;
+function fitBoost() {}
 function fitHome() {
-  const h = $('home'), w = h && h.querySelector('.wrap'); if (!w || h.hidden || !w.clientHeight) return;
+  const h = $('home'), w = h && h.querySelector('.hwrap'); if (!w || h.hidden || !w.clientHeight) return;
   h.style.setProperty('--hz', '1');
-  const need = w.scrollHeight, have = w.clientHeight;
-  if (need > have + 1) h.style.setProperty('--hz', String(Math.max(0.72, Math.floor((have - 2) / need * 1000) / 1000)));
+  const kids = [...w.children], have = w.clientHeight;
+  const grid = getComputedStyle(w).display === 'grid';
+  const need = grid ? Math.max(...kids.map(k => k.offsetTop + k.offsetHeight)) + 2 : kids.reduce((a, k) => a + (k.id === 'h-stage' ? 24 : k.offsetHeight + parseFloat(getComputedStyle(k).marginTop) + parseFloat(getComputedStyle(k).marginBottom)), 0) + parseFloat(getComputedStyle(w).paddingTop);
+  if (need > have + 1) h.style.setProperty('--hz', String(Math.max(0.7, Math.floor((have - 2) / need * 1000) / 1000)));
+  // Hops soll in der Bühne (zwischen Titel und Rekord) zu sehen sein, nicht hinter dem Bedienfeld
+  const st = $('h-stage'), r = st && st.getBoundingClientRect();
+  if (r && r.height > 30 && ch) { const feet = ch - (C.VIEW_H * 0.42) * S - ch * 0.08, want = r.top + r.height * 0.8; homeLift = Math.max(0, feet - want); } else homeLift = 0;
+  homeShiftX = grid && r && r.width > 60 ? Math.round(r.left + r.width / 2 - cw / 2) : 0;   // quer: Hops in der linken Spalte
 }
 var fitT = 0;
 const fitCv = document.createElement('canvas').getContext('2d');
 function fitWords() {
-  for (const h of document.querySelectorAll('#home .mode.mini.arc h3')) {
-    h.style.fontSize = ''; const cs = getComputedStyle(h), avail = h.clientWidth - 4; if (avail <= 0) continue;
+  for (const el of document.querySelectorAll('#home .hm-mode h3, #home .hm-nl, #home .hm-pt h3')) {
+    el.style.fontSize = ''; const cs = getComputedStyle(el), avail = el.clientWidth - 2; if (avail <= 0) continue;
     fitCv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const widest = Math.max(...h.textContent.trim().split(/\s+/).map(w => fitCv.measureText(w).width));
-    if (widest > avail) h.style.fontSize = Math.max(11, Math.floor(parseFloat(cs.fontSize) * avail / widest * 10) / 10) + 'px';
-  }
-  // Kacheln unten (Erfolge, Shop, Rangliste …) und Extras: lange Wörter (z. B. „Achievements“, „Classificação“) auf kleinen Handys verkleinern statt abschneiden
-  for (const el of document.querySelectorAll('#home .foot .btn, #home .xbtn')) {
-    const lab = el.classList.contains('xbtn') ? el.querySelector('.xl') : el; if (!lab) continue;
-    lab.style.fontSize = ''; const cs = getComputedStyle(el), ls = getComputedStyle(lab), avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4; if (avail <= 0) continue;
-    const txt = (lab === el ? [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ') : lab.textContent).trim(); if (!txt) continue;
-    fitCv.font = `${ls.fontWeight} ${ls.fontSize} ${ls.fontFamily}`;
-    const widest = Math.max(...txt.split(/\s+/).map(w => fitCv.measureText(w).width));
-    if (widest > avail) lab.style.fontSize = Math.max(9, Math.floor(parseFloat(ls.fontSize) * avail / widest * 10) / 10) + 'px';
+    const wd = fitCv.measureText(el.textContent.trim()).width;
+    if (wd > avail) el.style.fontSize = Math.max(9.5, Math.floor(parseFloat(cs.fontSize) * avail / wd * 10) / 10) + 'px';
   }
 }
-function fitSoon() { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(() => { fitBoost(); fitWords(); fitHome(); }); }
+function fitSoon() { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(() => { fitWords(); fitHome(); }); }
 addEventListener('resize', fitSoon); addEventListener('orientationchange', () => setTimeout(fitSoon, 300));
 try { document.fonts && document.fonts.ready.then(fitSoon); } catch {}
 function refreshHome() {
@@ -5661,7 +5862,6 @@ function refreshHome() {
   $('h-coins').textContent = fmt(save.coins);
   renderGoal();
   $('m-endless-sub').textContent = `Endlos · Punkte ×${save.mult}`;
-  requestAnimationFrame(fitBoost);
   const dDone = save.daily.period === today && save.daily.done;
   $('m-daily-sub').textContent = dDone ? 'Morgen wieder' : '1 Versuch';
   $('m-daily').classList.toggle('done', dDone);
@@ -5674,16 +5874,11 @@ function refreshHome() {
   $('m-tour').classList.toggle('done', tourOut);
   $('m-tour').classList.toggle('gift', !tourOut);
   M.tasksCheck(save); M.spinCheck(save);
-  $('h-lv').textContent = save.level; $('h-xp').style.width = (save.xp / M.xpNeed(save.level) * 100).toFixed(0) + '%';
+  $('h-lv').textContent = save.level; $('h-lvt').textContent = `Level ${save.level}`; $('h-ring').style.setProperty('--p', Math.min(100, save.xp / M.xpNeed(save.level) * 100).toFixed(0) + '%');
   $('h-streak-n').textContent = save.streak.count || 1; $('d-streak').hidden = save.streak.claimed === save.streak.day;
   const pd = M.pending(save);
-  $('d-wheel').hidden = !pd.spin; $('d-wheel').textContent = '1';
-  $('d-chest').hidden = !pd.chests; $('d-chest').textContent = pd.chests > 99 ? '99+' : pd.chests;
-  $('d-tasks').hidden = !pd.tasks; $('d-tasks').textContent = pd.tasks > 99 ? '99+' : pd.tasks;
-  $('d-season').hidden = !pd.season; $('d-season').textContent = pd.season > 99 ? '99+' : pd.season;
+  const pn = rewardsWaiting(pd); $('d-rew').hidden = !pn; $('d-rew').textContent = pn > 99 ? '99+' : pn;
   boostUi();
-  const open = save.missions.filter(mm => mm.prog < mm.goal), mm = open[0];
-  $('h-mission').innerHTML = mm ? `🎯<div class="grow"><div style="font-weight:700;font-size:14px">${missionDef(mm.k).t(mm.goal)}</div><div class="bar"><i style="width:${(mm.prog / mm.goal * 100).toFixed(0)}%"></i></div></div><span class="mono">${save.missions.length - open.length}/3</span>` : '';
   setTimeout(showRestore, 600);
   setTimeout(showTourPrize, 900);
   setTimeout(showDailyPrize, 1100);
@@ -5755,6 +5950,7 @@ Net.ensure().then(() => { if (Net.uid()) Monetize.setUser(Net.uid()); vaultFlush
 // Direkt zum Duell (Link „#duel“ von der Info-Seite)
 if (location.hash === '#duel') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { if (!G && !sheetOpen) openDuel(); }, 700); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Vault.q.length) vaultFlush(); });
+Net.onUp(() => { vaultFlush().finally(() => acSeed()); });   // Verbindung wieder da: Vorgemerktes sofort hochladen
 // alte, nie bestätigte Duell-Gutschriften nicht ewig mitschleppen
 Vault.q = Vault.q.filter(a => !a._at || Date.now() - a._at < 6 * 3600e3);
 if (AC.restored) setTimeout(() => toast('Spielstand wurde wiederhergestellt'), 1500);
