@@ -65,7 +65,7 @@ async function call(path, body, ms = 8000) {
   finally { clearTimeout(tm); }
   if (r.status !== 503 && r.status < 520) setUp(true);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'http ' + r.status);
+  if (!r.ok) throw Object.assign(new Error(j.error || 'http ' + r.status), { data: j });
   return j;
 }
 
@@ -76,7 +76,8 @@ export const Net = {
   onUp(fn) { upFns.push(fn); },                 // Rückruf, sobald die Verbindung (wieder) da ist
   status: () => ({ base: BASE, up }),
   hasServer: () => !!BASE,
-  setName: (name, country) => call('/api/player', { uid: dev.uid, secret: dev.secret, name, country }),
+  profile: body => call('/api/player', { uid: dev.uid, secret: dev.secret, ...body }),
+  checkName: name => call(`/api/player?check=${encodeURIComponent(name)}&uid=${dev.uid}`),
   rid: () => rand(12),
   vault: body => call('/api/vault', { uid: dev.uid, secret: dev.secret, ...body }, 25000),
   run: (action, body = {}) => call('/api/run', { uid: dev.uid, secret: dev.secret, action, ...body }),

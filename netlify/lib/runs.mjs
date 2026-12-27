@@ -48,7 +48,7 @@ async function judge(uid, player, t) {
     const i = list.findIndex(e => e.u === uid);
     if (i >= 0 && list[i].s >= ranked) { best = list[i].s; rank = i + 1; total = list.length; return undefined; }
     if (i >= 0) list.splice(i, 1);
-    const entry = { u: uid, n: player.name, c: player.country, s: ranked, h: sim.height, at: Date.now() };
+    const entry = { u: uid, n: player.name, c: player.country, ...(player.avatar ? { a: player.avatar } : {}), s: ranked, h: sim.height, at: Date.now() };
     let pos = list.findIndex(e => e.s < ranked);
     if (pos < 0) pos = list.length;
     list.splice(pos, 0, entry);

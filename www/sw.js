@@ -1,6 +1,6 @@
 // SKY DUELL Service Worker – offline spielbar (nur Web/PWA)
-const V = 'skyrush-v3.8.0';
-const ASSETS = ['./', 'index.html', 'core.js', 'config.js', 'monetize.js', 'houseads.js', 'net.js', 'meta.js', 'bot.js', 'i18n.js', 'pad.js', 'p2p.js', 'remote.js', 'shopcfg.js', 'channel.js', 'portal.js', 'economy.js', 'catalog.js', 'manifest.webmanifest',
+const V = 'skyrush-v3.9.0';
+const ASSETS = ['./', 'index.html', 'core.js', 'config.js', 'monetize.js', 'houseads.js', 'net.js', 'meta.js', 'bot.js', 'i18n.js', 'pad.js', 'p2p.js', 'remote.js', 'shopcfg.js', 'channel.js', 'portal.js', 'economy.js', 'catalog.js', 'profile.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'fonts/space-grotesk-latin-500-normal.woff2',
   'fonts/space-grotesk-latin-700-normal.woff2', 'fonts/jetbrains-mono-latin-500-normal.woff2',
   'fonts/bricolage-grotesque-latin.woff2', 'fonts/outfit-latin.woff2', 'fonts/fredoka-latin.woff2'];

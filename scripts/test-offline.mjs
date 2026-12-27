@@ -42,9 +42,10 @@ a = runAct(st, sd, 'endless', { ticket: tk });
 r = await V(A, [a]);
 t(!r.results[a.id].ok && r.results[a.id].why === 'slow', 'echte Zeitlupe (sofort hochgeladen) wird weiter erkannt');
 // Ticket älter als 3 h, aber jünger als eine Woche → gilt noch
+const L1 = { ...L0, mult: r.econ.mult };   // der Multiplikator kann durch erfüllte Missionen schon gestiegen sein
 sd = (await R(A, 'seed')).seed; tk = hex(12); NOW += 3000;
-await R(A, 'begin', { id: tk, mode: 'endless', seed: sd, opts: L0 });
-st = play(sd, 'endless', L0); NOW += st.tick / 60 * 1000 + 2 * 86400e3;
+await R(A, 'begin', { id: tk, mode: 'endless', seed: sd, opts: L1 });
+st = play(sd, 'endless', L1); NOW += st.tick / 60 * 1000 + 2 * 86400e3;
 a = runAct(st, sd, 'endless', { ticket: tk, age: 2 * 86400e3 });
 r = await V(A, [a]);
 t(r.results[a.id].ok && r.results[a.id].res.ranked === true, "zwei Tage offline: Lauf zählt mit Rangliste " + JSON.stringify((({ ok, err, why, res }) => ({ ok, err, why, rank: res?.rank, ranked: res?.ranked, offline: res?.offline, late: res?.late }))(r.results[a.id])));

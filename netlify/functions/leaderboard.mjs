@@ -7,7 +7,7 @@ export default async req => {
   const mode = q.get('mode'), period = q.get('period'), uid = q.get('uid');
   if (!['endless', 'daily', 'tournament'].includes(mode) || !/^[\w-]{1,20}$/.test(period || '')) return json({ error: 'params' }, 400);
   const board = (await store().get(`boards/${mode}/${period}`, { type: 'json' })) || { entries: [] };
-  const top = board.entries.slice(0, 100).map(e => ({ user_id: e.u, name: e.n, country: e.c, score: e.s, height: e.h }));
+  const top = board.entries.slice(0, 100).map(e => ({ user_id: e.u, name: e.n, country: e.c, avatar: e.a || null, score: e.s, height: e.h }));
   const i = uid ? board.entries.findIndex(e => e.u === uid) : -1;
   return json({ top, me: i >= 0 ? { rank: i + 1, total: board.entries.length, score: board.entries[i].s } : null }, 200, { 'Cache-Control': 'public, max-age=15' });
 };

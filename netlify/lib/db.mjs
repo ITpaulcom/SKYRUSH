@@ -1,5 +1,6 @@
 // Gemeinsame Helfer für die Netlify Functions: Speicher (Netlify Blobs), Antworten, Spieler-Prüfung.
 import { getStore } from '@netlify/blobs';
+import { cleanName } from '../../www/profile.js';
 
 export const store = () => getStore({ name: 'skyrush', consistency: 'strong' });
 
@@ -31,26 +32,20 @@ export const sha256 = async s => hex(await crypto.subtle.digest('SHA-256', new T
 
 export const validUid = u => typeof u === 'string' && /^[a-f0-9-]{36}$/.test(u);
 export const validSecret = s => typeof s === 'string' && /^[a-f0-9]{32,64}$/.test(s);
-export const cleanName = n => String(n || '').trim().replace(/[^\p{L}\p{N}_\- .]/gu, '').slice(0, 16);
+export { cleanName };
 export const cleanCountry = c => (typeof c === 'string' && /^[A-Z]{2}$/.test(c) ? c : null);
 
 // Spieler prüfen bzw. beim ersten Kontakt anlegen. Gibt das Spieler-Objekt zurück oder null.
-export async function auth(uid, secret, { name, country } = {}) {
+// (Namen ändert nur lib/names.mjs – dort wird geprüft, dass es jeden Namen nur einmal gibt.)
+export async function auth(uid, secret) {
   if (!validUid(uid) || !validSecret(secret)) return null;
   const hash = await sha256(secret);
   let ok = false;
   const p = await update(`players/${uid}`, cur => {
-    if (cur) {
-      if (cur.hash !== hash && !(Array.isArray(cur.hashes) && cur.hashes.includes(hash))) return undefined; // falsches Geheimnis → nichts ändern (weitere Geräte über Google-Konto: hashes)
-      ok = true;
-      const n = name !== undefined ? cleanName(name) : cur.name;
-      const c = country !== undefined ? cleanCountry(country) : cur.country;
-      if (n === cur.name && c === cur.country) return undefined;
-      return { ...cur, name: n.length >= 3 ? n : cur.name, country: c, updated: Date.now() };
-    }
+    ok = false;
+    if (cur) { ok = cur.hash === hash || (Array.isArray(cur.hashes) && cur.hashes.includes(hash)); return undefined; }   // falsches Geheimnis → kein Zugang (weitere Geräte über Google-Konto: hashes)
     ok = true;
-    const n = cleanName(name);
-    return { hash, name: n.length >= 3 ? n : 'Spieler' + uid.slice(0, 4).toUpperCase(), country: cleanCountry(country), created: Date.now() };
+    return { hash, name: 'Spieler' + uid.replace(/-/g, '').slice(0, 6).toUpperCase(), country: null, created: Date.now() };
   });
   return ok ? p : null;
 }

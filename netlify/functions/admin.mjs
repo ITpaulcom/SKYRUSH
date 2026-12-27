@@ -7,7 +7,8 @@
 //   POST { action: 'op', uid, op: { kind, … }, why }   Spielstand ändern (hoch- oder runterstufen)
 //   POST { action: 'ban' | 'unban' | 'unboard' | 'rename' | 'reindex' | 'logout' | 'logoutAll' | 'height' | 'levels' | 'unlinkGoogle', … }
 //   GET  ?view=config · POST { action: 'config', cfg }   Werbung, Werbe-Anbieter, Google-Anmeldung (gilt ohne App-Update)
-import { json, preflight, store, update, cleanName } from '../lib/db.mjs';
+import { json, preflight, store, update } from '../lib/db.mjs';
+import { rename } from '../lib/names.mjs';
 import { dayKey, weekKey } from '../../www/core.js';
 import * as E from '../../www/economy.js';
 import { TOUR_SETTLE, tourEnd, DAILY_SETTLE, dayEnd, dailyTier } from '../../www/meta.js';
@@ -88,11 +89,10 @@ export default async req => {
       return json({ ok: true, removed: out });
     }
     if (b.action === 'rename') {
-      const n = cleanName(b.name);
-      if (!p || n.length < 3) return json({ error: 'name' }, 400);
-      await update(`players/${b.uid}`, cur => (cur ? { ...cur, name: n, updated: Date.now() } : undefined));
-      for (const [m, per] of [['daily', dayKey()], ['tournament', weekKey()], ['endless', 'all']])
-        await update(`boards/${m}/${per}`, cur => { const e = cur && cur.entries.find(x => x.u === b.uid); if (!e) return undefined; e.n = n; return cur; }).catch(() => {});
+      if (!p) return json({ error: 'name' }, 400);
+      const r = await rename(b.uid, p, b.name, { force: true });
+      if (r.error) return json({ error: r.error, suggest: r.suggest || [] }, r.error === 'taken' ? 409 : 400);
+      const n = r.name;
       await log(req, 'rename', b.uid, `${name} → ${n}`, n); await indexPut(b.uid, { n }).catch(() => {});
       return json({ ok: true, name: n });
     }
