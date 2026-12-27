@@ -723,9 +723,12 @@ input.txt{font:inherit;font-size:18px;width:100%;padding:12px;border:3px solid v
 @media (max-width:370px){ #home .mode.mini.arc h3{font-size:14.5px;letter-spacing:-.03em;padding:0} #home .mode.mini.arc{padding-left:3px;padding-right:3px} #home .mode.mini.arc .chip{font-size:9px;letter-spacing:.03em} #home .mode.mini.arc .live{right:-18px;font-size:8px;padding:0 4px} #home .xbtn,#home .foot .btn{font-size:11px} }
 
 /* ================= Startseite 3.8: Plakat-Menü, direkt auf der echten Startlinie des Spiels. Aufbau = data-lay (list, tabs, icons), Farben/Schrift = data-menu ================= */
-@font-face{font-family:'Bricolage Grotesque';src:url(fonts/bricolage-grotesque-latin.woff2) format('woff2');font-weight:200 800;font-stretch:75% 100%;font-display:swap}
-@font-face{font-family:'Fredoka';src:url(fonts/fredoka-latin.woff2) format('woff2');font-weight:300 700;font-display:swap}
-@font-face{font-family:'Outfit';src:url(fonts/outfit-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url(fonts/bricolage-grotesque-latin.woff2) format('woff2');font-weight:200 800;font-stretch:75% 100%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bricolage Grotesque';src:url(fonts/bricolage-grotesque-latin-ext.woff2) format('woff2');font-weight:200 800;font-stretch:75% 100%;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fredoka';src:url(fonts/fredoka-latin.woff2) format('woff2');font-weight:300 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';src:url(fonts/fredoka-latin-ext.woff2) format('woff2');font-weight:300 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Outfit';src:url(fonts/outfit-latin.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Outfit';src:url(fonts/outfit-latin-ext.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 #home{--hi:#FFF6E4;--ht:#FFF6E4;--hm:#FFF6E4;--ha:#FFD23F;--hb:#2A0F3A;--hl:rgba(255,246,228,.5);pointer-events:auto;cursor:pointer;--hf:'Bricolage Grotesque',var(--display);--pad:28px;--hw:390px;--hh:460px;padding:0;color:var(--hi);font:600 17px/1.25 var(--hf)}
 #home .hwrap{position:relative;flex:1 1 auto;width:100%;height:100%;display:grid;grid-template:"top" auto "hero" minmax(0,1fr) "menu" auto/minmax(0,1fr);overflow:hidden}
 #home .hwrap>*{pointer-events:none}
@@ -805,6 +808,7 @@ input.txt{font:inherit;font-size:18px;width:100%;padding:12px;border:3px solid v
 #home #hm-go{width:88px;height:88px;margin:12px 0 14px;border-radius:50%;background:var(--ha);color:var(--hb);display:grid;place-items:center;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
 #home #hm-go svg{width:42px;height:42px;margin-left:4px}
 #home[data-lay=tabs] .hm-boost{position:static;height:36px;margin-top:10px;background:rgba(255,255,255,.14);color:#fff}#home[data-lay=tabs] .hm-boost[aria-pressed=true]{background:var(--ha);color:var(--hb)}
+@media(max-width:345px){#home .hm-foot{gap:12px}#home .hm-foot button{font-size:14px!important}}
 [data-lay=tabs] .hm-boost{order:0}[data-lay=tabs] .hm-big,[data-lay=tabs] .hm-small{order:-1}[data-lay=tabs] .hm-tabs{order:1}[data-lay=tabs] #hm-go{order:2}[data-lay=tabs] .hm-foot{order:3}
 [data-lay=tabs] .hm-foot{width:100%;max-width:420px;margin-top:0;justify-content:space-around}
 #home[data-lay=tabs] .hm-foot button{height:54px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:400;color:var(--hi)}
@@ -822,7 +826,7 @@ input.txt{font:inherit;font-size:18px;width:100%;padding:12px;border:3px solid v
 [data-lay=icons] .hm-disc{width:30px;height:30px;background:none;color:inherit}
 #home[data-lay=icons] .hm-play:active{transform:scale(.98)}
 [data-lay=icons] .hm-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
-#home[data-lay=icons] .hm-row{flex-direction:column;justify-content:center;gap:6px;min-height:72px;border:0;font-size:16.5px;font-weight:500;padding:0}
+#home[data-lay=icons] .hm-row b{white-space:nowrap;font-size:min(1em,4.1vw)}#home[data-lay=icons] .hm-row{flex-direction:column;justify-content:center;gap:6px;min-height:72px;border:0;font-size:16.5px;font-weight:500;padding:0}
 #home[data-lay=icons] .hm-row span{display:none}#home[data-lay=icons] .hm-row svg{display:block;width:33px;height:33px;stroke-width:1.9}
 [data-lay=icons] .hm-foot{justify-content:center;gap:26px;margin-top:4px}#home[data-lay=icons] .hm-foot button{font-size:15.5px;font-weight:500;opacity:.92}
 [data-lay=icons] .hm-panel{display:flex;flex-direction:column;align-items:stretch}[data-lay=icons] .hm-play{order:0}[data-lay=icons] .hm-list{order:2}[data-lay=icons] .hm-foot{order:3}
@@ -918,6 +922,8 @@ input.txt{font:inherit;font-size:18px;width:100%;padding:12px;border:3px solid v
 .sh-x svg{display:block;width:44px;height:44px;margin:-8px 0 0 10px;padding:12px;box-sizing:border-box;border-radius:50%;background:var(--paper);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .sheet.soft .sh-x svg{background:#FFF6E4}
 .sheet>.sh-x+*,.sheet>.sh-x+.mono+h2{padding-right:46px}
+html[lang=ja] .sheet .tabs:has(.tab.buy) .tab{font-size:11px;letter-spacing:-.03em;padding-left:1px;padding-right:1px}
+.mlk{align-items:start}#sheet .codein+.btn,#du-join{white-space:nowrap;flex-shrink:0}
 .sheet.more:not(.ft)::after{content:'';position:sticky;bottom:0;z-index:2;flex:0 0 auto;height:0;margin:0 -30px;box-shadow:0 0 20px 26px var(--paper);pointer-events:none}
 .sheet.soft.more:not(.ft)::after{box-shadow:0 0 20px 26px #FFF6E4}
 @media (prefers-reduced-motion:reduce){.sheet.glide{transition:none}}
@@ -6086,6 +6092,12 @@ function fitHome() {
   HM.avoid = ['h-title', 'h-rec', ...(cw > ch ? ['h-panel'] : [])].map(i => $(i).getBoundingClientRect()).filter(b => b.width).map(b => [b.left - 6, b.top, b.right + 6, b.bottom]);
   HM.avoid.push([0, 0, cw, h.querySelector('.hm-top').getBoundingClientRect().bottom - 12]);
   for (const e of document.querySelectorAll('#home .hm-play>span:first-child')) { e.style.fontSize = ''; if (e.scrollWidth > e.clientWidth + 1) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * e.clientWidth / e.scrollWidth) + 'px'; }
+  // Reiter in langen Sprachen: gleichmäßig verkleinern, bis alle in eine Zeile passen
+  const tb = $('hm-tabs'), bs = [...tb.children]; for (const b of bs) b.style.fontSize = ''; tb.style.gap = '';
+  if (tb.clientWidth) for (let k = 0, f = parseFloat(getComputedStyle(bs[0]).fontSize), g = parseFloat(getComputedStyle(tb).columnGap); k < 12 && f > 11; k++) {
+    const pc = getComputedStyle($('h-panel')), room = $('h-panel').clientWidth - parseFloat(pc.paddingLeft) - parseFloat(pc.paddingRight), w = bs.reduce((a, b) => a + b.offsetWidth, 0) + g * (bs.length - 1); if (w <= room) break;
+    if (g > 11) tb.style.gap = (g -= 3) + 'px'; else { f -= .5; for (const b of bs) b.style.fontSize = f + 'px'; }
+  }
 }
 var fitT = 0;
 function fitSoon() { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(() => { fitHome(); }); }
