@@ -13,6 +13,7 @@ run('node scripts/test-core.mjs');
 run('node scripts/test-iap.mjs');   // Käufe: Gutschrift genau einmal
 const [nMaj, nMin] = process.versions.node.split('.').map(Number);
 if (nMaj > 20 || (nMaj === 20 && nMin >= 6)) run('node --import ./scripts/mock/register.mjs scripts/test-duel.mjs');   // Duell-Server mit simulierten Spielern
+if (nMaj > 20 || (nMaj === 20 && nMin >= 6)) run('node --import ./scripts/mock/register.mjs scripts/test-offline.mjs');   // Offline-Läufe kommen an und in die Rangliste
 
 step('Bei Netlify anmelden (beim ersten Mal öffnet sich der Browser)');
 const status = spawnSync(`${NL} status`, { shell: true, encoding: 'utf8' });
