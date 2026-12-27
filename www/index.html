@@ -366,8 +366,6 @@ button.pill{cursor:pointer;font:inherit;font-weight:700;color:var(--ink)}
 /* sehr schmale Handys (320 px): obere Leiste passt immer in eine Zeile */
 @media (max-width:360px){#home .wrap>.row{gap:6px}#home .wrap>.row .pill{font-size:13px;padding:5px 8px}.lvl-pill{gap:5px}.lvbar{width:24px}}
 @media (max-width:330px){#home .lvbar{display:none}}
-@media (max-width:340px){.sheet .tabs:has(.tab.buy){grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:360px){.sheet .exclusive{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet .exclusive b{font-size:12.5px;overflow-wrap:break-word}}
 
 .foot .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xbtn{white-space:nowrap;min-width:0}.xbtn .xl{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -922,8 +920,25 @@ input.txt{font:inherit;font-size:18px;width:100%;padding:12px;border:3px solid v
 .sh-x svg{display:block;width:44px;height:44px;margin:-8px 0 0 10px;padding:12px;box-sizing:border-box;border-radius:50%;background:var(--paper);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .sheet.soft .sh-x svg{background:#FFF6E4}
 .sheet>.sh-x+*,.sheet>.sh-x+.mono+h2{padding-right:46px}
+@media(max-width:345px){.sheet .tabs:has(.tab.buy){gap:4px}.sheet .tabs:has(.tab.buy) .tab{font-size:11.5px;letter-spacing:-.03em;padding-left:1px;padding-right:1px}}
+.sheet.soft .rwr .rt span{display:block;white-space:nowrap}
+@media(max-width:360px),(max-height:640px){.sheet.soft .rwr{min-height:52px;padding:5px 0;gap:8px}.sheet.soft .rwr .rt{gap:1px}.sheet.soft .rwr .rt b{font-size:17px}.sheet.soft .rwr .rt span{font-size:13px}.sheet.soft .rwr .ri{width:36px;height:36px}.sheet.soft .rwr .ra{height:36px}.sheet.soft .rwr .rb{height:5px;margin-top:1px}}
 html[lang=ja] .sheet .tabs:has(.tab.buy) .tab{font-size:11px;letter-spacing:-.03em;padding-left:1px;padding-right:1px}
 .mlk{align-items:start}#sheet .codein+.btn,#du-join{white-space:nowrap;flex-shrink:0}
+.sheet.claim>*:not(.sh-x):not(.mono):not(h2):not(.claimcards):not(.stack){display:none}
+.sheet>.claimcards{margin:auto 0;padding:14px 0 20px;align-content:center}
+.track{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px;scroll-padding:0 20px}
+@media(max-width:360px){.sheet .exclusive{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.sheet .exclusive canvas{width:52px;height:52px}.sheet .exclusive b{display:none}.sheet .exclusive span{font-size:11px}.sheet .exclusive div{border-width:2.5px;border-radius:12px}}
+.rgrid.many{gap:8px}.rgrid.many .rcard{width:calc((100% - 16px)/3);max-width:104px;min-height:100px;padding:7px 4px 6px;border-radius:15px}.rgrid.many .rcard .ri{height:46px;font-size:30px}.rgrid.many .rcard canvas{width:46px;height:46px}.rgrid.many .rcard b{font-size:13px;margin-top:2px;letter-spacing:-.02em;-webkit-hyphens:auto;hyphens:auto}.rgrid.many .rcard .coin.big{width:30px;height:30px}
+@media(max-height:660px){.sheet .podium{zoom:.62}.sheet .podium~p.small{display:none}}
+@media(max-height:600px){.sheet .podium{display:none}}
+.sheet>.rgrid{padding-bottom:10px}
+@media(max-width:360px){.sheet>.stack.duo>.btn{font-size:15.5px;padding-left:8px;padding-right:8px;line-height:1.15}}
+.shophead h2{white-space:nowrap}.shophead .cart{font-style:normal}
+@media(max-width:360px){.shophead .cart{display:none}.sheet .shophead h2{font-size:29px}.qchip b{white-space:normal!important;line-height:1.1}.rgrid.many .rcard span{font-size:10.5px;letter-spacing:-.02em}}
+.sheet .cstage{transition:height .4s cubic-bezier(.2,.85,.25,1)}
+@media(max-height:760px){.sheet.lootv .cstage{height:120px}.sheet.lootv .cstage .cbox{zoom:.62}.sheet.lootv .cstage .rays{scale:.7}}
+@media(max-width:345px){.sheet>.mono{font-size:10.5px;letter-spacing:.06em}}
 .sheet.more:not(.ft)::after{content:'';position:sticky;bottom:0;z-index:2;flex:0 0 auto;height:0;margin:0 -30px;box-shadow:0 0 20px 26px var(--paper);pointer-events:none}
 .sheet.soft.more:not(.ft)::after{box-shadow:0 0 20px 26px #FFF6E4}
 @media (prefers-reduced-motion:reduce){.sheet.glide{transition:none}}
@@ -5120,24 +5135,25 @@ function duelResults(list, provisional = false) {
 // ================= Sheets =================
 let sheetOpen = false, sheetDismiss = true;
 // Rahmengröße: so hoch wie der Inhalt, aber nie höher als der Bildschirm. Passt es knapp nicht, rückt der Inhalt zusammen (bis 84 %), erst dann wird gescrollt.
-let shKeep = 0, shClosed = 0, shRaf = 0;
+let shKeep = 0, shClosed = 0, shRaf = 0, shBorn = 0;
 function fitSheet() {
   const sh = $('sheet'), bg = $('sheet-bg'); if (!sheetOpen || !bg.clientHeight) return;
   const from = sh.offsetHeight, top = sh.scrollTop, zs = from ? sh.getBoundingClientRect().height / from || 1 : 1, hadH = !!sh.style.height;
   const avail = Math.floor((bg.clientHeight - Math.max(14, bg.clientHeight * .03)) / zs);
   const foot = sh.lastElementChild, isF = !!foot && foot.classList.contains('stack');
+  for (const t of sh.querySelectorAll('.tabs .tab')) { t.style.fontSize = ''; if (t.scrollWidth > t.clientWidth + 1) t.style.fontSize = Math.max(8.5, Math.floor(parseFloat(getComputedStyle(t).fontSize) * (t.clientWidth - 6) / t.scrollWidth * 2) / 2) + 'px'; }
   sh.classList.remove('glide', 'more'); sh.classList.toggle('ft', isF); sh.style.height = 'auto'; sh.style.setProperty('--sz', '1');
   if (isF) {   // viele Knöpfe: zwei nebeneinander, der erste bleibt breit, wenn es eine ungerade Zahl ist
     const kids = [...foot.children].filter(k => k.offsetParent !== null || k.offsetHeight), b = kids.filter(k => k.classList.contains('btn')), plain = kids.every(k => k.classList.contains('btn') || k.tagName === 'P');
-    foot.classList.remove('duo'); for (const k of b) k.classList.remove('wide');
-    if (plain && b.length >= 3 || plain && b.length === 2 && sh.scrollHeight > avail) { foot.classList.add('duo'); if (b.length % 2) b[0].classList.add('wide'); }
+    foot.classList.remove('duo'); for (const k of b) k.classList.remove('wide'); const longAd = b.length === 2 && b[0].classList.contains('ad') && b[0].textContent.length > 22;
+    if (plain && b.length >= 3 || plain && b.length === 2 && !longAd && sh.scrollHeight > avail) { foot.classList.add('duo'); if (b.length % 2) b[0].classList.add('wide'); }
   }
   let need = sh.scrollHeight + 3, z = 1;
   for (let n = 0; n < 3 && need > avail && z > .84; n++) { z = Math.max(.84, Math.floor(z * avail / need * 100) / 100); sh.style.setProperty('--sz', String(z)); need = sh.scrollHeight + 3; }
   if (need > avail && z < 1) { z = 1; sh.style.setProperty('--sz', '1'); need = sh.scrollHeight + 3; }   // passt auch zusammengerückt nicht: lieber volle Schriftgröße und scrollen
   if (isF && foot.offsetHeight > avail * .5) sh.classList.remove('ft');   // sehr hoher Fuß (z. B. Eingaben): normal mitscrollen
   shKeep = Math.min(avail, Math.max(need, shKeep));
-  if (hadH && from && Math.abs(from - shKeep) > 1) { sh.style.height = from + 'px'; void sh.offsetHeight; sh.classList.add('glide'); }
+  if (hadH && from && Math.abs(from - shKeep) > 1 && performance.now() - shBorn > 300) { sh.style.height = from + 'px'; void sh.offsetHeight; sh.classList.add('glide'); }
   sh.style.height = shKeep + 'px'; sh.scrollTop = top; shMore();
 }
 const shMore = () => { const sh = $('sheet'); sh.classList.toggle('more', sh.scrollHeight - sh.scrollTop - sh.clientHeight > 12); };   // weicher Rand, solange unten noch etwas kommt
@@ -5146,7 +5162,7 @@ const fitSheetSoon = () => { cancelAnimationFrame(shRaf); shRaf = requestAnimati
 new MutationObserver(fitSheetSoon).observe($('sheet'), { childList: true, subtree: true, characterData: true });
 addEventListener('resize', () => { shKeep = 0; fitSheetSoon(); });
 function openSheet(html, dismissable = true, cls = '') {
-  const sh = $('sheet'), stay = sheetOpen || performance.now() - shClosed < 260; if (!stay) { shKeep = 0; sh.style.height = ''; }
+  const sh = $('sheet'), stay = sheetOpen || performance.now() - shClosed < 260; if (!stay) { shKeep = 0; sh.style.height = ''; shBorn = performance.now(); }
   sh.className = cls ? 'sheet ' + cls : 'sheet';
   sh.innerHTML = (dismissable ? `<button class="sh-x" id="sh-x" data-nopad aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>` : '') + html;
   sh.scrollTop = 0; $('sheet-bg').classList.add('on'); sheetOpen = true; sheetDismiss = dismissable;
@@ -5359,7 +5375,7 @@ Monetize.onGrant(g => {
 });
 function openShop(tab = 'chars', sub = 'jet') {
   if (tab === 'buy' && !Monetize.iapChannel) tab = 'chars';   // Galaxy Store / Web-Portale: kein Echtgeld-Shop
-  openSheet(`<div class="row shophead"><h2 class="grow">🛒 Shop</h2><div class="pill"><i class="coin"></i>${fmt(save.coins)}</div></div>
+  openSheet(`<div class="row shophead"><h2 class="grow"><i class="cart" aria-hidden="true">🛒 </i><span>Shop</span></h2><div class="pill"><i class="coin"></i>${fmt(save.coins)}</div></div>
     <div class="qrow">
       ${Monetize.adsOff ? '' : '<button class="qchip ad" id="sh-free"><span>🎬</span><div><b>Gratis</b><small id="sh-free-t"></small></div></button>'}
       <button class="qchip" id="sh-boost"><span>🚀</span><div><b>Kopfstart</b><small><i class="coin sm"></i>${fmt(CONFIG.economy.headstartPrice)} · hast ${save.tokens.headstart}</small></div></button>
@@ -5473,9 +5489,8 @@ function openSets(back = 'jet') {
   $('sets-x').onclick = () => openShop('style', back);
   document.querySelectorAll('[data-set]').forEach(b => b.onclick = async () => {
     const st = SETS.find(x => x.id === b.dataset.set); const r = eco({ t: 'set', id: st.id }); if (!r.ok) return toast(failMsg(r.err)); refreshHome();
-    flash(); confetti(60); b.outerHTML = '<div class="rgrid" id="set-cards"></div>';
-    await revealCards($('set-cards'), [{ ico: st.ico, title: st.name, sub: 'Set komplett' }, { ico: '🪙', title: '+' + fmt(st.coins), sub: 'Münzen', count: st.coins }]);
-    setTimeout(() => openSets(back), 900);
+    flash(); confetti(60);
+    await claimView([{ ico: st.ico, title: st.name, sub: 'Set komplett' }, { ico: '🪙', title: '+' + fmt(st.coins), sub: 'Münzen', count: st.coins }], '<button class="btn go" id="set-ok">Super!</button>', () => { $('set-ok').onclick = () => openSets(back); });
   });
 }
 // Saison-Pfad: 100 Stufen, jeden Monat neu, komplett kostenlos – fast jede Stufe bringt etwas
@@ -5490,7 +5505,6 @@ function openSeason() {
     <div class="exclusive">${items.map((k, i) => { const [c, id] = k.split(':'); return `<div class="${save.ownedStyle.includes(k) ? 'have' : ''}"><canvas width="168" height="168" data-ex="${k}"></canvas><b lang="de">${STYLE[c].items[id].name}</b><span>Stufe ${(i + 1) * 25}</span></div>`; }).join('')}</div>
     <div class="track" id="track">${Array.from({ length: M.SEASON_TIERS }, (_, i) => { const t = i + 1, r = M.seasonReward(t, sn.key), st = t <= sn.claimed ? 'got' : t <= tier ? 'ready' : 'lock';
       return `<div class="tier ${st} ${r.item ? 'ex' : ''}" id="tier-${t}"><span class="tn">${t}</span><span class="ti">${icon(r)}</span><span class="tl">${name(r)}</span>${st === 'got' ? '<i>✔</i>' : st === 'lock' ? '<i>🔒</i>' : ''}</div>`; }).join('')}</div>
-    <div class="rgrid" id="se-cards"></div>
     <div class="stack" id="se-act">${claimable > 0 ? `<button class="btn go" id="se-claim">${claimable} Belohnung${claimable > 1 ? 'en' : ''} abholen</button>` : ''}<button class="btn" id="se-x">Schließen</button></div>`);
   document.querySelectorAll('[data-ex]').forEach(cn => { const [c, id] = cn.dataset.ex.split(':'); previewChar(cn, save.char, { sty: { ...save.style, [c]: id }, show: c }); });
   const tr = $('track'), cur = $('tier-' + Math.max(1, Math.min(M.SEASON_TIERS, sn.claimed + 1))); if (cur) tr.scrollLeft = cur.offsetLeft - tr.clientWidth / 2 + cur.clientWidth / 2;
@@ -5498,13 +5512,13 @@ function openSeason() {
   if ($('se-claim')) $('se-claim').onclick = async () => {
     const er = eco({ t: 'season' }); if (!er.ok) return toast(failMsg(er.err));
     const got = er.res; refreshHome();
-    $('se-act').innerHTML = ''; flash(); confetti(60);
+    flash(); confetti(60);
     const cards = rewardCards({ coins: got.coins, token: got.token });
     for (const c of got.chests) cards.push({ ico: CHEST_ICON[c], title: M.CHEST[c].name.replace('-Truhe', '').replace(' Truhe', ''), sub: 'Truhe', rar: c === 'legend' ? 'l' : c === 'epic' ? 'e' : undefined });
     for (const k of got.items) { const [c, id] = k.split(':'), it = STYLE[c].items[id], cn = document.createElement('canvas'); cn.width = cn.height = 168; previewChar(cn, save.char, { sty: { ...save.style, [c]: id }, show: c }); cards.push({ canvas: cn, title: it.name, sub: 'Saison-Exklusiv', rar: it.rar }); }
-    await revealCards($('se-cards'), cards);
-    $('se-act').innerHTML = `${got.chests.length ? '<button class="btn go" id="se-chest">Truhen öffnen</button>' : ''}<button class="btn ${got.chests.length ? '' : 'go'}" id="se-x2">Super!</button>`;
-    $('se-x2').onclick = () => openSeason(); if ($('se-chest')) $('se-chest').onclick = () => openChests();
+    await claimView(cards, `${got.chests.length ? '<button class="btn go" id="se-chest">Truhen öffnen</button>' : ''}<button class="btn ${got.chests.length ? '' : 'go'}" id="se-x2">Super!</button>`, () => {
+      $('se-x2').onclick = () => openSeason(); if ($('se-chest')) $('se-chest').onclick = () => openChests();
+    });
   };
 }
 // ================= Spielstand mit Google sichern =================
@@ -5765,13 +5779,10 @@ function openStreak(reward) {
     if (!claim) { closeSheet(); return refreshHome(); }
     const er = eco({ t: 'streak', double: f === 2 }); if (!er.ok) { closeSheet(); return refreshHome(); }
     const got = er.res; refreshHome();
-    $('sheet').querySelector('.stack').innerHTML = '<div class="rgrid" id="st-cards"></div>';
     confetti(40); flash();
-    await revealCards($('st-cards'), rewardCards(got));
-    const st = document.createElement('div'); st.className = 'stack'; st.innerHTML = `${got.chest ? '<button class="btn go" id="st-chest">Truhe öffnen</button>' : ''}<button class="btn ${got.chest ? '' : 'go'}" id="st-done">Super!</button>`;
-    $('sheet').appendChild(st);
-    $('st-done').onclick = () => closeSheet();
-    if ($('st-chest')) $('st-chest').onclick = () => openChests();
+    await claimView(rewardCards(got), `${got.chest ? '<button class="btn go" id="st-chest">Truhe öffnen</button>' : ''}<button class="btn ${got.chest ? '' : 'go'}" id="st-done">Super!</button>`, () => {
+      $('st-done').onclick = () => closeSheet(); if ($('st-chest')) $('st-chest').onclick = () => openChests();
+    });
   };
   $('st-ok').onclick = () => take(1);
   if ($('st-ad')) $('st-ad').onclick = async () => { if (await Monetize.rewarded('streak_double')) take(2); };
@@ -5818,8 +5829,16 @@ function showRestore() {
   $('rs-ok').onclick = () => { closeSheet(); refreshHome(); };
   flash(); confetti(60); revealCards($('rs-cards'), cards);
 }
+// Abholen: Im selben Rahmen bleiben nur Titel, Karten und Knopf stehen – nichts muss gescrollt werden, nichts springt.
+function claimView(cards, btns, bind) {
+  const sh = $('sheet'); sh.classList.add('claim'); sh.scrollTop = 0;
+  sh.querySelectorAll(':scope>.rgrid,:scope>.stack').forEach(e => e.remove());
+  const g = document.createElement('div'); g.className = 'rgrid claimcards'; const st = document.createElement('div'); st.className = 'stack'; st.innerHTML = btns; st.style.visibility = 'hidden';
+  sh.append(g, st); const done = revealCards(g, cards); fitSheet();
+  return done.then(() => { if (!st.isConnected) return; st.style.visibility = ''; bind(); if (Pad.recent(60000)) padFocus(pickDefault(sh)); });
+}
 function revealCards(host, cards) {
-  host.innerHTML = '';
+  host.innerHTML = ''; host.classList.toggle('many', cards.length > 4 || (cards.length > 2 && !!host.closest('.lootv')));
   cards.forEach((c, i) => {
     const el = document.createElement('div'), delay = i * .32;
     el.className = 'rcard' + (c.rar && c.rar !== 'c' ? ' rare' : '');
@@ -5936,6 +5955,7 @@ async function openChests(want = null, synced = false) {
       flash(); confetti(tier === 't-leg' ? 110 : tier || type === 'gold' ? 75 : 46, tier === 't-rare' ? ['#B25CFF', '#D9A8FF', '#FFC83D', '#fff'] : undefined); sfx.rush(); buzz('HEAVY');
       if (tier) setTimeout(() => sfx.record(), 380);
       $('ch-h').textContent = loot.style ? (loot.style.it.rar === 'l' ? '🌟 LEGENDÄR!' : '✨ Seltener Fund!') : 'Das war drin:'; if ($('ch-pity')) $('ch-pity').remove();
+      $('sheet').classList.add('lootv');
       await revealCards($('ch-loot'), rewardCards(loot));
       $('ch-act').innerHTML = `${Monetize.canShowRewarded('chest_double') ? '<button class="btn ad" id="ch-ad">Münzen &amp; Kopfstarts verdoppeln</button>' : ''}<button class="btn go" id="ch-next">${save.chests.length ? `Nächste Truhe (${save.chests.length})` : 'Super!'}</button>`;
       if ($('ch-ad')) $('ch-ad').onclick = async () => { const why = E.adOk(save, 'chest'); if (why) { $('ch-ad').remove(); return toast(failMsg(why)); } if (await Monetize.rewarded('chest_double')) { const r = eco({ t: 'adChest' }); if (!r.ok) return toast(failMsg(r.err)); refreshHome(); sfx.cash(); confetti(30); $('ch-ad').remove(); revealCards($('ch-loot'), rewardCards({ coins: loot.coins * 2, token: loot.token * 2, upgrade: loot.upgrade, style: loot.style })); } };
@@ -6092,6 +6112,7 @@ function fitHome() {
   HM.avoid = ['h-title', 'h-rec', ...(cw > ch ? ['h-panel'] : [])].map(i => $(i).getBoundingClientRect()).filter(b => b.width).map(b => [b.left - 6, b.top, b.right + 6, b.bottom]);
   HM.avoid.push([0, 0, cw, h.querySelector('.hm-top').getBoundingClientRect().bottom - 12]);
   for (const e of document.querySelectorAll('#home .hm-play>span:first-child')) { e.style.fontSize = ''; if (e.scrollWidth > e.clientWidth + 1) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * e.clientWidth / e.scrollWidth) + 'px'; }
+  const ft = h.querySelector('.hm-foot'), fb = [...ft.children]; ft.style.zoom = ''; { const l = fb[0].getBoundingClientRect().left, r = fb[fb.length - 1].getBoundingClientRect().right, c = $('h-panel').getBoundingClientRect(), pr = parseFloat(getComputedStyle($('h-panel')).paddingRight); if (r > c.right - pr + 1) ft.style.zoom = String(Math.floor((c.right - pr - l) / (r - l) * 100) / 100); }
   // Reiter in langen Sprachen: gleichmäßig verkleinern, bis alle in eine Zeile passen
   const tb = $('hm-tabs'), bs = [...tb.children]; for (const b of bs) b.style.fontSize = ''; tb.style.gap = '';
   if (tb.clientWidth) for (let k = 0, f = parseFloat(getComputedStyle(bs[0]).fontSize), g = parseFloat(getComputedStyle(tb).columnGap); k < 12 && f > 11; k++) {
