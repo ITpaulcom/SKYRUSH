@@ -18,10 +18,11 @@ for r in rows[1:]:
         elif f=='ShortDescription': r[i]=play[l]['shortDescription']
         elif f=='ReleaseNotes': r[i]=neu[l].split('\n',1)[1]
         elif f.startswith('DesktopScreenshot') and f[17:].isdigit() and int(f[17:])<=6:
-            n=SH[int(f[17:])-1]; r[i]=f'screenshots/{k}-{n}.png'
-            im=Image.open(f'/tmp/ms/{k}/{n}.png').convert('RGB'); assert im.size==(1920,1080); im.save(O+r[i])
+            n=SH[int(f[17:])-1]; rel=f'screenshots/{k}-{n}.png'; r[i]='Import-Ordner/'+rel   # Partner Center will den Ordnernamen im Pfad
+            im=Image.open(f'/tmp/ms/{k}/{n}.png').convert('RGB'); assert im.size==(1920,1080); im.save(O+rel)
         elif f=='SearchTerm1': r[i]='sky duell'
         elif f=='SearchTerm2': r[i]='sky rush'
+        elif r[i].startswith('art/'): r[i]='Import-Ordner/'+r[i]
         assert f in ('Description','SearchTerm2') or 'Sky Rush' not in r[i],(f,l)
 w=csv.writer(open(O+'listingData.csv','w',encoding='utf-8-sig',newline='')); w.writerows(rows)
 C=R+'store/portal-cover/SkyDuell-'
