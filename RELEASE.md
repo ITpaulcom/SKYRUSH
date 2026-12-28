@@ -51,6 +51,7 @@ Texte, Screenshots, Datensicherheit und Altersfreigabe stehen fertig in `store/S
 Das Spiel selbst kommt von myskyrush.com und aktualisiert sich mit jedem Web-Update. Name, Paket, Texte und Bilder nicht – die gehören zu **jedem** Release dazu.
 - Partner Center → Produkt `9P9M93GWQ3GS`, Paketname `ITpaul.SkyRushJumpDuell` (bleibt so).
 - Bilder: `node scripts/ms-screenshots.cjs <url> /tmp/ms` (PC, 1920×1080, 11 Sprachen), dann `python3 scripts/ms-import.py` → Import-Ordner mit `listingData.csv`.
+- Import langsam: höchstens 2 Sprachen auf einmal, sonst sperrt Microsoft den Zugang für etwa 10 Minuten.
 - „Update starten“ → Store-Einträge → Eintrag importieren → Paket nur bei neuem Namen/Icon → übermitteln.
 
 ## Jedes Release geht an alle
