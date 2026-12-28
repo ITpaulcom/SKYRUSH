@@ -75,3 +75,9 @@ Eingestellt in `www/config.js → ads.interstitial`:
 - Danach kommt höchstens nach jedem 3. Lauf eine Werbepause, mit mindestens 150 s Abstand und maximal 12 pro Tag.
 
 Den Großteil verdienen die freiwilligen Videos (Zweite Chance, Münzen verdoppeln, Turnier-Extra-Versuch). Justiere anhand von `/admin.html` und der Bindungszahlen in den Store-Konsolen nach.
+
+### Tablet-Bilder für Google Play
+
+Google verlangt für 7 und 10 Zoll 9:16, die iPad-Bilder (3:4) passen nicht, und Handybilder gehören dort nicht hin.
+Nach neuen iPad-Bildern: `python3 scripts/play-tablet.py`, dann `NODE_PATH=$(npm root -g) node scripts/play-tablet.cjs`.
+Ergebnis: `store/screenshots/play-tablet/de-DE/`. In der Play Console in beide Tablet-Bereiche einsetzen, in der Bibliothek in der Reihenfolge 01 bis 08 anhaken.
