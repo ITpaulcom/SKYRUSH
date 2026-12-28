@@ -46,8 +46,8 @@ t(r.error === 'score-mismatch', 'erfundene Punktzahl abgelehnt');
 NOW += 5000;
 r = await lap(B, opts, async (sd, id) => { const st = play(sd, 'endless', opts), vv = sim(sd, 'endless', st.inputs, opts); NOW += vv.ticks / 60 * 1000;
   const better = { levels: { jet: 15, magnet: 15, shield: 15, boots: 15 }, mult: 30 }; const vb = sim(sd, 'endless', st.inputs, better);
-  const rr = await post(submit, '/api/submit-score', { ...B, ticket: id, moves: st.inputs, score: vb.ok ? vb.score : 1, opts: better }); return rr; });
-t(!r.ok, 'Aufrüstungen lassen sich nach dem Start nicht mehr hochsetzen');
+  const rr = await post(submit, '/api/submit-score', { ...B, ticket: id, moves: st.inputs, score: vb.ok ? vb.score : 1, opts: better }); return { ...rr, real: vv.height }; });
+t(!r.ok || r.ranked === r.real, 'Aufrüstungen lassen sich nach dem Start nicht mehr hochsetzen');
 
 // ---------- 3) Speedhack / Sofort-Bot / Zeitlupe ----------
 NOW += 5000;
@@ -55,7 +55,7 @@ r = await lap(B, opts, async (sd, id) => { const st = play(sd, 'endless', opts, 
 t(r.ticks < 60 * 12 || (r.error === 'rejected' && r.why === 'fast'), 'Lauf schneller als Echtzeit abgelehnt (' + r.ticks + ' Ticks)');
 NOW += 5000;
 r = await lap(B, opts, async (sd, id) => { const st = play(sd, 'endless', opts), vv = sim(sd, 'endless', st.inputs, opts); NOW += vv.ticks / 60 * 1000 * 4 + 25 * 60e3; return S(B, id, st.inputs, vv.score); });
-t(r.error === 'rejected' && r.why === 'slow', 'Zeitlupe abgelehnt');
+t(!r.rank, 'Zeitlupe kommt nicht in die Rangliste');
 NOW += 5000;
 r = await lap(B, opts, async (sd, id) => { const st = play(sd, 'endless', opts), vv = sim(sd, 'endless', st.inputs, opts); NOW += vv.ticks / 60 * 1000 + 6 * 60e3; return S(B, id, st.inputs, vv.score); });
 t(r.ok, 'normale Pause (6 min) ist erlaubt: ' + (r.why || r.error));
@@ -87,7 +87,7 @@ const top = async () => (await (await board(new Request('http://x/api/leaderboar
 t((await top()).some(e => e.user_id === A.uid), 'vor der Sperre in der Rangliste');
 const sess = (await post(admin, '/api/admin', { action: 'login', key: process.env.ADMIN_TOKEN }, { 'x-forwarded-for': '10.0.0.1' })).token;
 const ad = await (await admin(new Request('http://x/api/admin', { headers: { authorization: 'Bearer ' + sess } }))).json();
-t(ad.flags.some(f => f.why === 'score') && ad.flags.some(f => f.why === 'slow'), 'Zentrale zeigt abgelehnte Läufe');
+t(ad.flags.some(f => f.why === 'score') && ad.flags.some(f => f.why === 'late-slow'), 'Zentrale zeigt abgelehnte Läufe');
 t((await post(admin, '/api/admin', { action: 'ban', uid: A.uid }, {})).status === 401, 'Sperren nur mit Anmeldung');
 t((await post(admin, '/api/admin', { action: 'ban', uid: A.uid }, { authorization: 'Bearer ' + process.env.ADMIN_TOKEN })).status === 401, 'Schlüssel direkt als Ausweis geht nicht (nur Sitzung)');
 t((await post(admin, '/api/admin', { action: 'ban', uid: A.uid }, { authorization: 'Bearer ' + sess })).ok, 'Sperren');

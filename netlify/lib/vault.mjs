@@ -8,8 +8,8 @@ import * as E from '../../www/economy.js';
 import { simulate, MAX_TICKS, weekKey, dayKey } from '../../www/core.js';
 import { day, TOUR_SETTLE, DAILY_SETTLE, topCut } from '../../www/meta.js';
 import { store, update } from './db.mjs';
-import { analyze, flag, isBanned, lateBegin } from './anticheat.mjs';
-import { verifyRun, verifyLate } from './runs.mjs';
+import { analyze, flag, isBanned, lateBegin, keepReplay } from './anticheat.mjs';
+import { verifyRun, verifyLate, putBoard } from './runs.mjs';
 import { catchUpOps, indexPut, summary } from './admin.mjs';
 import { applyShopCfg } from './appcfg.mjs';
 import { recordSales } from './sales.mjs';
@@ -65,6 +65,13 @@ async function processRun(uid, player, v, a) {
     if (st.coins > room) st.coins = room;
     off.coins += st.coins;
     info = { offline: true, rank: null };
+    // Der Server hat den Lauf vollständig nachgespielt: Die Höhe ist echt, also gehört sie auch in die Höhen-Rangliste.
+    // Vermerk „offline“ + aufbewahrter Lauf, damit man Spitzenplätze in der Zentrale nachsehen kann. Tages-Run/Turnier brauchen die gemeinsame Strecke.
+    if (mode === 'endless' && !an.flags.length && sim.height > 0 && !(await isBanned(uid))) {
+      const b = await putBoard(uid, player, 'endless', 'all', { s: sim.height, h: sim.height });
+      info = { ...info, rank: b.rank, best: b.best, total: b.total, ranked: true, late: true };
+      if (b.rank && b.rank <= 20 && b.best === sim.height) { await keepReplay('endless', 'all', uid, { seed: a.seed, opts, moves, score: sim.score, h: sim.height, ticks: sim.ticks, real: null, offline: 1, at: Date.now() }); await flag(uid, player.name, 'offline,top' + b.rank, { mode, h: sim.height, ticks: sim.ticks }); }
+    }
   }
   const quit = !!a.quit || !st.over;
   const res = E.apply(v.s, { t: 'run', mode, coinRev: a.coinRev, quit }, { run: st });

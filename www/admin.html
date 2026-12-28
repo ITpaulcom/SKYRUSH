@@ -196,7 +196,7 @@ async function go(v) {
 }
 const loadDash = async (force = false) => (DASH && !force ? DASH : (DASH = await api('?view=dash&days=30')));
 const loadPlayers = async (force = false) => (PLAYERS && !force ? PLAYERS : (PLAYERS = (await api('?view=players')).players));
-const WHY = { fast: 'schneller als Echtzeit (Speedhack/Bot)', slow: 'Zeitlupe', burst: 'übermenschlich schnelle Eingaben', score: 'falsche Punktzahl gemeldet', save: 'Spielstand verändert', hit: 'Kollision gefälscht (Duell)', seeds: 'viele abgebrochene Starts', 'iap-unverified': 'Kauf ohne Server-Prüfung (RevenueCat-Secret fehlt)' };
+const WHY = { fast: 'schneller als Echtzeit (Speedhack/Bot)', slow: 'Zeitlupe', 'late-slow': 'sehr lange Pause im Lauf', 'late-fast': 'schneller als Echtzeit (Speedhack/Bot)', late: 'später hochgeladen', offline: 'offline gespielt (nachgerechnet)', mult: 'alter Multiplikator (Höhe stimmt)', burst: 'übermenschlich schnelle Eingaben', score: 'falsche Punktzahl gemeldet', save: 'Spielstand verändert', hit: 'Kollision gefälscht (Duell)', seeds: 'viele abgebrochene Starts', 'iap-unverified': 'Kauf ohne Server-Prüfung (RevenueCat-Secret fehlt)' };
 const why = w => String(w).split(',').map(x => WHY[x] || (x.startsWith('replay') ? 'Lauf nicht nachspielbar (manipuliert)' : x.startsWith('burst') ? 'sehr schnelle Eingaben (' + esc(x.slice(5)) + '/s)' : x.startsWith('top') ? 'Platz ' + esc(x.slice(3)) + ' erreicht' : x.startsWith('init:') ? 'Spielstand übernommen, teils gekürzt (' + esc(x.slice(5)) + ')' : x.startsWith('restored:') ? '✅ Spielstand wiederhergestellt (' + esc(x.slice(9)) + ')' : x.startsWith('admin-h:') ? '✅ Rekord bestätigt: ' + esc(x.slice(8)) + ' m' : x.startsWith('admin-lv:') ? '✅ Stufen zurückgegeben: ' + esc(x.slice(9)) : x.startsWith('tourprize:') ? '🏆 Turnierpreis ausgezahlt: Platz ' + esc(x.slice(10)) : esc(x))).join(' · ');
 const sev = w => /replay|fast|slow|burst|score|save|hit|rejected/.test(w) ? 'bad' : /top|seeds|iap/.test(w) ? 'warn' : 'ok';
 const nameCell = (n, c, uid) => `<a href="#" data-p="${esc(uid)}" style="white-space:nowrap">${c ? flag(c) + ' ' : ''}${esc(n || 'Spieler')}</a>`;
@@ -324,7 +324,8 @@ function renderPlayer() {
     <div class="card"><h3>Figuren</h3><div class="chars">${Object.entries(CHARS).map(([k, c]) => `<label class="${s.owned.includes(k) ? 'on' : ''}"><input type="checkbox" data-char="${k}" ${s.owned.includes(k) ? 'checked' : ''} ${k === 'hops' ? 'disabled' : ''}> ${esc(c.name)}${c.unlock ? ` <span class="muted small">${fmt(c.unlock)} m</span>` : ''}</label>`).join('')}</div></div>
     <div class="card"><h3>Style-Teile (${s.ownedStyle.length - 6})</h3><div class="tags">${s.ownedStyle.map(k => { const [c, id] = k.split(':'), it = STYLE[c] && STYLE[c].items[id]; if (!it) return ''; const base = it.price === 0 && !it.season; return `<span class="tag ${base ? 'lock' : ''}">${STYLE[c].ico} ${esc(it.name)}${base ? '' : `<button data-sdel="${esc(k)}" title="entfernen">×</button>`}</span>`; }).join('')}</div>
       <div class="row" style="margin-top:10px"><select id="stK" class="grow">${allStyles.filter(([k]) => !s.ownedStyle.includes(k)).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select><button class="btn s g" data-op="styleAdd">Geben</button></div></div>
-    <div class="card"><h3>Ranglisten-Plätze</h3><table>${d.ranks.map(r => `<tr><td>${{ daily: 'Tages-Run heute', tournament: 'Turnier ' + r.per, endless: 'Höhe (Endlos)' }[r.m]}</td><td class="num">${r.rank ? '#' + r.rank + ' von ' + fmt(r.total) : '<span class="muted">–</span>'}</td><td class="num">${r.rank ? fmt(r.score) + (r.m === 'endless' ? ' m' : ' Pkt.') : ''}</td></tr>`).join('')}</table></div>
+    <div class="card"><h3>Ranglisten-Plätze</h3><table>${d.ranks.map(r => `<tr><td>${{ daily: 'Tages-Run heute', tournament: 'Turnier ' + r.per, endless: 'Höhe (Endlos)' }[r.m]}</td><td class="num">${r.rank ? '#' + r.rank + ' von ' + fmt(r.total) : '<span class="muted">–</span>'}</td><td><div class="row"><input type="number" min="0" id="rb-${r.m}-${r.per}" value="${r.rank ? r.score : ''}" placeholder="${r.m === 'endless' ? 'Höhe in m' : 'Punkte'}" style="width:110px"><button class="btn s w" data-rb="${r.m}|${r.per}">Speichern</button>${r.rank ? `<button class="btn s r" data-rbx="${r.m}|${r.per}" title="aus dieser Rangliste nehmen">×</button>` : ''}</div></td></tr>`).join('')}</table>
+      ${(e => s.bestH > ((e && e.score) || 0) && !d.ban ? `<p class="small" style="margin:10px 0 6px">Der Rekord (<b>${fmt(s.bestH)} m</b>) steht ${e && e.rank ? `höher als der Eintrag in der Höhen-Rangliste` : 'nicht in der Höhen-Rangliste'}.</p><button class="btn s g" data-rbrec="1">Rekord in die Rangliste übernehmen</button>` : '')(d.ranks.find(r => r.m === 'endless'))}</div>
     <div class="card danger"><h3 style="color:var(--bad)">Gefahrenzone</h3><p class="small">Setzt den ganzen Spielstand auf Anfang (Münzen, Figuren, Style, Stufen, Pokale). Echtgeld-Käufe bleiben erhalten.</p><button class="btn r" data-op="reset">Spielstand zurücksetzen</button></div>`}
     <div class="card"><h3>Änderungen aus der Zentrale</h3>${d.ops.length ? `<table>${d.ops.map(o => `<tr><td class="small muted">${dt(o.at)}</td><td>${esc(o.kind)}</td><td class="small">${esc(o.why || '')}</td><td>${o.done ? '<span class="badge ok">angewendet</span>' : '<span class="badge warn">beim nächsten Start</span>'}</td></tr>`).join('')}</table>` : '<p class="muted">Keine.</p>'}</div>
     <div class="card"><h3>Protokoll</h3>${d.log.length ? `<table>${d.log.map(l => `<tr><td class="small muted">${dt(l.at)}</td><td>${esc(l.a)}</td><td class="small">${esc(l.d)}</td></tr>`).join('')}</table>` : '<p class="muted">Keine Einträge.</p>'}</div>
@@ -368,6 +369,10 @@ $('db').addEventListener('click', e => {
     if (k === 'dprize') { const r = num('dzR'), n = Math.max(r, num('dzN')), t = dailyTier(r, n); return op({ kind: 'dprize', d: $('dzD').value.trim(), r, n }, `Tagesauswertung ${$('dzD').value.trim()} vergeben: Platz ${r} von ${n} → ${fmt(t.coins)} Münzen + ${CHEST[t.chest].name}?`); }
     if (k === 'reset') { const n = prompt(`Zum Bestätigen den Namen eintippen: ${CUR.player && CUR.player.name}`); if (n !== (CUR.player && CUR.player.name)) return toast('Abgebrochen', true); return op({ kind: 'reset' }); }
   }
+  const rb = t.closest('[data-rb]'), rx = t.closest('[data-rbx]');
+  if (rb) { const [board, period] = rb.dataset.rb.split('|'), v = num(`rb-${board}-${period}`); if (!v) return toast('Wert eingeben', true); return act({ action: 'setboard', board, period, value: v }, `Wert ${fmt(v)}${board === 'endless' ? ' m' : ' Punkte'} in die Rangliste eintragen?`); }
+  if (rx) { const [board, period] = rx.dataset.rbx.split('|'); return act({ action: 'setboard', board, period, value: 0 }, 'Aus dieser Rangliste nehmen?'); }
+  if (t.closest('[data-rbrec]')) return act({ action: 'setboard', board: 'endless', period: 'all', value: s.bestH });
   const cd = t.closest('[data-chdel]'); if (cd) return op({ kind: 'chestDel', i: +cd.dataset.chdel }, 'Diese Truhe entfernen?');
   const sd = t.closest('[data-sdel]'); if (sd) return op({ kind: 'styleDel', key: sd.dataset.sdel }, 'Dieses Style-Teil wegnehmen?');
   const dd = t.closest('[data-ddel]'); if (dd) return op({ kind: 'dprizeDel', d: dd.dataset.ddel, revoke: !!dd.dataset.rev }, dd.dataset.rev ? 'Tagesbelohnung zurücknehmen? Münzen werden abgezogen und die Truhe (falls noch zu) entfernt.' : 'Nur den Eintrag entfernen (Belohnung bleibt)?');
@@ -378,11 +383,23 @@ $('db').addEventListener('change', e => { const c = e.target.closest('[data-char
 // ---------- Ranglisten ----------
 async function vBoards() {
   const d = await loadDash(true), names = { daily: '☀️ Tages-Run heute', dailyPrev: '🌙 Tages-Run gestern', tournament: '🏆 Turnier diese Woche', tourPrev: '🏅 Turnier Vorwoche', endless: '🚀 Höhe (Endlos)' };
-  $('main').innerHTML = `<h2>Ranglisten</h2><div class="grid">${Object.entries(d.boards).map(([k, b]) => `<div class="card"><h3>${names[k]} <span class="muted small">${esc(b.period)} · ${fmt(b.players)} Spieler</span></h3>
+  $('main').innerHTML = `<h2>Ranglisten</h2><div id="gaps"></div><div class="grid">${Object.entries(d.boards).map(([k, b]) => `<div class="card"><h3>${names[k]} <span class="muted small">${esc(b.period)} · ${fmt(b.players)} Spieler</span></h3>
     ${k === 'tourPrev' || k === 'dailyPrev' ? podium(b, k === 'dailyPrev') + '<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">' : ''}
     ${b.top.length ? `<table>${b.top.map((t, i) => `<tr><td class="num">${MEDAL[i] || '#' + (i + 1)}</td><td>${nameCell(t.name, t.country, t.uid)}</td><td class="num">${fmt(t.score)}${k === 'endless' ? ' m' : ''}</td></tr>`).join('')}</table>` : '<p class="muted">noch leer</p>'}</div>`).join('')}</div>
-    <p class="small muted">Name antippen öffnet den Spieler – dort lässt er sich sperren, aus den Ranglisten nehmen oder korrigieren.</p>`;
+    <p class="small muted">Name antippen öffnet den Spieler – dort kannst du unter „Ranglisten-Plätze“ jeden Wert ändern, eintragen oder entfernen.</p>`;
+  gaps().catch(() => {});
 }
+// Rekorde, die in der Höhen-Rangliste fehlen (meist offline gespielt vor Version 3.9)
+async function gaps() {
+  const { rows } = await api('?view=gaps'); if (!$('gaps')) return;
+  $('gaps').innerHTML = rows.length ? `<div class="card" style="border-color:var(--warn,#E8A400)"><h3>⚠️ Rekorde, die in der Höhen-Rangliste fehlen <span class="muted small">${fmt(rows.length)}</span></h3>
+    <p class="small muted">Diese Spieler haben einen höheren Rekord als in der Rangliste, meist weil sie offline gespielt haben. Ein Tipp übernimmt ihn.</p>
+    <div class="wrap"><table><tr><th>Spieler</th><th>Rekord</th><th>In der Rangliste</th><th class="hide-s">Hinweis</th><th></th></tr>${rows.map(r => `<tr><td>${nameCell(r.name, r.country, r.uid)}</td><td class="num"><b>${fmt(r.h)} m</b></td><td class="num">${r.board ? fmt(r.board) + ' m' : '–'}</td><td class="hide-s small">${r.why ? `<span class="badge ${sev(r.why)}">${why(r.why)}</span>` : ''}</td><td><button class="btn s g" data-gap="${esc(r.uid)}" data-h="${r.h}">Übernehmen</button></td></tr>`).join('')}</table></div></div>` : '';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-gap]'); if (!b) return; b.disabled = true;
+  try { const r = await api('', { action: 'setboard', uid: b.dataset.gap, board: 'endless', period: 'all', value: +b.dataset.h, why: 'Rekord übernommen' }); toast(`✓ Eingetragen: Platz ${r.rank}`); if (VIEW === 'boards') vBoards(); } catch (x) { b.disabled = false; toast('Ging nicht: ' + x.message, true); }
+});
 
 // ---------- Anti-Cheat ----------
 let AF = 'bad';
@@ -771,7 +788,7 @@ async function vItems() {
 // ---------- Protokoll ----------
 async function vLog() {
   const { log } = await api('?view=log');
-  const A = { login: '🔓 Anmeldung', 'login-fail': '⛔ Fehlversuch', 'logout-all': 'Alle abgemeldet', ban: '🚫 Gesperrt', unban: 'Entsperrt', unboard: 'Aus Rangliste', rename: 'Umbenannt', height: 'Rekord', levels: 'Stufen', config: '⚙️ Einstellungen', custom: '🧩 Neue Artikel', shop: '🏷️ Shop', 'unlink-google': '🔐 Google getrennt' };
+  const A = { login: '🔓 Anmeldung', 'login-fail': '⛔ Fehlversuch', 'logout-all': 'Alle abgemeldet', ban: '🚫 Gesperrt', unban: 'Entsperrt', unboard: 'Aus Rangliste', rename: 'Umbenannt', height: 'Rekord', setboard: '🏁 Rangliste', levels: 'Stufen', config: '⚙️ Einstellungen', custom: '🧩 Neue Artikel', shop: '🏷️ Shop', 'unlink-google': '🔐 Google getrennt' };
   $('main').innerHTML = `<h2>Protokoll</h2><p class="muted">Alles, was in der Zentrale passiert ist – mit Grund. Anschluss nur als Kürzel.</p>
     <div class="card"><div class="wrap">${log.length ? `<table><tr><th>Wann</th><th>Was</th><th>Spieler</th><th>Details</th><th class="hide-s">Anschluss</th></tr>${log.map(l => `<tr><td class="small muted">${dt(l.at)}</td><td>${A[l.a] || (l.a.startsWith('op:') ? '✏️ ' + esc(l.a.slice(3)) : esc(l.a))}</td><td>${l.u ? nameCell(l.n, null, l.u) : ''}</td><td class="small">${esc(l.d)}</td><td class="hide-s small muted">${esc(l.ip)}</td></tr>`).join('')}</table>` : '<p class="empty">Noch leer.</p>'}</div></div>`;
 }

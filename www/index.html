@@ -4394,13 +4394,13 @@ function startGame(m) {
 const kbFirst = () => { try { return matchMedia('(pointer: fine)').matches; } catch { return false; } };
 // Lauf beim Server anmelden (läuft im Hintergrund, der Start wartet nicht darauf; bei Funkloch zwei weitere Versuche)
 function acBegin(m, seed, opts) {
-  const id = Net.rid(), body = { id, mode: m, seed, opts, flags: save.acf ? ['save'] : [] };
+  const t0 = Date.now(), id = Net.rid(), body = { id, mode: m, seed, opts, flags: save.acf ? ['save'] : [] };
   const ok = (async () => {
     if (!(await Net.ensure())) return false;
     await vaultFlush();   // Käufe von eben müssen auf dem Server sein, bevor das Ticket die Aufrüstungen festschreibt
     for (const wait of [0, 2000, 4000]) {
       if (wait) await new Promise(r => setTimeout(r, wait));
-      try { await Net.run('begin', body); return true; } catch (e) { if (/seed/.test(e.message)) { AC.pool = []; poolSave(); } if (/seed|attempts|rate|id|mode|auth/.test(e.message)) return false; }
+      try { await Net.run('begin', { ...body, lag: Date.now() - t0 }); return true;   /* lag: so lange läuft der Lauf schon, bis die Anmeldung rausgeht */ } catch (e) { if (/seed/.test(e.message)) { AC.pool = []; poolSave(); } if (/seed|attempts|rate|id|mode|auth/.test(e.message)) return false; }
     }
     return false;
   })();
@@ -4501,7 +4501,7 @@ async function finalize() {
   ecoResult(r.id).then(v => {
     if (!v || !v.ok) return set(/rejected|replay/.test(v?.err || '') ? 'Lauf konnte nicht gewertet werden' : v?.retry ? OFF_MSG : 'Rangliste gerade nicht erreichbar');
     const q = v.res || {};
-    set(q.offline ? 'Ohne Rangliste – Lauf wurde offline gestartet' : q.rank ? `Rang <b>#${q.rank}</b> ${m === 'endless' ? 'weltweit' : m === 'daily' ? 'heute' : 'diese Woche'}` : q.ranked === false ? 'Lauf konnte nicht gewertet werden' : '');
+    set(q.offline && !q.rank ? 'Ohne Rangliste – Lauf wurde offline gestartet' : q.rank ? `Rang <b>#${q.rank}</b> ${m === 'endless' ? 'weltweit' : m === 'daily' ? 'heute' : 'diese Woche'}` : q.ranked === false ? 'Lauf konnte nicht gewertet werden' : '');
     const dd = $('res-daily');
     if (dd && mode === mm && q.rank && q.total) { const t = M.dailyTier(q.rank, q.total); dd.innerHTML = `<span class="gi">${DT_ICO[t.id]}</span><div class="grow"><b>Aktuell Platz ${fmt(q.rank)} von ${fmt(q.total)}</b><div class="pl"><span>${CHEST_ICON[t.chest]} ${M.CHEST[t.chest].name}</span><span><i class="coin sm"></i>${fmt(t.coins)}</span></div><div class="small">Ausgezahlt nach der Auswertung um ${evalTime()} Uhr – solange andere noch spielen, kann sich dein Platz ändern.</div></div>`; }
     const bestRank = m === 'tournament' ? q.rank : null, pz = $('res-prize');

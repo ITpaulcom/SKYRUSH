@@ -18,7 +18,9 @@ export const LIMITS = {
   lateMs: 2 * 60e3,          // später hochgeladen (Gerät war offline) → Zeit nach dem Laufende auf dem Gerät, weich vermerkt
   maxAgeMs: 7 * 86400e3,     // so alt darf ein nachgereichter Lauf höchstens sein
   pool: 3,                   // so viele kommende Endlos-Welten kennt das Gerät vorab (für Läufe ohne Netz; nur der Reihe nach gültig)
-  fast: .9, fastSlackMs: 5000,        // schneller als Echtzeit → Speedhack/Bot
+  // schneller als Echtzeit → Speedhack/Bot. Die Anmeldung des Laufs kommt bei schwachem Netz oder kaltem Server Sekunden nach dem Start an:
+  // 25 s Spielraum, dazu meldet das Gerät die Verzögerung (lag, höchstens lagMs). Erst unter der halben Zeit wird ein Lauf ganz abgelehnt.
+  fast: .9, fastSlackMs: 25e3, lagMs: 60e3, fastHard: .5,
   slow: 2.5, slowSlackMs: 20 * 60e3,  // viel langsamer → Zeitlupe (Pausen und schwache Geräte bleiben erlaubt)
   burstHard: 20, burstSoft: 13,       // Eingaben in 1 Sekunde: ab hart = abgelehnt, ab weich = vermerkt
 };
@@ -90,7 +92,7 @@ export async function begin(uid, b) {
   if (begins === 150) await flag(uid, '', 'seeds', { mode });   // sehr viele Starts an einem Tag: evtl. Welten-Durchprobieren
   // Aufrüstungen/Kopfstart aus dem Tresor (Server-Spielstand); nur ohne Tresor (alte App) die bereinigten Werte vom Gerät
   const opts = (await ticketOpts(uid, mode, b.opts && b.opts.headstart === true)) || cleanOpts(mode, b.opts);
-  await store().setJSON(tKey(uid, b.id), { mode, period, seed, opts, t0: now, cf: Array.isArray(b.flags) ? b.flags.filter(f => typeof f === 'string').slice(0, 4).map(f => f.slice(0, 12)) : [] });
+  await store().setJSON(tKey(uid, b.id), { mode, period, seed, opts, t0: now - Math.max(0, Math.min(LIMITS.lagMs, Math.floor(Number(b.lag)) || 0)), cf: Array.isArray(b.flags) ? b.flags.filter(f => typeof f === 'string').slice(0, 4).map(f => f.slice(0, 12)) : [] });
   return { ok: true, id: b.id, seed, period, opts };
 }
 

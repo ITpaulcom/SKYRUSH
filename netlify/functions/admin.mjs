@@ -2,10 +2,11 @@
 //   GET  ?view=dash            Werbung, Ranglisten (inkl. Vorwoche mit Preis-Status), Anti-Cheat, Sperren, Kennzahlen
 //   GET  ?view=players         alle Spieler (Verzeichnis)
 //   GET  ?view=player&uid=…    ein Spieler: Spielstand, Ränge, Aufträge, Auffälligkeiten, Protokoll
+//   GET  ?view=gaps            Rekorde, die in der Höhen-Rangliste fehlen
 //   GET  ?view=money           Einnahmen: geprüfte Käufe pro Tag (Werbung steht in dash)
 //   GET  ?view=log | security  Protokoll · Anmeldungen/Sperren
 //   POST { action: 'op', uid, op: { kind, … }, why }   Spielstand ändern (hoch- oder runterstufen)
-//   POST { action: 'ban' | 'unban' | 'unboard' | 'rename' | 'reindex' | 'logout' | 'logoutAll' | 'height' | 'levels' | 'unlinkGoogle', … }
+//   POST { action: 'ban' | 'unban' | 'unboard' | 'setboard' | 'rename' | 'reindex' | 'logout' | 'logoutAll' | 'height' | 'levels' | 'unlinkGoogle', … }
 //   GET  ?view=config · POST { action: 'config', cfg }   Werbung, Werbe-Anbieter, Google-Anmeldung (gilt ohne App-Update)
 import { json, preflight, store, update } from '../lib/db.mjs';
 import { rename } from '../lib/names.mjs';
@@ -14,6 +15,7 @@ import * as E from '../../www/economy.js';
 import { TOUR_SETTLE, tourEnd, DAILY_SETTLE, dayEnd, dailyTier } from '../../www/meta.js';
 import { setBan, unboard, flag } from '../lib/anticheat.mjs';
 import { setHeight, setLevels } from '../lib/vault.mjs';
+import { putBoard } from '../lib/runs.mjs';
 import { login, session, logout, securityInfo, log, readLog, readIndex, indexPut, summary, reindex, runOp, opQueueKey } from '../lib/admin.mjs';
 import { readCfg, writeCfg, PLACEMENTS } from '../lib/appcfg.mjs';
 import { shopItems, applyShop, CUSTOM_OPTS, CUSTOM_MAX } from '../../www/shopcfg.js';
@@ -74,6 +76,12 @@ export default async req => {
       if (!OPS.has(op.kind)) return json({ error: 'kind' }, 400);
       const r = await runOp(b.uid, { ...op, why });
       if (r.error) return json(r, r.error === 'novault' ? 404 : 400);
+      // Rekord geändert → Höhen-Rangliste zieht mit (hoch wie runter), damit beides immer zusammenpasst
+      if (op.kind === 'height' && p && !((await st.get('ac/bans', { type: 'json' })) || {})[b.uid]) {
+        const h = Math.max(0, Math.floor(Number(op.h) || 0));
+        if (h > 0) { const pb = await putBoard(b.uid, p, 'endless', 'all', { s: h, h, by: 'admin' }, true).catch(() => null); if (pb && pb.rank) r.msg += ` · Rangliste: Platz ${pb.rank}`; }
+        else await unboard(b.uid, 'endless');
+      }
       await log(req, 'op:' + op.kind, b.uid, r.msg + (why ? ' · Grund: ' + why : ''), name);
       await refresh();
       return json({ ok: true, msg: r.msg });
@@ -87,6 +95,22 @@ export default async req => {
       const out = await unboard(b.uid, ['daily', 'tournament', 'endless'].includes(b.board) ? b.board : null);
       await log(req, 'unboard', b.uid, Object.entries(out).map(([k, v]) => `${k} #${v}`).join(', ') + (why ? ' · Grund: ' + why : ''), name);
       return json({ ok: true, removed: out });
+    }
+    if (b.action === 'setboard') {
+      // Rangliste von Hand bearbeiten: Wert setzen (hoch oder runter), 0 = aus dieser Liste nehmen
+      const allowed = { daily: [dayKey(), dayKey(new Date(Date.now() - 86400000))], tournament: [weekKey(), weekKey(new Date(Date.now() - 7 * 86400000))], endless: ['all'] }[b.board];
+      const per = allowed && (allowed.includes(b.period) ? b.period : b.period ? null : allowed[0]), s = Math.floor(Number(b.value));
+      if (!per || !(s >= 0 && s < 1e8)) return json({ error: 'value' }, 400);
+      if (!p) return json({ error: 'unknown' }, 404);
+      const banned = ((await st.get('ac/bans', { type: 'json' })) || {})[b.uid];
+      if (banned && s) return json({ error: 'banned' }, 409);
+      let was = null;
+      const bd = await st.get(`boards/${b.board}/${per}`, { type: 'json' }), e = bd && bd.entries.find(x => x.u === b.uid); if (e) was = e.s;
+      let r = { rank: null };
+      if (s) r = await putBoard(b.uid, p, b.board, per, { s, h: b.board === 'endless' ? s : (e && e.h) || 0, by: 'admin' }, true);
+      else await update(`boards/${b.board}/${per}`, cur => { if (!cur) return undefined; const i = cur.entries.findIndex(x => x.u === b.uid); if (i < 0) return undefined; cur.entries.splice(i, 1); return cur; });
+      await log(req, 'setboard', b.uid, `${b.board}/${per}: ${was ?? '–'} → ${s || 'entfernt'}${r.rank ? ' (#' + r.rank + ')' : ''}` + (why ? ' · Grund: ' + why : ''), name);
+      return json({ ok: true, rank: r.rank });
     }
     if (b.action === 'rename') {
       if (!p) return json({ error: 'name' }, 400);
@@ -162,6 +186,15 @@ export default async req => {
   }
   if (view === 'money') return json({ sales: await salesDays(Math.min(400, Number(q.get('days') || 90))), list: LIST_EUR, rc: !!process.env.REVENUECAT_SECRET, now: Date.now() }, 200, noStore);
   if (view === 'security') return json(await securityInfo(), 200, noStore);
+  if (view === 'gaps') {
+    // Rekorde, die höher sind als der Eintrag in der Höhen-Rangliste (z. B. offline gespielte Läufe vor Version 3.9)
+    const [bd, bans, ac] = await Promise.all([st.get('boards/endless/all', { type: 'json' }), st.get('ac/bans', { type: 'json' }), st.get('ac/flags', { type: 'json' })]);
+    const on = new Map(((bd && bd.entries) || []).map(e => [e.u, e.s])), fl = (ac && ac.list) || [];
+    const rows = (await readIndex()).filter(x => (x.h || 0) >= 100 && x.h > (on.get(x.u) || 0) && !(bans && bans[x.u]) && !x.b)
+      .sort((a, z) => z.h - a.h).slice(0, 100)
+      .map(x => ({ uid: x.u, name: x.n, country: x.c, h: x.h, board: on.get(x.u) || 0, why: (fl.find(f => f.u === x.u && f.mode === 'endless') || {}).why || '' }));
+    return json({ rows }, 200, noStore);
+  }
   if (view === 'player') {
     const uid = q.get('uid') || '';
     if (!UID.test(uid)) return json({ error: 'uid' }, 400);
