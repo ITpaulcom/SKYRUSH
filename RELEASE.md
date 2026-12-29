@@ -91,3 +91,8 @@ Ergebnis: `store/screenshots/play-tablet/de-DE/`. In der Play Console in beide T
 - **Reihenfolge:** erst Web/Server veröffentlichen (sonst zahlt der Server keine doppelten Preise), dann die App-Version, erst wenn sie im Store ist die Events einreichen (die Links brauchen 1.8.0).
 - **Links:** `skyrush://event/duell`, `cup`, `saison`, `tagesrun`, `erfolge`.
 
+
+### Game-Center-Erfolge einreichen (Stand 29.12.2026)
+Neue Erfolge gehen als eigene Einträge in dieselbe Einreichung wie die App-Version
+(`reviewSubmissionItems` mit `gameCenterAchievementVersion`). Vorher dürfen keine
+`gameCenterAchievementReleases` mit `live:false` existieren, sonst lehnt Apple den Eintrag ab.
