@@ -12,9 +12,11 @@ workflows:
     environment:
       node: 22
       xcode: latest
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.itpaul.skyrush
+      ios_signing:   # Profil mit Game Center. Neue Fähigkeit bei Apple → Profil neu holen (Settings → Code signing identities → Fetch profiles)
+        provisioning_profiles:
+          - skyrush_appstore_gc
+        certificates:
+          - skyrush_distribution
     scripts:
       - name: Abhängigkeiten
         script: npm ci
