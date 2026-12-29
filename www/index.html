@@ -6200,9 +6200,9 @@ function openTasks() {
 }
 function openAchievements() {
   const got = M.ACH.filter(a => save.ach[a.id]).length;
-  openSheet(`<div class="mono">Erfolge · ${got}/${M.ACH.length}</div><h2>Erfolge</h2>${trophyHtml()}${GameCenter.available ? '<button class="btn" id="ach-gc" style="width:100%;margin:4px 0 12px">🎮 Game Center</button>' : ''}
+  openSheet(`<div class="mono">Erfolge · ${got}/${M.ACH.length}</div><h2>Erfolge</h2>${trophyHtml()}${GameCenter.available ? `<button class="btn" id="ach-gc" style="width:100%;margin:4px 0 12px">🎮 ${GameCenter.name}</button>` : ''}
     ${M.ACH.map(a => { const v = a.n * M.achProgress(save, a); return `<div class="ach ${save.ach[a.id] ? 'got' : ''}"><span class="ai">${save.ach[a.id] ? '🏅' : '🔒'}</span><div class="grow"><b>${a.name}</b><span class="small">${a.unit ? fmt(a.n) + a.unit : a.desc}</span><div class="bar" style="background:rgba(27,18,64,.12)"><i style="width:${(v / a.n * 100).toFixed(0)}%"></i></div></div><span class="mono">+${a.reward}</span></div>`; }).join('')}`);
-  if ($('ach-gc')) $('ach-gc').onclick = async () => { if (!(await GameCenter.show())) toast('Game Center ist in den iPhone-Einstellungen ausgeschaltet.'); };
+  if ($('ach-gc')) $('ach-gc').onclick = async () => { if (!(await GameCenter.show())) toast(GameCenter.off); };
 }
 function openLevel() {
   const need = M.xpNeed(save.level), r = M.levelReward(save.level + 1);

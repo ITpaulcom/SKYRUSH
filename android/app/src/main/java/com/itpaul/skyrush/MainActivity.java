@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         // Randlos auf allen Android-Versionen (ab Android 15 ohnehin Pflicht). Statusleiste, Navigationsleiste und Notch
         // gibt Capacitors SystemBars als Safe-Area an die Seite weiter; das Spiel richtet sich per env(safe-area-inset-*) danach.
         EdgeToEdge.enable(this);
+        registerPlugin(SkyNativePlugin.class);   // Google Play Spiele und Event-Links
         super.onCreate(savedInstanceState);
     }
 }
