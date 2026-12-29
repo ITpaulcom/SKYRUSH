@@ -2,11 +2,12 @@
 import fs from 'node:fs';
 import * as M from '../www/meta.js';
 import * as E from '../www/economy.js';
-import { GC_POINTS, gcProgress, linkTarget } from '../www/gamecenter.js';
+import { GC_POINTS, PLAY_ID, gcProgress, linkTarget } from '../www/gamecenter.js';
 import { weekKey } from '../www/core.js';
 let bad = 0; const t = (ok, what) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FEHLER ') + what); };
 const P = Object.values(GC_POINTS), ids = M.ACH.map(a => a.id);
 t(P.reduce((a, b) => a + b, 0) === 1000, 'Punkte zusammen genau 1.000'); t(P.every(p => p >= 1 && p <= 100), 'je Erfolg 1–100 Punkte'); t(Object.keys(GC_POINTS).every(k => ids.includes(k)), 'jeder Game-Center-Erfolg existiert im Spiel');
+t(Object.keys(GC_POINTS).every(k => /^Cgg[\w-]{13}$/.test(PLAY_ID[k])) && new Set(Object.values(PLAY_ID)).size === 36, 'jeder Erfolg hat eine eigene Google-Kennung');
 const fresh = () => { const s = {}; E.ensure(s); E.housekeeping(s); return s; };
 let s = fresh(); t(gcProgress(s).length === 0, 'neuer Spieler: nichts zu melden');
 s.tot.best = 750; M.achCheck(s); const g = Object.fromEntries(gcProgress(s).map(x => [x.id, x.pct]));

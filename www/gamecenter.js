@@ -12,8 +12,10 @@ export const GC_POINTS = {
 };
 export const gcId = id => 'sky.' + id;
 // Google vergibt eigene Kennungen (Play Console → Play Spiele-Dienste → Erfolge → Ressourcen)
-export const PLAY_ID = {
-};
+const PLAY_PRE = 'CggIypWF5ikQAhA';
+export const PLAY_ID = Object.fromEntries(Object.entries({
+  best0: 'g', best1: 'J', best2: 'a', best3: 'L', coin0: 'C', coin1: 'A', coin2: 'X', dro0: 'B', dro1: 'c', dro2: 'G', run0: 'Z', run1: 'N', run2: 'S', star0: 'Q', star1: 'I', star2: 'U', rush0: 'b', rush1: 'f', rush2: 'D', leg0: 'W', leg1: 'd', leg2: 'h', leg3: 'T', dul0: 'e', dul1: 'i', dul2: 'O', chp0: 'H', chp1: 'Y', chp2: 'E', chp3: 'M', col0: 'j', col1: 'P', col2: 'R', sea0: 'F', sea1: 'K', sea2: 'V',
+}).map(([k, v]) => [k, PLAY_PRE + v]));
 const LIST = ACH.filter(a => GC_POINTS[a.id]);
 
 // Stand für Apple: erreichte Erfolge zählen 100, sonst der Fortschritt (höchstens 99, bis das Spiel den Erfolg selbst vergibt)
