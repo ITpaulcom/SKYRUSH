@@ -81,3 +81,13 @@ Den Großteil verdienen die freiwilligen Videos (Zweite Chance, Münzen verdoppe
 Google verlangt für 7 und 10 Zoll 9:16, die iPad-Bilder (3:4) passen nicht, und Handybilder gehören dort nicht hin.
 Nach neuen iPad-Bildern: `python3 scripts/play-tablet.py`, dann `NODE_PATH=$(npm root -g) node scripts/play-tablet.cjs`.
 Ergebnis: `store/screenshots/play-tablet/de-DE/`. In der Play Console in beide Tablet-Bereiche einsetzen, in der Bibliothek in der Reihenfolge 01 bis 08 anhaken.
+
+### Game Center und App-Store-Events (iPhone/iPad, ab App 1.8.0)
+
+- **Erfolge:** 36 Stück, zusammen genau 1.000 Punkte (Apple-Grenze). Liste und Punkte in `www/gamecenter.js`, Texte `store/appstore/gamecenter.json` (`node scripts/gamecenter-texte.mjs`), Bilder `store/appstore/gamecenter/`. Kennungen (`sky.…`) nie ändern.
+- **In der App:** `ios/App/App/SkyNative.swift` + `App.entitlements`. Die App-ID braucht bei Apple die Fähigkeit „Game Center“; danach das Signatur-Profil in Codemagic neu holen.
+- **App Store Connect:** Game Center für die Version einschalten, Erfolge anlegen und an die Version hängen, zusammen mit ihr einreichen.
+- **Events:** Termine im Spiel in `EVENTS` (`www/meta.js`), Texte `store/appstore/events.json`, Bilder `store/appstore/events/`. `npm run test:gc` prüft, dass Store und Spiel zusammenpassen.
+- **Reihenfolge:** erst Web/Server veröffentlichen (sonst zahlt der Server keine doppelten Preise), dann die App-Version, erst wenn sie im Store ist die Events einreichen (die Links brauchen 1.8.0).
+- **Links:** `skyrush://event/duell`, `cup`, `saison`, `tagesrun`, `erfolge`.
+

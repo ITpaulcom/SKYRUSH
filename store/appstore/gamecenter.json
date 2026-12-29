@@ -1,0 +1,1874 @@
+[
+ {
+  "id": "sky.best0",
+  "ref": "Himmelsstürmer I – 500 m in einem Lauf",
+  "points": 5,
+  "img": "best0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Himmelsstürmer I",
+    "text": "500 m in einem Lauf"
+   },
+   "en-US": {
+    "title": "Sky stormer I",
+    "text": "500 m in one run"
+   },
+   "es-ES": {
+    "title": "Asaltacielos I",
+    "text": "500 m en una partida"
+   },
+   "fr-FR": {
+    "title": "Conquérant du ciel I",
+    "text": "500 m en une partie"
+   },
+   "it": {
+    "title": "Scalacieli I",
+    "text": "500 m in una partita"
+   },
+   "pt-BR": {
+    "title": "Conquistador do céu I",
+    "text": "500 m em uma partida"
+   },
+   "tr": {
+    "title": "Gök fatihi I",
+    "text": "Tek koşuda 500 m"
+   },
+   "pl": {
+    "title": "Zdobywca nieba I",
+    "text": "500 m w jednym biegu"
+   },
+   "id": {
+    "title": "Penakluk langit I",
+    "text": "500 m dalam satu lari"
+   },
+   "ja": {
+    "title": "天空の挑戦者 I",
+    "text": "1回のランで500 m"
+   },
+   "ko": {
+    "title": "하늘 정복자 I",
+    "text": "한 판에 500 m"
+   }
+  }
+ },
+ {
+  "id": "sky.best1",
+  "ref": "Himmelsstürmer II – 1.000 m in einem Lauf",
+  "points": 10,
+  "img": "best1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Himmelsstürmer II",
+    "text": "1.000 m in einem Lauf"
+   },
+   "en-US": {
+    "title": "Sky stormer II",
+    "text": "1,000 m in one run"
+   },
+   "es-ES": {
+    "title": "Asaltacielos II",
+    "text": "1000 m en una partida"
+   },
+   "fr-FR": {
+    "title": "Conquérant du ciel II",
+    "text": "1 000 m en une partie"
+   },
+   "it": {
+    "title": "Scalacieli II",
+    "text": "1000 m in una partita"
+   },
+   "pt-BR": {
+    "title": "Conquistador do céu II",
+    "text": "1.000 m em uma partida"
+   },
+   "tr": {
+    "title": "Gök fatihi II",
+    "text": "Tek koşuda 1.000 m"
+   },
+   "pl": {
+    "title": "Zdobywca nieba II",
+    "text": "1000 m w jednym biegu"
+   },
+   "id": {
+    "title": "Penakluk langit II",
+    "text": "1.000 m dalam satu lari"
+   },
+   "ja": {
+    "title": "天空の挑戦者 II",
+    "text": "1回のランで1,000 m"
+   },
+   "ko": {
+    "title": "하늘 정복자 II",
+    "text": "한 판에 1,000 m"
+   }
+  }
+ },
+ {
+  "id": "sky.best2",
+  "ref": "Himmelsstürmer III – 2.000 m in einem Lauf",
+  "points": 20,
+  "img": "best2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Himmelsstürmer III",
+    "text": "2.000 m in einem Lauf"
+   },
+   "en-US": {
+    "title": "Sky stormer III",
+    "text": "2,000 m in one run"
+   },
+   "es-ES": {
+    "title": "Asaltacielos III",
+    "text": "2000 m en una partida"
+   },
+   "fr-FR": {
+    "title": "Conquérant du ciel III",
+    "text": "2 000 m en une partie"
+   },
+   "it": {
+    "title": "Scalacieli III",
+    "text": "2000 m in una partita"
+   },
+   "pt-BR": {
+    "title": "Conquistador do céu III",
+    "text": "2.000 m em uma partida"
+   },
+   "tr": {
+    "title": "Gök fatihi III",
+    "text": "Tek koşuda 2.000 m"
+   },
+   "pl": {
+    "title": "Zdobywca nieba III",
+    "text": "2000 m w jednym biegu"
+   },
+   "id": {
+    "title": "Penakluk langit III",
+    "text": "2.000 m dalam satu lari"
+   },
+   "ja": {
+    "title": "天空の挑戦者 III",
+    "text": "1回のランで2,000 m"
+   },
+   "ko": {
+    "title": "하늘 정복자 III",
+    "text": "한 판에 2,000 m"
+   }
+  }
+ },
+ {
+  "id": "sky.best3",
+  "ref": "Himmelsstürmer IV – 4.000 m in einem Lauf",
+  "points": 30,
+  "img": "best3.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Himmelsstürmer IV",
+    "text": "4.000 m in einem Lauf"
+   },
+   "en-US": {
+    "title": "Sky stormer IV",
+    "text": "4,000 m in one run"
+   },
+   "es-ES": {
+    "title": "Asaltacielos IV",
+    "text": "4000 m en una partida"
+   },
+   "fr-FR": {
+    "title": "Conquérant du ciel IV",
+    "text": "4 000 m en une partie"
+   },
+   "it": {
+    "title": "Scalacieli IV",
+    "text": "4000 m in una partita"
+   },
+   "pt-BR": {
+    "title": "Conquistador do céu IV",
+    "text": "4.000 m em uma partida"
+   },
+   "tr": {
+    "title": "Gök fatihi IV",
+    "text": "Tek koşuda 4.000 m"
+   },
+   "pl": {
+    "title": "Zdobywca nieba IV",
+    "text": "4000 m w jednym biegu"
+   },
+   "id": {
+    "title": "Penakluk langit IV",
+    "text": "4.000 m dalam satu lari"
+   },
+   "ja": {
+    "title": "天空の挑戦者 IV",
+    "text": "1回のランで4,000 m"
+   },
+   "ko": {
+    "title": "하늘 정복자 IV",
+    "text": "한 판에 4,000 m"
+   }
+  }
+ },
+ {
+  "id": "sky.coin0",
+  "ref": "Sparschwein I – 1.000 Münzen gesammelt",
+  "points": 5,
+  "img": "coin0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Sparschwein I",
+    "text": "1.000 Münzen gesammelt"
+   },
+   "en-US": {
+    "title": "Piggy bank I",
+    "text": "1,000 coins collected"
+   },
+   "es-ES": {
+    "title": "Hucha I",
+    "text": "1000 monedas recogidas"
+   },
+   "fr-FR": {
+    "title": "Tirelire I",
+    "text": "1 000 pièces ramassées"
+   },
+   "it": {
+    "title": "Salvadanaio I",
+    "text": "1000 monete raccolte"
+   },
+   "pt-BR": {
+    "title": "Cofrinho I",
+    "text": "1.000 moedas coletadas"
+   },
+   "tr": {
+    "title": "Kumbara I",
+    "text": "1.000 jeton toplandı"
+   },
+   "pl": {
+    "title": "Skarbonka I",
+    "text": "Zebrane monety: 1000"
+   },
+   "id": {
+    "title": "Celengan I",
+    "text": "1.000 koin terkumpul"
+   },
+   "ja": {
+    "title": "ブタの貯金箱 I",
+    "text": "コインを1,000枚集めた"
+   },
+   "ko": {
+    "title": "돼지 저금통 I",
+    "text": "코인 1,000개 수집"
+   }
+  }
+ },
+ {
+  "id": "sky.coin1",
+  "ref": "Sparschwein II – 10.000 Münzen gesammelt",
+  "points": 10,
+  "img": "coin1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Sparschwein II",
+    "text": "10.000 Münzen gesammelt"
+   },
+   "en-US": {
+    "title": "Piggy bank II",
+    "text": "10,000 coins collected"
+   },
+   "es-ES": {
+    "title": "Hucha II",
+    "text": "10.000 monedas recogidas"
+   },
+   "fr-FR": {
+    "title": "Tirelire II",
+    "text": "10 000 pièces ramassées"
+   },
+   "it": {
+    "title": "Salvadanaio II",
+    "text": "10.000 monete raccolte"
+   },
+   "pt-BR": {
+    "title": "Cofrinho II",
+    "text": "10.000 moedas coletadas"
+   },
+   "tr": {
+    "title": "Kumbara II",
+    "text": "10.000 jeton toplandı"
+   },
+   "pl": {
+    "title": "Skarbonka II",
+    "text": "Zebrane monety: 10 000"
+   },
+   "id": {
+    "title": "Celengan II",
+    "text": "10.000 koin terkumpul"
+   },
+   "ja": {
+    "title": "ブタの貯金箱 II",
+    "text": "コインを10,000枚集めた"
+   },
+   "ko": {
+    "title": "돼지 저금통 II",
+    "text": "코인 10,000개 수집"
+   }
+  }
+ },
+ {
+  "id": "sky.coin2",
+  "ref": "Sparschwein III – 50.000 Münzen gesammelt",
+  "points": 30,
+  "img": "coin2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Sparschwein III",
+    "text": "50.000 Münzen gesammelt"
+   },
+   "en-US": {
+    "title": "Piggy bank III",
+    "text": "50,000 coins collected"
+   },
+   "es-ES": {
+    "title": "Hucha III",
+    "text": "50.000 monedas recogidas"
+   },
+   "fr-FR": {
+    "title": "Tirelire III",
+    "text": "50 000 pièces ramassées"
+   },
+   "it": {
+    "title": "Salvadanaio III",
+    "text": "50.000 monete raccolte"
+   },
+   "pt-BR": {
+    "title": "Cofrinho III",
+    "text": "50.000 moedas coletadas"
+   },
+   "tr": {
+    "title": "Kumbara III",
+    "text": "50.000 jeton toplandı"
+   },
+   "pl": {
+    "title": "Skarbonka III",
+    "text": "Zebrane monety: 50 000"
+   },
+   "id": {
+    "title": "Celengan III",
+    "text": "50.000 koin terkumpul"
+   },
+   "ja": {
+    "title": "ブタの貯金箱 III",
+    "text": "コインを50,000枚集めた"
+   },
+   "ko": {
+    "title": "돼지 저금통 III",
+    "text": "코인 50,000개 수집"
+   }
+  }
+ },
+ {
+  "id": "sky.dro0",
+  "ref": "Drohnenjäger I – 10 Drohnen besiegt",
+  "points": 5,
+  "img": "dro0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Drohnenjäger I",
+    "text": "10 Drohnen besiegt"
+   },
+   "en-US": {
+    "title": "Drone hunter I",
+    "text": "10 drones defeated"
+   },
+   "es-ES": {
+    "title": "Cazadrones I",
+    "text": "10 drones derrotados"
+   },
+   "fr-FR": {
+    "title": "Chasseur de drones I",
+    "text": "10 drones battus"
+   },
+   "it": {
+    "title": "Cacciatore di droni I",
+    "text": "10 droni sconfitti"
+   },
+   "pt-BR": {
+    "title": "Caçador de drones I",
+    "text": "10 drones derrotados"
+   },
+   "tr": {
+    "title": "Dron avcısı I",
+    "text": "10 dron yenildi"
+   },
+   "pl": {
+    "title": "Łowca dronów I",
+    "text": "Pokonane drony: 10"
+   },
+   "id": {
+    "title": "Pemburu drone I",
+    "text": "10 drone dikalahkan"
+   },
+   "ja": {
+    "title": "ドローンハンター I",
+    "text": "ドローンを10体倒した"
+   },
+   "ko": {
+    "title": "드론 사냥꾼 I",
+    "text": "드론 10대 처치"
+   }
+  }
+ },
+ {
+  "id": "sky.dro1",
+  "ref": "Drohnenjäger II – 50 Drohnen besiegt",
+  "points": 15,
+  "img": "dro1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Drohnenjäger II",
+    "text": "50 Drohnen besiegt"
+   },
+   "en-US": {
+    "title": "Drone hunter II",
+    "text": "50 drones defeated"
+   },
+   "es-ES": {
+    "title": "Cazadrones II",
+    "text": "50 drones derrotados"
+   },
+   "fr-FR": {
+    "title": "Chasseur de drones II",
+    "text": "50 drones battus"
+   },
+   "it": {
+    "title": "Cacciatore di droni II",
+    "text": "50 droni sconfitti"
+   },
+   "pt-BR": {
+    "title": "Caçador de drones II",
+    "text": "50 drones derrotados"
+   },
+   "tr": {
+    "title": "Dron avcısı II",
+    "text": "50 dron yenildi"
+   },
+   "pl": {
+    "title": "Łowca dronów II",
+    "text": "Pokonane drony: 50"
+   },
+   "id": {
+    "title": "Pemburu drone II",
+    "text": "50 drone dikalahkan"
+   },
+   "ja": {
+    "title": "ドローンハンター II",
+    "text": "ドローンを50体倒した"
+   },
+   "ko": {
+    "title": "드론 사냥꾼 II",
+    "text": "드론 50대 처치"
+   }
+  }
+ },
+ {
+  "id": "sky.dro2",
+  "ref": "Drohnenjäger III – 200 Drohnen besiegt",
+  "points": 30,
+  "img": "dro2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Drohnenjäger III",
+    "text": "200 Drohnen besiegt"
+   },
+   "en-US": {
+    "title": "Drone hunter III",
+    "text": "200 drones defeated"
+   },
+   "es-ES": {
+    "title": "Cazadrones III",
+    "text": "200 drones derrotados"
+   },
+   "fr-FR": {
+    "title": "Chasseur de drones III",
+    "text": "200 drones battus"
+   },
+   "it": {
+    "title": "Cacciatore di droni III",
+    "text": "200 droni sconfitti"
+   },
+   "pt-BR": {
+    "title": "Caçador de drones III",
+    "text": "200 drones derrotados"
+   },
+   "tr": {
+    "title": "Dron avcısı III",
+    "text": "200 dron yenildi"
+   },
+   "pl": {
+    "title": "Łowca dronów III",
+    "text": "Pokonane drony: 200"
+   },
+   "id": {
+    "title": "Pemburu drone III",
+    "text": "200 drone dikalahkan"
+   },
+   "ja": {
+    "title": "ドローンハンター III",
+    "text": "ドローンを200体倒した"
+   },
+   "ko": {
+    "title": "드론 사냥꾼 III",
+    "text": "드론 200대 처치"
+   }
+  }
+ },
+ {
+  "id": "sky.run0",
+  "ref": "Dauerhüpfer I – 10 Läufe gespielt",
+  "points": 5,
+  "img": "run0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Dauerhüpfer I",
+    "text": "10 Läufe gespielt"
+   },
+   "en-US": {
+    "title": "Bouncer I",
+    "text": "10 runs played"
+   },
+   "es-ES": {
+    "title": "Saltarín I",
+    "text": "10 partidas jugadas"
+   },
+   "fr-FR": {
+    "title": "Rebondisseur I",
+    "text": "10 parties jouées"
+   },
+   "it": {
+    "title": "Saltellatore I",
+    "text": "10 partite giocate"
+   },
+   "pt-BR": {
+    "title": "Saltitante I",
+    "text": "10 partidas jogadas"
+   },
+   "tr": {
+    "title": "Zıpzıp I",
+    "text": "10 koşu oynandı"
+   },
+   "pl": {
+    "title": "Skoczek I",
+    "text": "Rozegrane biegi: 10"
+   },
+   "id": {
+    "title": "Si pelompat I",
+    "text": "10 lari dimainkan"
+   },
+   "ja": {
+    "title": "ぴょんぴょん I",
+    "text": "ランを10回プレイ"
+   },
+   "ko": {
+    "title": "통통이 I",
+    "text": "10판 플레이"
+   }
+  }
+ },
+ {
+  "id": "sky.run1",
+  "ref": "Dauerhüpfer II – 100 Läufe gespielt",
+  "points": 15,
+  "img": "run1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Dauerhüpfer II",
+    "text": "100 Läufe gespielt"
+   },
+   "en-US": {
+    "title": "Bouncer II",
+    "text": "100 runs played"
+   },
+   "es-ES": {
+    "title": "Saltarín II",
+    "text": "100 partidas jugadas"
+   },
+   "fr-FR": {
+    "title": "Rebondisseur II",
+    "text": "100 parties jouées"
+   },
+   "it": {
+    "title": "Saltellatore II",
+    "text": "100 partite giocate"
+   },
+   "pt-BR": {
+    "title": "Saltitante II",
+    "text": "100 partidas jogadas"
+   },
+   "tr": {
+    "title": "Zıpzıp II",
+    "text": "100 koşu oynandı"
+   },
+   "pl": {
+    "title": "Skoczek II",
+    "text": "Rozegrane biegi: 100"
+   },
+   "id": {
+    "title": "Si pelompat II",
+    "text": "100 lari dimainkan"
+   },
+   "ja": {
+    "title": "ぴょんぴょん II",
+    "text": "ランを100回プレイ"
+   },
+   "ko": {
+    "title": "통통이 II",
+    "text": "100판 플레이"
+   }
+  }
+ },
+ {
+  "id": "sky.run2",
+  "ref": "Dauerhüpfer III – 500 Läufe gespielt",
+  "points": 40,
+  "img": "run2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Dauerhüpfer III",
+    "text": "500 Läufe gespielt"
+   },
+   "en-US": {
+    "title": "Bouncer III",
+    "text": "500 runs played"
+   },
+   "es-ES": {
+    "title": "Saltarín III",
+    "text": "500 partidas jugadas"
+   },
+   "fr-FR": {
+    "title": "Rebondisseur III",
+    "text": "500 parties jouées"
+   },
+   "it": {
+    "title": "Saltellatore III",
+    "text": "500 partite giocate"
+   },
+   "pt-BR": {
+    "title": "Saltitante III",
+    "text": "500 partidas jogadas"
+   },
+   "tr": {
+    "title": "Zıpzıp III",
+    "text": "500 koşu oynandı"
+   },
+   "pl": {
+    "title": "Skoczek III",
+    "text": "Rozegrane biegi: 500"
+   },
+   "id": {
+    "title": "Si pelompat III",
+    "text": "500 lari dimainkan"
+   },
+   "ja": {
+    "title": "ぴょんぴょん III",
+    "text": "ランを500回プレイ"
+   },
+   "ko": {
+    "title": "통통이 III",
+    "text": "500판 플레이"
+   }
+  }
+ },
+ {
+  "id": "sky.star0",
+  "ref": "Sternsammler I – 10 Sterne gefunden",
+  "points": 5,
+  "img": "star0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Sternsammler I",
+    "text": "10 Sterne gefunden"
+   },
+   "en-US": {
+    "title": "Star collector I",
+    "text": "10 stars found"
+   },
+   "es-ES": {
+    "title": "Coleccionista de estrellas I",
+    "text": "10 estrellas encontradas"
+   },
+   "fr-FR": {
+    "title": "Collectionneur d’étoiles I",
+    "text": "10 étoiles trouvées"
+   },
+   "it": {
+    "title": "Collezionista di stelle I",
+    "text": "10 stelle trovate"
+   },
+   "pt-BR": {
+    "title": "Colecionador de estrelas I",
+    "text": "10 estrelas encontradas"
+   },
+   "tr": {
+    "title": "Yıldız toplayıcı I",
+    "text": "10 yıldız bulundu"
+   },
+   "pl": {
+    "title": "Zbieracz gwiazd I",
+    "text": "Znalezione gwiazdy: 10"
+   },
+   "id": {
+    "title": "Pengumpul bintang I",
+    "text": "10 bintang ditemukan"
+   },
+   "ja": {
+    "title": "スターコレクター I",
+    "text": "星を10個見つけた"
+   },
+   "ko": {
+    "title": "별 수집가 I",
+    "text": "별 10개 발견"
+   }
+  }
+ },
+ {
+  "id": "sky.star1",
+  "ref": "Sternsammler II – 100 Sterne gefunden",
+  "points": 15,
+  "img": "star1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Sternsammler II",
+    "text": "100 Sterne gefunden"
+   },
+   "en-US": {
+    "title": "Star collector II",
+    "text": "100 stars found"
+   },
+   "es-ES": {
+    "title": "Coleccionista de estrellas II",
+    "text": "100 estrellas encontradas"
+   },
+   "fr-FR": {
+    "title": "Collectionneur d’étoiles II",
+    "text": "100 étoiles trouvées"
+   },
+   "it": {
+    "title": "Collezionista di stelle II",
+    "text": "100 stelle trovate"
+   },
+   "pt-BR": {
+    "title": "Colecionador de estrelas II",
+    "text": "100 estrelas encontradas"
+   },
+   "tr": {
+    "title": "Yıldız toplayıcı II",
+    "text": "100 yıldız bulundu"
+   },
+   "pl": {
+    "title": "Zbieracz gwiazd II",
+    "text": "Znalezione gwiazdy: 100"
+   },
+   "id": {
+    "title": "Pengumpul bintang II",
+    "text": "100 bintang ditemukan"
+   },
+   "ja": {
+    "title": "スターコレクター II",
+    "text": "星を100個見つけた"
+   },
+   "ko": {
+    "title": "별 수집가 II",
+    "text": "별 100개 발견"
+   }
+  }
+ },
+ {
+  "id": "sky.star2",
+  "ref": "Sternsammler III – 500 Sterne gefunden",
+  "points": 40,
+  "img": "star2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Sternsammler III",
+    "text": "500 Sterne gefunden"
+   },
+   "en-US": {
+    "title": "Star collector III",
+    "text": "500 stars found"
+   },
+   "es-ES": {
+    "title": "Coleccionista de estrellas III",
+    "text": "500 estrellas encontradas"
+   },
+   "fr-FR": {
+    "title": "Collectionneur d’étoiles III",
+    "text": "500 étoiles trouvées"
+   },
+   "it": {
+    "title": "Collezionista di stelle III",
+    "text": "500 stelle trovate"
+   },
+   "pt-BR": {
+    "title": "Colecionador de estrelas III",
+    "text": "500 estrelas encontradas"
+   },
+   "tr": {
+    "title": "Yıldız toplayıcı III",
+    "text": "500 yıldız bulundu"
+   },
+   "pl": {
+    "title": "Zbieracz gwiazd III",
+    "text": "Znalezione gwiazdy: 500"
+   },
+   "id": {
+    "title": "Pengumpul bintang III",
+    "text": "500 bintang ditemukan"
+   },
+   "ja": {
+    "title": "スターコレクター III",
+    "text": "星を500個見つけた"
+   },
+   "ko": {
+    "title": "별 수집가 III",
+    "text": "별 500개 발견"
+   }
+  }
+ },
+ {
+  "id": "sky.rush0",
+  "ref": "Im Rausch I – 5× Rush ausgelöst",
+  "points": 5,
+  "img": "rush0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Im Rausch I",
+    "text": "5× Rush ausgelöst"
+   },
+   "en-US": {
+    "title": "On a roll I",
+    "text": "Rush triggered 5×"
+   },
+   "es-ES": {
+    "title": "En racha I",
+    "text": "Rush activado 5×"
+   },
+   "fr-FR": {
+    "title": "En feu I",
+    "text": "Rush déclenché 5×"
+   },
+   "it": {
+    "title": "In estasi I",
+    "text": "Rush attivato 5×"
+   },
+   "pt-BR": {
+    "title": "Embalado I",
+    "text": "Rush ativado 5×"
+   },
+   "tr": {
+    "title": "Coşkulu I",
+    "text": "5× Rush tetiklendi"
+   },
+   "pl": {
+    "title": "W transie I",
+    "text": "Rush uruchomiony 5×"
+   },
+   "id": {
+    "title": "Lagi panas I",
+    "text": "Rush dipicu 5×"
+   },
+   "ja": {
+    "title": "ノリノリ I",
+    "text": "ラッシュを5回発動"
+   },
+   "ko": {
+    "title": "신바람 I",
+    "text": "러시 5번 발동"
+   }
+  }
+ },
+ {
+  "id": "sky.rush1",
+  "ref": "Im Rausch II – 50× Rush ausgelöst",
+  "points": 10,
+  "img": "rush1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Im Rausch II",
+    "text": "50× Rush ausgelöst"
+   },
+   "en-US": {
+    "title": "On a roll II",
+    "text": "Rush triggered 50×"
+   },
+   "es-ES": {
+    "title": "En racha II",
+    "text": "Rush activado 50×"
+   },
+   "fr-FR": {
+    "title": "En feu II",
+    "text": "Rush déclenché 50×"
+   },
+   "it": {
+    "title": "In estasi II",
+    "text": "Rush attivato 50×"
+   },
+   "pt-BR": {
+    "title": "Embalado II",
+    "text": "Rush ativado 50×"
+   },
+   "tr": {
+    "title": "Coşkulu II",
+    "text": "50× Rush tetiklendi"
+   },
+   "pl": {
+    "title": "W transie II",
+    "text": "Rush uruchomiony 50×"
+   },
+   "id": {
+    "title": "Lagi panas II",
+    "text": "Rush dipicu 50×"
+   },
+   "ja": {
+    "title": "ノリノリ II",
+    "text": "ラッシュを50回発動"
+   },
+   "ko": {
+    "title": "신바람 II",
+    "text": "러시 50번 발동"
+   }
+  }
+ },
+ {
+  "id": "sky.rush2",
+  "ref": "Im Rausch III – 250× Rush ausgelöst",
+  "points": 30,
+  "img": "rush2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Im Rausch III",
+    "text": "250× Rush ausgelöst"
+   },
+   "en-US": {
+    "title": "On a roll III",
+    "text": "Rush triggered 250×"
+   },
+   "es-ES": {
+    "title": "En racha III",
+    "text": "Rush activado 250×"
+   },
+   "fr-FR": {
+    "title": "En feu III",
+    "text": "Rush déclenché 250×"
+   },
+   "it": {
+    "title": "In estasi III",
+    "text": "Rush attivato 250×"
+   },
+   "pt-BR": {
+    "title": "Embalado III",
+    "text": "Rush ativado 250×"
+   },
+   "tr": {
+    "title": "Coşkulu III",
+    "text": "250× Rush tetiklendi"
+   },
+   "pl": {
+    "title": "W transie III",
+    "text": "Rush uruchomiony 250×"
+   },
+   "id": {
+    "title": "Lagi panas III",
+    "text": "Rush dipicu 250×"
+   },
+   "ja": {
+    "title": "ノリノリ III",
+    "text": "ラッシュを250回発動"
+   },
+   "ko": {
+    "title": "신바람 III",
+    "text": "러시 250번 발동"
+   }
+  }
+ },
+ {
+  "id": "sky.leg0",
+  "ref": "Legende I – 6.000 m in einem Lauf",
+  "points": 40,
+  "img": "leg0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Legende I",
+    "text": "6.000 m in einem Lauf"
+   },
+   "en-US": {
+    "title": "Legend I",
+    "text": "6,000 m in one run"
+   },
+   "es-ES": {
+    "title": "Leyenda I",
+    "text": "6000 m en una partida"
+   },
+   "fr-FR": {
+    "title": "Légende I",
+    "text": "6 000 m en une partie"
+   },
+   "it": {
+    "title": "Leggenda I",
+    "text": "6000 m in una partita"
+   },
+   "pt-BR": {
+    "title": "Lenda I",
+    "text": "6.000 m em uma partida"
+   },
+   "tr": {
+    "title": "Efsane I",
+    "text": "Tek koşuda 6.000 m"
+   },
+   "pl": {
+    "title": "Legenda I",
+    "text": "6000 m w jednym biegu"
+   },
+   "id": {
+    "title": "Legenda I",
+    "text": "6.000 m dalam satu lari"
+   },
+   "ja": {
+    "title": "レジェンド I",
+    "text": "1回のランで6,000 m"
+   },
+   "ko": {
+    "title": "전설 I",
+    "text": "한 판에 6,000 m"
+   }
+  }
+ },
+ {
+  "id": "sky.leg1",
+  "ref": "Legende II – 10.000 m in einem Lauf",
+  "points": 60,
+  "img": "leg1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Legende II",
+    "text": "10.000 m in einem Lauf"
+   },
+   "en-US": {
+    "title": "Legend II",
+    "text": "10,000 m in one run"
+   },
+   "es-ES": {
+    "title": "Leyenda II",
+    "text": "10.000 m en una partida"
+   },
+   "fr-FR": {
+    "title": "Légende II",
+    "text": "10 000 m en une partie"
+   },
+   "it": {
+    "title": "Leggenda II",
+    "text": "10.000 m in una partita"
+   },
+   "pt-BR": {
+    "title": "Lenda II",
+    "text": "10.000 m em uma partida"
+   },
+   "tr": {
+    "title": "Efsane II",
+    "text": "Tek koşuda 10.000 m"
+   },
+   "pl": {
+    "title": "Legenda II",
+    "text": "10 000 m w jednym biegu"
+   },
+   "id": {
+    "title": "Legenda II",
+    "text": "10.000 m dalam satu lari"
+   },
+   "ja": {
+    "title": "レジェンド II",
+    "text": "1回のランで10,000 m"
+   },
+   "ko": {
+    "title": "전설 II",
+    "text": "한 판에 10,000 m"
+   }
+  }
+ },
+ {
+  "id": "sky.leg2",
+  "ref": "Legende III – 20.000 m in einem Lauf",
+  "points": 80,
+  "img": "leg2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Legende III",
+    "text": "20.000 m in einem Lauf"
+   },
+   "en-US": {
+    "title": "Legend III",
+    "text": "20,000 m in one run"
+   },
+   "es-ES": {
+    "title": "Leyenda III",
+    "text": "20.000 m en una partida"
+   },
+   "fr-FR": {
+    "title": "Légende III",
+    "text": "20 000 m en une partie"
+   },
+   "it": {
+    "title": "Leggenda III",
+    "text": "20.000 m in una partita"
+   },
+   "pt-BR": {
+    "title": "Lenda III",
+    "text": "20.000 m em uma partida"
+   },
+   "tr": {
+    "title": "Efsane III",
+    "text": "Tek koşuda 20.000 m"
+   },
+   "pl": {
+    "title": "Legenda III",
+    "text": "20 000 m w jednym biegu"
+   },
+   "id": {
+    "title": "Legenda III",
+    "text": "20.000 m dalam satu lari"
+   },
+   "ja": {
+    "title": "レジェンド III",
+    "text": "1回のランで20,000 m"
+   },
+   "ko": {
+    "title": "전설 III",
+    "text": "한 판에 20,000 m"
+   }
+  }
+ },
+ {
+  "id": "sky.leg3",
+  "ref": "Legende IV – 50.000 m in einem Lauf",
+  "points": 100,
+  "img": "leg3.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Legende IV",
+    "text": "50.000 m in einem Lauf"
+   },
+   "en-US": {
+    "title": "Legend IV",
+    "text": "50,000 m in one run"
+   },
+   "es-ES": {
+    "title": "Leyenda IV",
+    "text": "50.000 m en una partida"
+   },
+   "fr-FR": {
+    "title": "Légende IV",
+    "text": "50 000 m en une partie"
+   },
+   "it": {
+    "title": "Leggenda IV",
+    "text": "50.000 m in una partita"
+   },
+   "pt-BR": {
+    "title": "Lenda IV",
+    "text": "50.000 m em uma partida"
+   },
+   "tr": {
+    "title": "Efsane IV",
+    "text": "Tek koşuda 50.000 m"
+   },
+   "pl": {
+    "title": "Legenda IV",
+    "text": "50 000 m w jednym biegu"
+   },
+   "id": {
+    "title": "Legenda IV",
+    "text": "50.000 m dalam satu lari"
+   },
+   "ja": {
+    "title": "レジェンド IV",
+    "text": "1回のランで50,000 m"
+   },
+   "ko": {
+    "title": "전설 IV",
+    "text": "한 판에 50,000 m"
+   }
+  }
+ },
+ {
+  "id": "sky.dul0",
+  "ref": "Duellant I – 5 Duell-Rennen gefahren",
+  "points": 5,
+  "img": "dul0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Duellant I",
+    "text": "5 Duell-Rennen gefahren"
+   },
+   "en-US": {
+    "title": "Duelist I",
+    "text": "5 duel races"
+   },
+   "es-ES": {
+    "title": "Duelista I",
+    "text": "5 carreras de duelo"
+   },
+   "fr-FR": {
+    "title": "Duelliste I",
+    "text": "5 courses en duel"
+   },
+   "it": {
+    "title": "Duellante I",
+    "text": "5 gare di duello"
+   },
+   "pt-BR": {
+    "title": "Duelista I",
+    "text": "5 corridas de duelo"
+   },
+   "tr": {
+    "title": "Düellocu I",
+    "text": "5 düello yarışı"
+   },
+   "pl": {
+    "title": "Pojedynkowicz I",
+    "text": "Wyścigi w pojedynkach: 5"
+   },
+   "id": {
+    "title": "Duelis I",
+    "text": "5 balapan duel"
+   },
+   "ja": {
+    "title": "デュエリスト I",
+    "text": "デュエルに5回参加"
+   },
+   "ko": {
+    "title": "결투가 I",
+    "text": "결투 레이스 5번"
+   }
+  }
+ },
+ {
+  "id": "sky.dul1",
+  "ref": "Duellant II – 25 Duell-Rennen gefahren",
+  "points": 20,
+  "img": "dul1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Duellant II",
+    "text": "25 Duell-Rennen gefahren"
+   },
+   "en-US": {
+    "title": "Duelist II",
+    "text": "25 duel races"
+   },
+   "es-ES": {
+    "title": "Duelista II",
+    "text": "25 carreras de duelo"
+   },
+   "fr-FR": {
+    "title": "Duelliste II",
+    "text": "25 courses en duel"
+   },
+   "it": {
+    "title": "Duellante II",
+    "text": "25 gare di duello"
+   },
+   "pt-BR": {
+    "title": "Duelista II",
+    "text": "25 corridas de duelo"
+   },
+   "tr": {
+    "title": "Düellocu II",
+    "text": "25 düello yarışı"
+   },
+   "pl": {
+    "title": "Pojedynkowicz II",
+    "text": "Wyścigi w pojedynkach: 25"
+   },
+   "id": {
+    "title": "Duelis II",
+    "text": "25 balapan duel"
+   },
+   "ja": {
+    "title": "デュエリスト II",
+    "text": "デュエルに25回参加"
+   },
+   "ko": {
+    "title": "결투가 II",
+    "text": "결투 레이스 25번"
+   }
+  }
+ },
+ {
+  "id": "sky.dul2",
+  "ref": "Duellant III – 100 Duell-Rennen gefahren",
+  "points": 40,
+  "img": "dul2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Duellant III",
+    "text": "100 Duell-Rennen gefahren"
+   },
+   "en-US": {
+    "title": "Duelist III",
+    "text": "100 duel races"
+   },
+   "es-ES": {
+    "title": "Duelista III",
+    "text": "100 carreras de duelo"
+   },
+   "fr-FR": {
+    "title": "Duelliste III",
+    "text": "100 courses en duel"
+   },
+   "it": {
+    "title": "Duellante III",
+    "text": "100 gare di duello"
+   },
+   "pt-BR": {
+    "title": "Duelista III",
+    "text": "100 corridas de duelo"
+   },
+   "tr": {
+    "title": "Düellocu III",
+    "text": "100 düello yarışı"
+   },
+   "pl": {
+    "title": "Pojedynkowicz III",
+    "text": "Wyścigi w pojedynkach: 100"
+   },
+   "id": {
+    "title": "Duelis III",
+    "text": "100 balapan duel"
+   },
+   "ja": {
+    "title": "デュエリスト III",
+    "text": "デュエルに100回参加"
+   },
+   "ko": {
+    "title": "결투가 III",
+    "text": "결투 레이스 100번"
+   }
+  }
+ },
+ {
+  "id": "sky.chp0",
+  "ref": "Champion I – 1 Duelle gewonnen",
+  "points": 10,
+  "img": "chp0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Champion I",
+    "text": "1 Duelle gewonnen"
+   },
+   "en-US": {
+    "title": "Champion I",
+    "text": "1 duels won"
+   },
+   "es-ES": {
+    "title": "Campeón I",
+    "text": "1 duelos ganados"
+   },
+   "fr-FR": {
+    "title": "Champion I",
+    "text": "1 duels gagnés"
+   },
+   "it": {
+    "title": "Campione I",
+    "text": "1 duelli vinti"
+   },
+   "pt-BR": {
+    "title": "Campeão I",
+    "text": "1 duelos vencidos"
+   },
+   "tr": {
+    "title": "Şampiyon I",
+    "text": "1 düello kazanıldı"
+   },
+   "pl": {
+    "title": "Mistrz I",
+    "text": "Wygrane pojedynki: 1"
+   },
+   "id": {
+    "title": "Juara I",
+    "text": "1 duel dimenangkan"
+   },
+   "ja": {
+    "title": "チャンピオン I",
+    "text": "デュエルで1回勝利"
+   },
+   "ko": {
+    "title": "챔피언 I",
+    "text": "결투 1번 승리"
+   }
+  }
+ },
+ {
+  "id": "sky.chp1",
+  "ref": "Champion II – 10 Duelle gewonnen",
+  "points": 30,
+  "img": "chp1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Champion II",
+    "text": "10 Duelle gewonnen"
+   },
+   "en-US": {
+    "title": "Champion II",
+    "text": "10 duels won"
+   },
+   "es-ES": {
+    "title": "Campeón II",
+    "text": "10 duelos ganados"
+   },
+   "fr-FR": {
+    "title": "Champion II",
+    "text": "10 duels gagnés"
+   },
+   "it": {
+    "title": "Campione II",
+    "text": "10 duelli vinti"
+   },
+   "pt-BR": {
+    "title": "Campeão II",
+    "text": "10 duelos vencidos"
+   },
+   "tr": {
+    "title": "Şampiyon II",
+    "text": "10 düello kazanıldı"
+   },
+   "pl": {
+    "title": "Mistrz II",
+    "text": "Wygrane pojedynki: 10"
+   },
+   "id": {
+    "title": "Juara II",
+    "text": "10 duel dimenangkan"
+   },
+   "ja": {
+    "title": "チャンピオン II",
+    "text": "デュエルで10回勝利"
+   },
+   "ko": {
+    "title": "챔피언 II",
+    "text": "결투 10번 승리"
+   }
+  }
+ },
+ {
+  "id": "sky.chp2",
+  "ref": "Champion III – 50 Duelle gewonnen",
+  "points": 60,
+  "img": "chp2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Champion III",
+    "text": "50 Duelle gewonnen"
+   },
+   "en-US": {
+    "title": "Champion III",
+    "text": "50 duels won"
+   },
+   "es-ES": {
+    "title": "Campeón III",
+    "text": "50 duelos ganados"
+   },
+   "fr-FR": {
+    "title": "Champion III",
+    "text": "50 duels gagnés"
+   },
+   "it": {
+    "title": "Campione III",
+    "text": "50 duelli vinti"
+   },
+   "pt-BR": {
+    "title": "Campeão III",
+    "text": "50 duelos vencidos"
+   },
+   "tr": {
+    "title": "Şampiyon III",
+    "text": "50 düello kazanıldı"
+   },
+   "pl": {
+    "title": "Mistrz III",
+    "text": "Wygrane pojedynki: 50"
+   },
+   "id": {
+    "title": "Juara III",
+    "text": "50 duel dimenangkan"
+   },
+   "ja": {
+    "title": "チャンピオン III",
+    "text": "デュエルで50回勝利"
+   },
+   "ko": {
+    "title": "챔피언 III",
+    "text": "결투 50번 승리"
+   }
+  }
+ },
+ {
+  "id": "sky.chp3",
+  "ref": "Champion IV – 200 Duelle gewonnen",
+  "points": 100,
+  "img": "chp3.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Champion IV",
+    "text": "200 Duelle gewonnen"
+   },
+   "en-US": {
+    "title": "Champion IV",
+    "text": "200 duels won"
+   },
+   "es-ES": {
+    "title": "Campeón IV",
+    "text": "200 duelos ganados"
+   },
+   "fr-FR": {
+    "title": "Champion IV",
+    "text": "200 duels gagnés"
+   },
+   "it": {
+    "title": "Campione IV",
+    "text": "200 duelli vinti"
+   },
+   "pt-BR": {
+    "title": "Campeão IV",
+    "text": "200 duelos vencidos"
+   },
+   "tr": {
+    "title": "Şampiyon IV",
+    "text": "200 düello kazanıldı"
+   },
+   "pl": {
+    "title": "Mistrz IV",
+    "text": "Wygrane pojedynki: 200"
+   },
+   "id": {
+    "title": "Juara IV",
+    "text": "200 duel dimenangkan"
+   },
+   "ja": {
+    "title": "チャンピオン IV",
+    "text": "デュエルで200回勝利"
+   },
+   "ko": {
+    "title": "챔피언 IV",
+    "text": "결투 200번 승리"
+   }
+  }
+ },
+ {
+  "id": "sky.col0",
+  "ref": "Sammler I – 5 Style-Teile gesammelt",
+  "points": 5,
+  "img": "col0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Sammler I",
+    "text": "5 Style-Teile gesammelt"
+   },
+   "en-US": {
+    "title": "Collector I",
+    "text": "5 style items collected"
+   },
+   "es-ES": {
+    "title": "Coleccionista I",
+    "text": "5 piezas de estilo"
+   },
+   "fr-FR": {
+    "title": "Collectionneur I",
+    "text": "5 objets de style"
+   },
+   "it": {
+    "title": "Collezionista I",
+    "text": "5 oggetti di stile"
+   },
+   "pt-BR": {
+    "title": "Colecionador I",
+    "text": "5 itens de estilo"
+   },
+   "tr": {
+    "title": "Koleksiyoncu I",
+    "text": "5 stil parçası toplandı"
+   },
+   "pl": {
+    "title": "Kolekcjoner I",
+    "text": "Zebrane elementy stylu: 5"
+   },
+   "id": {
+    "title": "Kolektor I",
+    "text": "5 item gaya terkumpul"
+   },
+   "ja": {
+    "title": "コレクター I",
+    "text": "スタイルアイテムを5個集めた"
+   },
+   "ko": {
+    "title": "수집가 I",
+    "text": "스타일 아이템 5개 수집"
+   }
+  }
+ },
+ {
+  "id": "sky.col1",
+  "ref": "Sammler II – 15 Style-Teile gesammelt",
+  "points": 15,
+  "img": "col1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Sammler II",
+    "text": "15 Style-Teile gesammelt"
+   },
+   "en-US": {
+    "title": "Collector II",
+    "text": "15 style items collected"
+   },
+   "es-ES": {
+    "title": "Coleccionista II",
+    "text": "15 piezas de estilo"
+   },
+   "fr-FR": {
+    "title": "Collectionneur II",
+    "text": "15 objets de style"
+   },
+   "it": {
+    "title": "Collezionista II",
+    "text": "15 oggetti di stile"
+   },
+   "pt-BR": {
+    "title": "Colecionador II",
+    "text": "15 itens de estilo"
+   },
+   "tr": {
+    "title": "Koleksiyoncu II",
+    "text": "15 stil parçası toplandı"
+   },
+   "pl": {
+    "title": "Kolekcjoner II",
+    "text": "Zebrane elementy stylu: 15"
+   },
+   "id": {
+    "title": "Kolektor II",
+    "text": "15 item gaya terkumpul"
+   },
+   "ja": {
+    "title": "コレクター II",
+    "text": "スタイルアイテムを15個集めた"
+   },
+   "ko": {
+    "title": "수집가 II",
+    "text": "스타일 아이템 15개 수집"
+   }
+  }
+ },
+ {
+  "id": "sky.col2",
+  "ref": "Sammler III – 30 Style-Teile gesammelt",
+  "points": 30,
+  "img": "col2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Sammler III",
+    "text": "30 Style-Teile gesammelt"
+   },
+   "en-US": {
+    "title": "Collector III",
+    "text": "30 style items collected"
+   },
+   "es-ES": {
+    "title": "Coleccionista III",
+    "text": "30 piezas de estilo"
+   },
+   "fr-FR": {
+    "title": "Collectionneur III",
+    "text": "30 objets de style"
+   },
+   "it": {
+    "title": "Collezionista III",
+    "text": "30 oggetti di stile"
+   },
+   "pt-BR": {
+    "title": "Colecionador III",
+    "text": "30 itens de estilo"
+   },
+   "tr": {
+    "title": "Koleksiyoncu III",
+    "text": "30 stil parçası toplandı"
+   },
+   "pl": {
+    "title": "Kolekcjoner III",
+    "text": "Zebrane elementy stylu: 30"
+   },
+   "id": {
+    "title": "Kolektor III",
+    "text": "30 item gaya terkumpul"
+   },
+   "ja": {
+    "title": "コレクター III",
+    "text": "スタイルアイテムを30個集めた"
+   },
+   "ko": {
+    "title": "수집가 III",
+    "text": "스타일 아이템 30개 수집"
+   }
+  }
+ },
+ {
+  "id": "sky.sea0",
+  "ref": "Saison-Held I – 10 Saison-Stufen in einer Saison",
+  "points": 10,
+  "img": "sea0.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Saison-Held I",
+    "text": "10 Saison-Stufen in einer Saison"
+   },
+   "en-US": {
+    "title": "Season hero I",
+    "text": "10 season tiers in one season"
+   },
+   "es-ES": {
+    "title": "Héroe de temporada I",
+    "text": "10 niveles de temporada en una temporada"
+   },
+   "fr-FR": {
+    "title": "Héros de saison I",
+    "text": "10 paliers de saison en une saison"
+   },
+   "it": {
+    "title": "Eroe della stagione I",
+    "text": "10 livelli stagione in una stagione"
+   },
+   "pt-BR": {
+    "title": "Herói da temporada I",
+    "text": "10 níveis de temporada em uma temporada"
+   },
+   "tr": {
+    "title": "Sezon kahramanı I",
+    "text": "Bir sezonda 10 sezon seviyesi"
+   },
+   "pl": {
+    "title": "Bohater sezonu I",
+    "text": "10 poziomów sezonu w jednym sezonie"
+   },
+   "id": {
+    "title": "Pahlawan musim I",
+    "text": "10 tingkat musim dalam satu musim"
+   },
+   "ja": {
+    "title": "シーズンヒーロー I",
+    "text": "1シーズンでシーズン10段階"
+   },
+   "ko": {
+    "title": "시즌 영웅 I",
+    "text": "한 시즌에 시즌 10단계"
+   }
+  }
+ },
+ {
+  "id": "sky.sea1",
+  "ref": "Saison-Held II – 25 Saison-Stufen in einer Saison",
+  "points": 20,
+  "img": "sea1.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Saison-Held II",
+    "text": "25 Saison-Stufen in einer Saison"
+   },
+   "en-US": {
+    "title": "Season hero II",
+    "text": "25 season tiers in one season"
+   },
+   "es-ES": {
+    "title": "Héroe de temporada II",
+    "text": "25 niveles de temporada en una temporada"
+   },
+   "fr-FR": {
+    "title": "Héros de saison II",
+    "text": "25 paliers de saison en une saison"
+   },
+   "it": {
+    "title": "Eroe della stagione II",
+    "text": "25 livelli stagione in una stagione"
+   },
+   "pt-BR": {
+    "title": "Herói da temporada II",
+    "text": "25 níveis de temporada em uma temporada"
+   },
+   "tr": {
+    "title": "Sezon kahramanı II",
+    "text": "Bir sezonda 25 sezon seviyesi"
+   },
+   "pl": {
+    "title": "Bohater sezonu II",
+    "text": "25 poziomów sezonu w jednym sezonie"
+   },
+   "id": {
+    "title": "Pahlawan musim II",
+    "text": "25 tingkat musim dalam satu musim"
+   },
+   "ja": {
+    "title": "シーズンヒーロー II",
+    "text": "1シーズンでシーズン25段階"
+   },
+   "ko": {
+    "title": "시즌 영웅 II",
+    "text": "한 시즌에 시즌 25단계"
+   }
+  }
+ },
+ {
+  "id": "sky.sea2",
+  "ref": "Saison-Held III – 50 Saison-Stufen in einer Saison",
+  "points": 50,
+  "img": "sea2.jpg",
+  "loc": {
+   "de-DE": {
+    "title": "Saison-Held III",
+    "text": "50 Saison-Stufen in einer Saison"
+   },
+   "en-US": {
+    "title": "Season hero III",
+    "text": "50 season tiers in one season"
+   },
+   "es-ES": {
+    "title": "Héroe de temporada III",
+    "text": "50 niveles de temporada en una temporada"
+   },
+   "fr-FR": {
+    "title": "Héros de saison III",
+    "text": "50 paliers de saison en une saison"
+   },
+   "it": {
+    "title": "Eroe della stagione III",
+    "text": "50 livelli stagione in una stagione"
+   },
+   "pt-BR": {
+    "title": "Herói da temporada III",
+    "text": "50 níveis de temporada em uma temporada"
+   },
+   "tr": {
+    "title": "Sezon kahramanı III",
+    "text": "Bir sezonda 50 sezon seviyesi"
+   },
+   "pl": {
+    "title": "Bohater sezonu III",
+    "text": "50 poziomów sezonu w jednym sezonie"
+   },
+   "id": {
+    "title": "Pahlawan musim III",
+    "text": "50 tingkat musim dalam satu musim"
+   },
+   "ja": {
+    "title": "シーズンヒーロー III",
+    "text": "1シーズンでシーズン50段階"
+   },
+   "ko": {
+    "title": "시즌 영웅 III",
+    "text": "한 시즌에 시즌 50단계"
+   }
+  }
+ }
+]

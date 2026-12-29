@@ -157,6 +157,8 @@ export function apply(s, a, env = {}) {
       if (s.duel.day !== today) { s.duel.day = today; s.duel.prizes = 0; }
       let bonus = 10;
       if (myH >= 50 && s.duel.prizes < 15) { s.duel.prizes++; const table = kind === 'live' ? [120, 60, 35, 20] : [40, 20, 12, 8]; bonus = tie && place === 1 ? Math.round(table[0] * .7) : table[place - 1] || 10; }
+      const ev = kind === 'live' ? M.duelEvent() : null, x = ev ? ev.x : 1;   // Duell-Wochenende: Live-Duelle bringen doppelt
+      if (bonus > 10) bonus *= x;
       s.duel.played++; if (win && kind === 'live') s.duel.wins++;
       s.duel.best = Math.max(s.duel.best, myH);
       if (g.cause === 'time' && a.std !== false) s.duel.rating = s.duel.rating ? Math.round(s.duel.rating * .7 + myH * .3) : myH;
@@ -165,7 +167,7 @@ export function apply(s, a, env = {}) {
       const ms = progressMissions(s, g);
       M.tasksCheck(s); const tasksDone = M.tasksProgress(s, g); M.totals(s, g);
       const xp = M.runXp(g) + (win ? 40 : 10), ups = M.addXp(s, xp), achs = M.achCheck(s).map(x => ({ id: x.id, name: x.name, reward: x.reward }));
-      const se = M.addSeason(s, M.runSeasonPts(g) + (place === 1 ? 3 : place === 2 ? 2 : 1));
+      const se = M.addSeason(s, (M.runSeasonPts(g) + (place === 1 ? 3 : place === 2 ? 2 : 1)) * x);
       s.lastRun = null;
       return { place, tie, win, bonus, coins: g.coins, ms, tasksDone, xp, ups, achs, se };
     }
@@ -257,7 +259,7 @@ export function apply(s, a, env = {}) {
 }
 // Wochenturnier: Preis für Platz 1–3 gutschreiben. Nur der Server ruft das auf (nicht über apply erreichbar).
 export function tourGrant(s, place, period) {
-  const pz = M.TOUR_PRIZES[place - 1]; if (!pz) return null;
+  const pz = M.tourPrizes(period)[place - 1]; if (!pz) return null;
   s.coins += pz.coins; s.chests.unshift(pz.chest); s.tokens.headstart += pz.token || 0;   // Preis-Truhe vorne: „Truhe öffnen“ öffnet genau sie
   let item = null;
   if (pz.item && styleItem(pz.item) && !s.ownedStyle.includes(pz.item)) { s.ownedStyle.push(pz.item); item = pz.item; }

@@ -7,7 +7,7 @@
     "setup": "node scripts/setup.mjs",
     "deploy": "node scripts/deploy.mjs",
     "start": "npx --yes netlify-cli@27 dev --dir www --functions netlify/functions",
-    "test": "node scripts/test-core.mjs && node scripts/test-iap.mjs && npm run test:duel && npm run test:ac && npm run test:vault && npm run test:offline && npm run test:modes && npm run test:account && npm run test:names && npm run test:seo",
+    "test": "node scripts/test-core.mjs && node scripts/test-iap.mjs && npm run test:duel && npm run test:ac && npm run test:vault && npm run test:offline && npm run test:modes && npm run test:account && npm run test:names && npm run test:gc && npm run test:seo",
     "sync": "node scripts/configure-native.mjs && npx cap sync",
     "android": "npm run sync && npx cap open android",
     "ios": "npm run sync && npx cap open ios",
@@ -20,6 +20,7 @@
     "test:modes": "node --import ./scripts/mock/register.mjs scripts/test-duelmodes.mjs",
     "test:account": "node --import ./scripts/mock/register.mjs scripts/test-account.mjs",
     "test:names": "node --import ./scripts/mock/register.mjs scripts/test-names.mjs",
+    "test:gc": "node scripts/test-gamecenter.mjs",
     "test:seo": "node scripts/test-seo.mjs",
     "seo": "node scripts/seo.mjs",
     "sichtbarkeit": "node scripts/sichtbarkeit.mjs"

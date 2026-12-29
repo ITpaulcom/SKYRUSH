@@ -129,6 +129,7 @@ export const seasonKey = (d = new Date()) => d.toISOString().slice(0, 7);
 export const seasonIndex = (key = seasonKey()) => { const [y, m] = key.split('-').map(Number); return (y * 12 + m) % 2; };
 // Exklusive Teile je Saison (wechseln sich ab) – Stufe 25, 50, 75, 100
 export const SEASON_ITEMS = [['hat:comet', 'shoe:aurora', 'trail:aurora', 'jet:phoenix'], ['land:fireworks', 'shoe:comet', 'trail:comet', 'hat:astro']];
+export const SEASON_NAMES = ['Polarlicht-Saison', 'Kometen-Saison'];
 export function seasonEnsure(save) {
   const k = seasonKey();
   if (!save.season || save.season.key !== k) save.season = { key: k, pts: 0, claimed: 0, v: 2 };
@@ -167,6 +168,17 @@ export const TOUR_PRIZES = [
   { coins: 800, chest: 'gold' },
 ];
 export const TOUR_SETTLE = 6 * 3600e3;
+
+// ---------- Aktionen auf Zeit ----------
+// Dieselben Termine stehen als In-App-Events im App Store (store/appstore/events.json). Zeiten in UTC, `to` zählt nicht mehr mit.
+// kind 'duel': Preise und Saisonpunkte im Duell mal x · kind 'tour': Münzpreise dieser Turnierwoche mal x
+export const EVENTS = [
+  { id: 'duell-wochenende', kind: 'duel', name: 'Duell-Wochenende', from: '2027-01-15', to: '2027-01-18', x: 2 },
+  { id: 'kometen-cup', kind: 'tour', name: 'Kometen-Cup', week: '2027-W03', x: 2 },
+];
+export const duelEvent = (now = Date.now()) => EVENTS.find(e => e.kind === 'duel' && now >= Date.parse(e.from) && now < Date.parse(e.to)) || null;
+export const tourEvent = week => EVENTS.find(e => e.kind === 'tour' && e.week === week) || null;
+export const tourPrizes = week => { const x = tourEvent(week)?.x || 1; return TOUR_PRIZES.map(p => ({ ...p, coins: p.coins * x })); };
 // Ende der laufenden Turnierwoche (Montag 0 Uhr UTC)
 export function tourEnd(d = new Date()) { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); t.setUTCDate(t.getUTCDate() + (8 - (t.getUTCDay() || 7))); return t.getTime(); }
 // Tages-Run: wird nach Tagesende (24 Uhr UTC + Prüfzeit) nach Platzierung ausgewertet und beim nächsten Start ausgezahlt.

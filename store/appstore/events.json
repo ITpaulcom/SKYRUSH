@@ -1,0 +1,197 @@
+[
+ {
+  "ref": "Duell-Wochenende Januar 2027",
+  "badge": "SPECIAL_EVENT",
+  "link": "skyrush://event/duell",
+  "start": "2027-01-15T00:00:00Z",
+  "end": "2027-01-18T00:00:00Z",
+  "img": "duell",
+  "loc": {
+   "de-DE": {
+    "name": "Duell-Wochenende",
+    "short": "Live-Rennen mit doppelten Preisen",
+    "long": "Drei Tage lang bringt jedes Live-Rennen doppelte Münzpreise und Saisonpunkte. 90 Sekunden, vier Springer, eine Strecke."
+   },
+   "en-US": {
+    "name": "Duel Weekend",
+    "short": "Live races with double prizes",
+    "long": "For three days, every live race pays double coin prizes and season points. 90 seconds, four jumpers, one course."
+   },
+   "es-ES": {
+    "name": "Finde de duelos",
+    "short": "Carreras en vivo con premios dobles",
+    "long": "Durante tres días, cada carrera en vivo da el doble de monedas y puntos de temporada. 90 segundos, cuatro rivales."
+   },
+   "fr-FR": {
+    "name": "Week-end Duels",
+    "short": "Des courses en direct, prix doublés",
+    "long": "Pendant trois jours, chaque course en direct rapporte le double de pièces et de points de saison. 90 s, quatre joueurs."
+   },
+   "it": {
+    "name": "Weekend dei duelli",
+    "short": "Gare dal vivo con premi doppi",
+    "long": "Per tre giorni ogni gara dal vivo vale il doppio di monete e punti stagione. 90 secondi, quattro saltatori, un percorso."
+   },
+   "pt-BR": {
+    "name": "Fim de semana de duelos",
+    "short": "Corridas ao vivo com prêmios em dobro",
+    "long": "Por três dias, cada corrida ao vivo rende o dobro de moedas e pontos de temporada. 90 segundos, quatro jogadores."
+   },
+   "tr": {
+    "name": "Düello Hafta Sonu",
+    "short": "Çifte ödüllü canlı yarışlar",
+    "long": "Üç gün boyunca her canlı yarış iki kat jeton ve sezon puanı verir. 90 saniye, dört oyuncu, tek parkur."
+   },
+   "pl": {
+    "name": "Weekend pojedynków",
+    "short": "Wyścigi na żywo z podwójnymi nagrodami",
+    "long": "Przez trzy dni każdy wyścig na żywo daje podwójne monety i punkty sezonu. 90 sekund, czterech graczy, jedna trasa."
+   },
+   "id": {
+    "name": "Akhir Pekan Duel",
+    "short": "Balapan langsung dengan hadiah ganda",
+    "long": "Selama tiga hari, setiap balapan langsung memberi koin dan poin musim ganda. 90 detik, empat pemain, satu lintasan."
+   },
+   "ja": {
+    "name": "デュエルウィークエンド",
+    "short": "ライブレースの賞品が2倍",
+    "long": "3日間、ライブレースのコイン賞品とシーズンポイントが2倍。90秒、4人、同じコースで勝負しよう。"
+   },
+   "ko": {
+    "name": "듀얼 위켄드",
+    "short": "보상이 2배인 실시간 레이스",
+    "long": "3일 동안 모든 실시간 레이스의 코인 보상과 시즌 포인트가 2배. 90초, 4명, 하나의 코스에서 승부하세요."
+   }
+  }
+ },
+ {
+  "ref": "Kometen-Cup KW 3 2027",
+  "badge": "COMPETITION",
+  "link": "skyrush://event/cup",
+  "start": "2027-01-18T00:00:00Z",
+  "end": "2027-01-25T00:00:00Z",
+  "img": "cup",
+  "loc": {
+   "de-DE": {
+    "name": "Kometen-Cup",
+    "short": "Eine Strecke, eine Woche, doppelte Münzpreise",
+    "long": "Alle spielen dieselbe Strecke, dein bester Versuch zählt. Die drei Besten der Woche bekommen doppelt so viele Münzen."
+   },
+   "en-US": {
+    "name": "Comet Cup",
+    "short": "One course, one week, double coin prizes",
+    "long": "Everyone plays the same course and your best try counts. The top three of the week win twice as many coins."
+   },
+   "es-ES": {
+    "name": "Copa Cometa",
+    "short": "Un recorrido, una semana, premios dobles",
+    "long": "Todos juegan el mismo recorrido y cuenta tu mejor intento. Los tres mejores de la semana ganan el doble de monedas."
+   },
+   "fr-FR": {
+    "name": "Coupe Comète",
+    "short": "Un parcours, une semaine, des prix doublés",
+    "long": "Même parcours pour tous, votre meilleur essai compte. Les trois premiers de la semaine gagnent deux fois plus de pièces."
+   },
+   "it": {
+    "name": "Coppa Cometa",
+    "short": "Un percorso, una settimana, premi doppi",
+    "long": "Stesso percorso per tutti, conta il tentativo migliore. I primi tre della settimana vincono il doppio delle monete."
+   },
+   "pt-BR": {
+    "name": "Copa Cometa",
+    "short": "Um percurso, uma semana, prêmios em dobro",
+    "long": "Todos jogam o mesmo percurso e vale a sua melhor tentativa. Os três melhores da semana ganham o dobro de moedas."
+   },
+   "tr": {
+    "name": "Kuyruklu Yıldız Kupası",
+    "short": "Tek parkur, bir hafta, çifte jeton ödülü",
+    "long": "Herkes aynı parkurda oynar, en iyi denemen sayılır. Haftanın ilk üçü iki kat jeton kazanır."
+   },
+   "pl": {
+    "name": "Puchar Komety",
+    "short": "Jedna trasa, tydzień, podwójne nagrody",
+    "long": "Wszyscy grają na tej samej trasie, liczy się najlepsza próba. Trzej najlepsi w tygodniu dostają dwa razy więcej monet."
+   },
+   "id": {
+    "name": "Piala Komet",
+    "short": "Satu lintasan, satu minggu, hadiah ganda",
+    "long": "Semua bermain di lintasan yang sama, percobaan terbaikmu dihitung. Tiga terbaik pekan ini mendapat koin dua kali lipat."
+   },
+   "ja": {
+    "name": "コメットカップ",
+    "short": "同じコースで1週間、コイン賞品2倍",
+    "long": "全員が同じコースに挑戦、ベスト記録で勝負。週間トップ3はコイン賞品が2倍になります。"
+   },
+   "ko": {
+    "name": "혜성 컵",
+    "short": "하나의 코스, 일주일, 코인 보상 2배",
+    "long": "모두가 같은 코스에서 도전하고 최고 기록이 인정됩니다. 주간 상위 3명은 코인을 2배로 받습니다."
+   }
+  }
+ },
+ {
+  "ref": "Polarlicht-Saison Februar 2027",
+  "badge": "NEW_SEASON",
+  "link": "skyrush://event/saison",
+  "start": "2027-02-01T00:00:00Z",
+  "end": "2027-03-01T00:00:00Z",
+  "img": "saison",
+  "loc": {
+   "de-DE": {
+    "name": "Polarlicht-Saison",
+    "short": "100 neue Stufen voller Belohnungen",
+    "long": "Spring dich durch 100 Stufen und hol dir Polarlicht-Sneaker, Polarlicht-Spur und die Phönixflügel. Nur im Februar."
+   },
+   "en-US": {
+    "name": "Aurora Season",
+    "short": "100 new tiers full of rewards",
+    "long": "Jump through 100 tiers and earn aurora sneakers, an aurora trail and the phoenix wings. Only in February."
+   },
+   "es-ES": {
+    "name": "Temporada Aurora",
+    "short": "100 niveles nuevos llenos de recompensas",
+    "long": "Supera 100 niveles y consigue zapatillas y estela aurora y las alas de fénix. Solo en febrero."
+   },
+   "fr-FR": {
+    "name": "Saison Aurore",
+    "short": "100 nouveaux paliers de récompenses",
+    "long": "Franchissez 100 paliers et gagnez les baskets et la traînée aurore ainsi que les ailes de phénix. Seulement en février."
+   },
+   "it": {
+    "name": "Stagione Aurora",
+    "short": "100 nuovi livelli pieni di ricompense",
+    "long": "Supera 100 livelli e ottieni sneaker e scia aurora e le ali di fenice. Solo a febbraio."
+   },
+   "pt-BR": {
+    "name": "Temporada Aurora",
+    "short": "100 novos níveis cheios de recompensas",
+    "long": "Avance por 100 níveis e ganhe os tênis e o rastro aurora e as asas de fênix. Só em fevereiro."
+   },
+   "tr": {
+    "name": "Kutup Işığı Sezonu",
+    "short": "Ödül dolu 100 yeni kademe",
+    "long": "100 kademeyi geç; kutup ışığı ayakkabılarını, izini ve anka kanatlarını kazan. Yalnızca şubatta."
+   },
+   "pl": {
+    "name": "Sezon Zorzy",
+    "short": "100 nowych poziomów pełnych nagród",
+    "long": "Pokonaj 100 poziomów i zdobądź buty i smugę zorzy oraz skrzydła feniksa. Tylko w lutym."
+   },
+   "id": {
+    "name": "Musim Aurora",
+    "short": "100 tingkat baru penuh hadiah",
+    "long": "Lewati 100 tingkat dan raih sepatu serta jejak aurora dan sayap phoenix. Hanya di bulan Februari."
+   },
+   "ja": {
+    "name": "オーロラシーズン",
+    "short": "報酬いっぱいの100ステージ",
+    "long": "100ステージを駆け上がり、オーロラのスニーカーとトレイル、不死鳥の翼を手に入れよう。2月限定。"
+   },
+   "ko": {
+    "name": "오로라 시즌",
+    "short": "보상 가득한 100단계",
+    "long": "100단계를 뛰어올라 오로라 스니커즈와 트레일, 불사조 날개를 획득하세요. 2월 한정."
+   }
+  }
+ }
+]

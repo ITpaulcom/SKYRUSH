@@ -9,13 +9,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = CAPBridgeViewController()
+        SkyNativePlugin.handle(connectionOptions.urlContexts.first?.url)
+        window?.rootViewController = GameViewController()
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        SkyNativePlugin.handle(URLContexts.first?.url)
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 

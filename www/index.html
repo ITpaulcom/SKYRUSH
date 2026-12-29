@@ -937,7 +937,7 @@ html[lang=ja] .sheet .tabs:has(.tab.buy) .tab{font-size:11px;letter-spacing:-.03
 .shophead h2{white-space:nowrap}.shophead .cart{font-style:normal}
 @media(max-width:360px){.shophead .cart{display:none}.sheet .shophead h2{font-size:29px}.qchip b{white-space:normal!important;line-height:1.1}.rgrid.many .rcard span{font-size:10.5px;letter-spacing:-.02em}}
 .av{width:34px;height:34px;border-radius:50%;flex:0 0 auto;display:block;object-fit:cover;box-shadow:0 0 0 2px var(--ink)}.av.xs{width:22px;height:22px;box-shadow:0 0 0 1.5px var(--ink);display:inline-block;vertical-align:-6px}
-.pzd{margin-top:12px}.pzd summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;font-size:15px;padding:10px 12px;border-radius:14px;background:rgba(27,18,64,.07)}.pzd summary::-webkit-details-marker{display:none}.pzd summary::after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 3px 9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.pzd[open] summary::after{transform:rotate(225deg);margin-bottom:-1px}
+.evt{margin:10px 0;padding:10px 12px;border-radius:14px;background:#FFF0C2;color:#5A3A00;font-weight:700;font-size:15px;line-height:1.35}.pzd{margin-top:12px}.pzd summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;font-size:15px;padding:10px 12px;border-radius:14px;background:rgba(27,18,64,.07)}.pzd summary::-webkit-details-marker{display:none}.pzd summary::after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 3px 9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.pzd[open] summary::after{transform:rotate(225deg);margin-bottom:-1px}
 .lb li{padding:8px 6px}.lb li.tap{cursor:pointer}.lb .rk{width:36px}.lastpod .av.xs{margin-right:5px}
 .hm-tag{position:absolute;z-index:3;padding:0;border:0;background:none;border-radius:22px;cursor:pointer;-webkit-appearance:none;appearance:none}.hm-tag:focus-visible{outline:3px solid #FFD966}
 .pf-btn{display:inline-flex;align-items:center;gap:8px;max-width:190px}.pf-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1042,6 +1042,7 @@ import { customNames } from './shopcfg.js';
 import { Pad, pickDefault, focusEl, move as padMove } from './pad.js';
 import { loadCachedRemote, refreshRemote } from './remote.js';
 import { createMesh, p2pOk } from './p2p.js';
+import { GameCenter, onEventLink } from './gamecenter.js';
 loadCachedRemote();   // Werbe-/Anbieter-Einstellungen aus der Zentrale (letzter Stand) – vor dem Start der Werbung
 // Adresse der Website (in der App: die Server-Adresse, im Browser: diese Seite)
 window.__tr = tr;
@@ -1124,7 +1125,7 @@ function eco(a, env = {}) {
   let res;
   try { res = E.apply(save, act, env); } catch (e) { return { ok: false, err: e.code || 'error' }; }
   if (vaultOn()) { Vault.q.push(act); vaultSave(); clearTimeout(vaultTimer); vaultTimer = setTimeout(vaultFlush, 1200); }
-  persist();
+  persist(); GameCenter.sync(save);
   return { ok: true, res, id: act.id };
 }
 // Aktionen mit Zufall (Truhe, Glücksrad): Ergebnis kommt vom Server
@@ -1146,7 +1147,7 @@ function vaultAdopt(econ, pending) {
   for (const cat of Object.keys(save.style || {})) if (STYLE[cat] && !save.ownedStyle.includes(cat + ':' + save.style[cat])) save.style[cat] = Object.keys(STYLE[cat].items)[0];
   if (!save.owned.includes(save.char)) save.char = 'hops';
   for (const a of pending) { if (a._srv) continue; try { E.apply(save, a, a._g ? { run: a._g } : {}); } catch {} }
-  persist();
+  persist(); GameCenter.sync(save);
 }
 // Nicht erreicht (Funkloch, Server kurz weg): automatisch wieder versuchen – 5 s, 10 s, 20 s … höchstens alle 5 min, solange etwas wartet
 let vaultFails = 0, vaultRetryT = 0;
@@ -4629,6 +4630,7 @@ const kindTag = k => k === 'ghost' ? '<span class="tag">Aufzeichnung</span>' : k
 async function openDuel(msg = '') {
   openSheet(`<div class="mono">Duell · ${save.duel.wins} Siege aus ${save.duel.played} Rennen</div><h2>⚔️ Duell</h2>
     <p class="small">90 Sekunden, 4 Springer, eine Strecke. Wer nach dem Schlusspfiff am höchsten ist, gewinnt. Absturz? Nach 2 s geht’s weiter. Gleiche Bedingungen für alle: keine Upgrades, kein Kopfstart.</p>
+    ${M.duelEvent() ? '<p class="evt">⚡ <span>Duell-Wochenende: doppelte Preise in Live-Rennen</span></p>' : ''}
     <div class="duelopts">
       <button class="btn go" id="du-quick"><span class="e">⚡</span><span class="grow">Schnelles Rennen<small>Sofort los · Spieler weltweit, freie Plätze mit Geistern &amp; Bots</small></span></button>
       <button class="btn" id="du-create"><span class="e">🏠</span><span class="grow">Raum für Freunde<small>Code teilen · bis zu 4 Spieler</small></span></button>
@@ -5400,7 +5402,7 @@ function tourCountdown() {
   const ms = Math.max(0, M.tourEnd() - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), mi = Math.floor(ms % 36e5 / 6e4);
   return d ? `${d} T ${h} Std` : h ? `${h} Std ${mi} Min` : `${mi} Min`;
 }
-const tourPrizesHtml = () => `<div class="prizes">${M.TOUR_PRIZES.map((pz, i) => `<div class="pz p${i + 1}"><span class="md">${MEDAL[i]}</span><div class="grow"><b>${PLACE_T[i]}</b><div class="pl">${prizeHtml(pz)}</div></div></div>`).join('')}</div>
+const tourPrizesHtml = () => `${M.tourEvent(C.weekKey()) ? `<p class="evt">☄️ <span>${M.tourEvent(C.weekKey()).name}: doppelte Münzpreise</span></p>` : ''}<div class="prizes">${M.tourPrizes(C.weekKey()).map((pz, i) => `<div class="pz p${i + 1}"><span class="md">${MEDAL[i]}</span><div class="grow"><b>${PLACE_T[i]}</b><div class="pl">${prizeHtml(pz)}</div></div></div>`).join('')}</div>
   <p class="mono center tleft">⏳ <span>Endet in ${tourCountdown()}</span> · <span>Preise am Montag</span></p>`;
 const DT_LABEL = { p1: '1. Platz', p2: '2. Platz', p3: '3. Platz', top: 'Top 10 %', all: 'Dabei sein' }, DT_ICO = { p1: '🥇', p2: '🥈', p3: '🥉', top: '🏅', all: '☀️' };
 const evalTime = () => new Date(M.dayEnd() + M.DAILY_SETTLE).toLocaleTimeString(document.documentElement.lang || 'de', { hour: '2-digit', minute: '2-digit' });
@@ -5664,7 +5666,7 @@ function openSeason() {
   const icon = r => r.item ? STYLE[r.item.split(':')[0]].ico : r.chest ? CHEST_ICON[r.chest] : r.token ? '🚀' : '<i class="coin big"></i>';
   const name = r => r.item ? STYLE[r.item.split(':')[0]].items[r.item.split(':')[1]].name : r.chest ? M.CHEST[r.chest].name.replace('-Truhe', '').replace(' Truhe', '') : `${fmt(r.coins)}`;
   const claimable = tier - sn.claimed;
-  openSheet(`<div class="mono">Saison ${month} · noch ${M.seasonDaysLeft()} Tage</div><h2>🎟️ Saison-Pfad</h2>
+  openSheet(`<div class="mono">Saison ${month} · noch ${M.seasonDaysLeft()} Tage</div><h2>🎟️ ${M.SEASON_NAMES[M.seasonIndex(sn.key)]}</h2>
     <div class="row" style="gap:12px"><div class="tierbig">${tier}</div><div class="grow"><b>${tier >= M.SEASON_TIERS ? 'Alles geschafft!' : `Stufe ${tier + 1}: noch ${need - into} 💠`}</b><div class="lvbar wide"><i style="width:${tier >= M.SEASON_TIERS ? 100 : into / need * 100}%"></i></div><div class="small muted">💠 1 je 100 m · Duell-Plätze · Tagesaufgaben${(sn.dayPts || 0) >= M.SEASON_DAY_SOFT ? ' · <b>Tagesziel erreicht</b> – ab jetzt halbe 💠' : ` · heute ${sn.dayPts || 0}/${M.SEASON_DAY_SOFT}`}</div></div></div>
     <div class="exclusive">${items.map((k, i) => { const [c, id] = k.split(':'); return `<div class="${save.ownedStyle.includes(k) ? 'have' : ''}"><canvas width="168" height="168" data-ex="${k}"></canvas><b lang="de">${STYLE[c].items[id].name}</b><span>Stufe ${(i + 1) * 25}</span></div>`; }).join('')}</div>
     <div class="track" id="track">${Array.from({ length: M.SEASON_TIERS }, (_, i) => { const t = i + 1, r = M.seasonReward(t, sn.key), st = t <= sn.claimed ? 'got' : t <= tier ? 'ready' : 'lock';
@@ -6198,8 +6200,9 @@ function openTasks() {
 }
 function openAchievements() {
   const got = M.ACH.filter(a => save.ach[a.id]).length;
-  openSheet(`<div class="mono">Erfolge · ${got}/${M.ACH.length}</div><h2>Erfolge</h2>${trophyHtml()}
+  openSheet(`<div class="mono">Erfolge · ${got}/${M.ACH.length}</div><h2>Erfolge</h2>${trophyHtml()}${GameCenter.available ? '<button class="btn" id="ach-gc" style="width:100%;margin:4px 0 12px">🎮 Game Center</button>' : ''}
     ${M.ACH.map(a => { const v = a.n * M.achProgress(save, a); return `<div class="ach ${save.ach[a.id] ? 'got' : ''}"><span class="ai">${save.ach[a.id] ? '🏅' : '🔒'}</span><div class="grow"><b>${a.name}</b><span class="small">${a.unit ? fmt(a.n) + a.unit : a.desc}</span><div class="bar" style="background:rgba(27,18,64,.12)"><i style="width:${(v / a.n * 100).toFixed(0)}%"></i></div></div><span class="mono">+${a.reward}</span></div>`; }).join('')}`);
+  if ($('ach-gc')) $('ach-gc').onclick = async () => { if (!(await GameCenter.show())) toast('Game Center ist in den iPhone-Einstellungen ausgeschaltet.'); };
 }
 function openLevel() {
   const need = M.xpNeed(save.level), r = M.levelReward(save.level + 1);
@@ -6290,7 +6293,7 @@ addEventListener('resize', fitSoon); addEventListener('orientationchange', () =>
 try { document.fonts && document.fonts.ready.then(fitSoon); } catch {}
 function refreshHome() {
   acSeed();
-  $('m-duel-sub').textContent = save.duel.wins ? `${save.duel.wins} ${save.duel.wins === 1 ? 'Sieg' : 'Siege'}` : 'live zu viert';
+  $('m-duel-sub').textContent = M.duelEvent() ? 'Doppelte Preise' : save.duel.wins ? `${save.duel.wins} ${save.duel.wins === 1 ? 'Sieg' : 'Siege'}` : 'live zu viert';
   const today = C.dayKey(), week = C.weekKey();
   $('h-coins').textContent = fmt(save.coins);
   $('h-recm').textContent = `${fmt(save.bestH || 0)} m`;
@@ -6317,7 +6320,7 @@ const card = (id, fn) => { $(id).onclick = fn; };
 let hmMode = 'endless';
 function modeUi() {
   const rec = fmt(save.bestH || 0);
-  const T = { endless: [`${rec} m`, 'Dein Rekord'], duel: ['90 Sekunden', 'Live zu viert'], tour: [$('m-tour-sub').textContent, 'Alle spielen dieselbe Strecke'], daily: [$('m-daily-sub').textContent, 'Jeden Tag eine neue Strecke'] }[hmMode];
+  const T = { endless: [`${rec} m`, 'Dein Rekord'], duel: ['90 Sekunden', M.duelEvent() ? 'Doppelte Preise' : 'Live zu viert'], tour: [$('m-tour-sub').textContent, 'Alle spielen dieselbe Strecke'], daily: [$('m-daily-sub').textContent, 'Jeden Tag eine neue Strecke'] }[hmMode];
   $('hm-big').textContent = T[0]; $('hm-small').textContent = T[1];
   for (const b of $('hm-tabs').children) b.setAttribute('aria-pressed', String(b.dataset.m === hmMode));
 }
@@ -6390,6 +6393,16 @@ function adoptFinish() {
 if (ADOPTING) { openSheet('<div class="mono" id="ad-wait">Spielstand</div><h2>Wird geladen …</h2><p class="muted">Einen Moment – dein Spielstand kommt vom Server.</p>', false); setTimeout(adoptFinish, 15000); }
 else acctResume();
 Net.ensure().then(() => { if (Net.uid()) Monetize.setUser(Net.uid()); vaultFlush().catch(() => {}).finally(adoptFinish); acSeed(); if (Net.online()) refreshRemote(() => Net.config()).then(ok => { if (ok) { Monetize.refresh(); acctRow(); } }); }).catch(() => adoptFinish());
+// Game Center (iPhone/iPad) und Links aus App-Store-Events: skyrush://event/duell | cup | saison | tagesrun | erfolge
+GameCenter.init(() => save);
+const EVENT_GO = { duell: () => openDuel(), cup: () => save.tour.period !== C.weekKey() || save.tour.used < CONFIG.tournament.freeAttempts ? openTourLobby() : openLeaderboard('tournament'), saison: () => openSeason(), tagesrun: () => openLeaderboard('daily'), erfolge: () => openAchievements() };
+let eventT = 0;
+function goEvent(k, tries = 0) {
+  clearTimeout(eventT); if (!EVENT_GO[k] || tries > 200) return;
+  if ((G && !G.over) || $('home').hidden || sheetOpen) return void (eventT = setTimeout(goEvent, 600, k, tries + 1));   // nie einen Lauf oder ein offenes Fenster unterbrechen
+  EVENT_GO[k]();
+}
+onEventLink(k => { clearTimeout(eventT); eventT = setTimeout(goEvent, 900, k); });
 // Direkt zum Duell (Link „#duel“ von der Info-Seite)
 if (location.hash === '#duel') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { if (!G && !sheetOpen) openDuel(); }, 700); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Vault.q.length) vaultFlush(); });
@@ -6400,7 +6413,7 @@ if (AC.restored) setTimeout(() => toast('Spielstand wurde wiederhergestellt'), 1
 if (new URLSearchParams(location.search).has('debug') && !Monetize.portal) setTimeout(openRevenue, 300);   // nur ?debug, nie auf Portalen (dort hängt z. B. sdk_debug an der Adresse)
 if (native) cap.Plugins?.SplashScreen?.hide?.();
 if ('serviceWorker' in navigator && !native && !Monetize.portal && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-if (DEV_HOST) window.__sky = { openProfile, get G() { return G; }, bgBench: (y, n = 60, low = false) => { const oc = cam, ol = lowFx; cam = y; lowFx = low; drawBackground(0, y); ctx.getImageData(0, 0, 1, 1); const t0 = performance.now(); for (let i = 0; i < n; i++) { drawBackground(1 + i / 60, y); ctx.getImageData(0, 0, 1, 1); } const r = (performance.now() - t0) / n; cam = oc; lowFx = ol; return r; }, worldAt: y => C.worldAt(y), oppsOnScreen: () => { const at = (p, fx = 0, fy = 0) => { const px = p.ox + (p.x - p.ox) * alpha + fx, py = p.oy + (p.y - p.oy) * alpha + fy; return { x: sx(px * C.LANE_W + C.LANE_W / 2), y: sy(py) - SZ.player * S * 1.12, down: p.down || 0 }; }; return { me: G ? at(G.p) : null, opps: (DUEL.opps || []).map(o => at(o.s.p, o.fx, o.fy)), colX, colW, cw, ch }; }, stepFrame: t => { perfN = 0; perfSum = 0; frameBody(t); }, fnBench: (name, y, n = 40) => { const F = { glow: () => drawHeavenGlow(1, y), amb: () => drawAmbient(1, y), fx: () => { const [A] = biomeBlend(y); drawWorldFx(A, 1, 1, y); }, bg: () => drawBackground(1, y), walls: () => drawWalls(1, 1 / 60) }[name]; const oc = cam; cam = y; F(); ctx.getImageData(0, 0, 1, 1); const t0 = performance.now(); for (let i = 0; i < n; i++) { F(); ctx.getImageData(0, 0, 1, 1); } cam = oc; return (performance.now() - t0) / n; }, paintBg: (y, t = 1, wy = null) => { const oc = cam; cam = y; drawBackground(t, y); drawWalls(t); if (wy !== null) { const p = { id: 1, lane: C.START_LANE, y: y + 200, type: '' }; for (let i = 0; i < 6; i++) drawPlatform({ id: i * 3 + 1, lane: 3 + i, y: y + 120 + i * 70, type: '' }, t, 0); } cam = oc; return cv.toDataURL('image/jpeg', .82); }, Monetize, previewChar, openTourLobby, showTourPrize, showDailyPrize, openLeaderboard, openShop, showResults, showRestore, wallBench: n => { const t0 = performance.now(); for (let i = 0; i < n; i++) drawWalls(i / 60, 1 / 60, G, G.p.x, G.p.y); return (performance.now() - t0) / n; }, train: r => startTraining(r), restore: r => { save.restoreMsg = r; showRestore(); }, duelSetup: (r) => duelSetup(r || {}, () => {}, () => {}), duelLobby: (r, q) => duelLobby(r, q), edge: (k, f = 2.5) => { edgeK = k; edgeFx = f; }, Vault, vaultFlush, eco, act, startGame, C, save, DUEL, openDuel, openShop, openSeason, closeSheet: () => closeSheet(), openChests: () => openChests(), refresh: () => refreshHome(), openAchievements, openLeaderboard, openLevel, openMissions, openSets, openSettings, openStreak, openTasks, openWheel, offerRescue: (...a) => offerRescue(...a), tutorial: () => tutorial() };
+if (DEV_HOST) window.__sky = { goEvent, GameCenter, openRewards, openProfile, get G() { return G; }, bgBench: (y, n = 60, low = false) => { const oc = cam, ol = lowFx; cam = y; lowFx = low; drawBackground(0, y); ctx.getImageData(0, 0, 1, 1); const t0 = performance.now(); for (let i = 0; i < n; i++) { drawBackground(1 + i / 60, y); ctx.getImageData(0, 0, 1, 1); } const r = (performance.now() - t0) / n; cam = oc; lowFx = ol; return r; }, worldAt: y => C.worldAt(y), oppsOnScreen: () => { const at = (p, fx = 0, fy = 0) => { const px = p.ox + (p.x - p.ox) * alpha + fx, py = p.oy + (p.y - p.oy) * alpha + fy; return { x: sx(px * C.LANE_W + C.LANE_W / 2), y: sy(py) - SZ.player * S * 1.12, down: p.down || 0 }; }; return { me: G ? at(G.p) : null, opps: (DUEL.opps || []).map(o => at(o.s.p, o.fx, o.fy)), colX, colW, cw, ch }; }, stepFrame: t => { perfN = 0; perfSum = 0; frameBody(t); }, fnBench: (name, y, n = 40) => { const F = { glow: () => drawHeavenGlow(1, y), amb: () => drawAmbient(1, y), fx: () => { const [A] = biomeBlend(y); drawWorldFx(A, 1, 1, y); }, bg: () => drawBackground(1, y), walls: () => drawWalls(1, 1 / 60) }[name]; const oc = cam; cam = y; F(); ctx.getImageData(0, 0, 1, 1); const t0 = performance.now(); for (let i = 0; i < n; i++) { F(); ctx.getImageData(0, 0, 1, 1); } cam = oc; return (performance.now() - t0) / n; }, paintBg: (y, t = 1, wy = null) => { const oc = cam; cam = y; drawBackground(t, y); drawWalls(t); if (wy !== null) { const p = { id: 1, lane: C.START_LANE, y: y + 200, type: '' }; for (let i = 0; i < 6; i++) drawPlatform({ id: i * 3 + 1, lane: 3 + i, y: y + 120 + i * 70, type: '' }, t, 0); } cam = oc; return cv.toDataURL('image/jpeg', .82); }, Monetize, previewChar, openTourLobby, showTourPrize, showDailyPrize, openLeaderboard, openShop, showResults, showRestore, wallBench: n => { const t0 = performance.now(); for (let i = 0; i < n; i++) drawWalls(i / 60, 1 / 60, G, G.p.x, G.p.y); return (performance.now() - t0) / n; }, train: r => startTraining(r), restore: r => { save.restoreMsg = r; showRestore(); }, duelSetup: (r) => duelSetup(r || {}, () => {}, () => {}), duelLobby: (r, q) => duelLobby(r, q), edge: (k, f = 2.5) => { edgeK = k; edgeFx = f; }, Vault, vaultFlush, eco, act, startGame, C, save, DUEL, openDuel, openShop, openSeason, closeSheet: () => closeSheet(), openChests: () => openChests(), refresh: () => refreshHome(), openAchievements, openLeaderboard, openLevel, openMissions, openSets, openSettings, openStreak, openTasks, openWheel, offerRescue: (...a) => offerRescue(...a), tutorial: () => tutorial() };
 </script>
 </body>
 </html>
