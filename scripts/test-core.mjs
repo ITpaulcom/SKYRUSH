@@ -184,9 +184,9 @@ ok(C.weekKey(new Date('2026-10-21T12:00:00Z')) === '2026-W43', 'Wochen-Schlüsse
   }
   ok(rep === 0 && near === 0, `Welten: nie dieselbe Welt innerhalb von 3 Schritten (${N} Welten geprüft)`);
   ok(unlinked === 0, 'Welten: jeder Wechsel nach 10.000 m führt in eine passende Nachbarwelt');
-  ok(bases.size === 26, `Welten: alle 26 Hintergründe kommen vor (${bases.size})`);
-  const seen = new Set(); for (let i = 0; i < C.BIOMES.length + 9; i++) seen.add(C.worldInfo(i).base);
-  ok(seen.size === 26, 'Welten: bis 20.000 m hat man jede Welt einmal gesehen');
+  ok(bases.size === 40, `Welten: alle 40 Hintergründe kommen vor (${bases.size})`);
+  const seen = new Set(); for (let i = 0; i < C.BIOMES.length + 18; i++) seen.add(C.worldInfo(i).base);
+  ok(seen.size === 40, 'Welten: bis 30.000 m hat man jede Welt einmal gesehen');
   ok(C.worldAt(100000).special === 1 && C.worldAt(109000).i === C.BIOMES.length, 'Himmelstor bei 10.000 m, danach erste endlose Welt');
   ok(C.worldInfo(C.BIOMES.length + 3).at > C.worldInfo(C.BIOMES.length + 2).at, 'Welt-Höhen steigen');
 }

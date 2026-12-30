@@ -62,23 +62,27 @@ export function powerDur(kind, lv) {
   return P.base + P.per * a + Math.floor(P.per * b / 2);
 }
 // Welten (nur Darstellung, beeinflusst die Simulation nicht).
-// Bis 10.000 m: eine feste Reise durch 17 Welten, jede führt erzählerisch in die nächste
+// Bis 10.000 m: eine feste Reise durch 25 Welten, jede führt erzählerisch in die nächste
 // (Stadt → durch Wolken und Gewitter in die Nacht → ins All → zum Mond → durch Galaxien, Eis, Kometen → Wüste, Sonne, Schwarzes Loch → Hyperraum → fremde Stadt).
 // Danach je 10.000-m-Abschnitt (nach dem Himmelstor) 9 Welten à ~1.000 m. Die Reihenfolge ist keine Zufallsmischung,
 // sondern eine Wanderung über passende Nachbarwelten (NEXT): Es geht immer in eine Welt, die thematisch anschließt,
 // und zwar in die, die am längsten nicht dran war. Kommt eine Welt wieder, dann in neuer Farbe mit römischer Ziffer.
 // base = Nummer der Hintergrund-Grafik (8 = Himmelstor).
 export const BIOMES = [
-  { at: 0, name: 'Stadt', base: 0 }, { at: 2500, name: 'Wolken', base: 1 }, { at: 5500, name: 'Gewitterfront', base: 19 }, { at: 8500, name: 'Polarlicht', base: 2 },
-  { at: 12000, name: 'Weltall', base: 3 }, { at: 16500, name: 'Mondbasis', base: 20 }, { at: 21500, name: 'Sternennebel', base: 4 }, { at: 27000, name: 'Kristallgalaxie', base: 5 },
-  { at: 33000, name: 'Eismond', base: 21 }, { at: 39000, name: 'Kometensturm', base: 11 }, { at: 46000, name: 'Ringplanet', base: 9 }, { at: 53000, name: 'Wüstenplanet', base: 23 },
-  { at: 60000, name: 'Sonnenkorona', base: 6 }, { at: 67000, name: 'Schwarzes Loch', base: 10 }, { at: 74000, name: 'Hyperraum', base: 7 }, { at: 81000, name: 'Neonstadt', base: 14 },
-  { at: 88000, name: 'Quallenmeer', base: 12 },
+  { at: 0, name: 'Stadt', base: 0 }, { at: 2500, name: 'Wolken', base: 1 }, { at: 5000, name: 'Kirschblütental', base: 27 }, { at: 8000, name: 'Gewitterfront', base: 19 },
+  { at: 11000, name: 'Regenbogenfälle', base: 28 }, { at: 14000, name: 'Riesengarten', base: 29 }, { at: 17000, name: 'Winterdorf', base: 32 }, { at: 20500, name: 'Polarlicht', base: 2 },
+  { at: 24000, name: 'Weltall', base: 3 }, { at: 28000, name: 'Mondbasis', base: 20 }, { at: 32000, name: 'Pixelwelt', base: 34 }, { at: 36000, name: 'Sternennebel', base: 4 },
+  { at: 40000, name: 'Kristallgalaxie', base: 5 }, { at: 44500, name: 'Eismond', base: 21 }, { at: 49000, name: 'Kometensturm', base: 11 }, { at: 53500, name: 'Ringplanet', base: 9 },
+  { at: 58000, name: 'Wüstenplanet', base: 23 }, { at: 62500, name: 'Drachenberge', base: 37 }, { at: 67000, name: 'Sonnenkorona', base: 6 }, { at: 71500, name: 'Schwarzes Loch', base: 10 },
+  { at: 76000, name: 'Hyperraum', base: 7 }, { at: 80500, name: 'Klangwelt', base: 40 }, { at: 85000, name: 'Neonstadt', base: 14 }, { at: 89500, name: 'Geisterschloss', base: 31 },
+  { at: 94500, name: 'Quallenmeer', base: 12 },
 ];
 // Hintergrund-Nummer → Grundname (für die endlosen Abschnitte)
 export const WORLD_NAMES = { 1: 'Wolken', 2: 'Polarlicht', 3: 'Weltall', 4: 'Sternennebel', 5: 'Kristallgalaxie', 6: 'Sonnenkorona', 7: 'Hyperraum', 9: 'Ringplanet', 10: 'Schwarzes Loch',
   11: 'Kometensturm', 12: 'Quallenmeer', 13: 'Bonbonwolken', 14: 'Neonstadt', 15: 'Lavaplanet', 16: 'Prismenwelt', 17: 'Uhrwerk-Kosmos', 18: 'Himmelsinseln',
-  19: 'Gewitterfront', 20: 'Mondbasis', 21: 'Eismond', 22: 'Pilzwald', 23: 'Wüstenplanet', 24: 'Korallenriff', 25: 'Raumstation', 26: 'Laternenhimmel' };
+  19: 'Gewitterfront', 20: 'Mondbasis', 21: 'Eismond', 22: 'Pilzwald', 23: 'Wüstenplanet', 24: 'Korallenriff', 25: 'Raumstation', 26: 'Laternenhimmel',
+  27: 'Kirschblütental', 28: 'Regenbogenfälle', 29: 'Riesengarten', 30: 'Versunkene Stadt', 31: 'Geisterschloss', 32: 'Winterdorf', 33: 'Dschungeltempel', 34: 'Pixelwelt', 35: 'Spielzeugland',
+  36: 'Luftschiffhafen', 37: 'Drachenberge', 38: 'Kristallhöhle', 39: 'Papierwelt', 40: 'Klangwelt' };
 // Welche Welten zusammenpassen (beide Richtungen). Himmel ↔ Nacht ↔ nahes All ↔ Galaxien ↔ Eis ↔ Feuer ↔ Extreme ↔ Technik ↔ Leben
 const LINKS = [
   [1, 19], [1, 13], [1, 18], [19, 2], [19, 26], [13, 18], [18, 26], [26, 2], [13, 24], [18, 22], [26, 14],
@@ -86,9 +90,11 @@ const LINKS = [
   [4, 5], [4, 16], [4, 12], [5, 16], [5, 21], [5, 11], [16, 7], [21, 11], [11, 9],
   [9, 23], [23, 15], [23, 6], [15, 6], [6, 10], [15, 17], [10, 7], [10, 4], [7, 14],
   [12, 22], [12, 24], [22, 24], [12, 14], [17, 16], [26, 25], [25, 16],
+  [27, 1], [27, 28], [27, 26], [28, 19], [28, 29], [28, 18], [29, 32], [29, 13], [29, 22], [32, 2], [32, 21], [34, 20], [34, 4], [34, 35], [37, 23], [37, 6], [37, 31], [40, 7], [40, 14], [40, 34],
+  [31, 14], [31, 12], [31, 22], [33, 22], [33, 24], [33, 37], [30, 24], [30, 18], [30, 12], [36, 18], [36, 26], [36, 17], [39, 26], [39, 13], [39, 27], [35, 13], [35, 17], [38, 16], [38, 15], [38, 5],
 ];
-// Erster endloser Abschnitt (nach dem Goldenen Himmelstor): die 9 Welten, die man bis dahin noch nicht kannte – als zusammenhängende Kette
-const FIRST_BLOCK = [22, 24, 13, 18, 26, 25, 16, 17, 15];
+// Nach dem Goldenen Himmelstor: die 15 Welten, die man bis dahin noch nicht kannte – als zusammenhängende Kette
+const FIRST_BLOCK = [22, 33, 24, 30, 18, 36, 26, 39, 13, 35, 17, 25, 16, 38, 15];
 export const NEXT = {};
 for (const [a, b] of LINKS) { (NEXT[a] ||= []).push(b); (NEXT[b] ||= []).push(a); }
 const PER_BLOCK = 9, BLOCK_OFF = 9000, BLOCK_LEN = 100000, SLOT = Math.floor((BLOCK_LEN - BLOCK_OFF) / PER_BLOCK);

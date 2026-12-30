@@ -197,9 +197,9 @@ export function dayEnd(d = new Date()) { return Date.UTC(d.getUTCFullYear(), d.g
 
 // ---------- Glücksrad ----------
 export const WHEEL = [
-  { label: '50', coins: 50, col: '#FFC83D' }, { label: '🚀', token: 1, col: '#38C6FF' }, { label: '100', coins: 100, col: '#FF5A7A' },
-  { label: '🎁', chest: 'bronze', col: '#3BE8A4' }, { label: '150', coins: 150, col: '#B25CFF' }, { label: '30', coins: 30, col: '#FF8A2B' },
-  { label: '🎁', chest: 'silver', col: '#7FD3FF' }, { label: '300', coins: 300, col: '#FFE066' },
+  { label: '50', coins: 50, col: '#FFB020' }, { label: '🚀', token: 1, col: '#2E9BFF' }, { label: '100', coins: 100, col: '#F2465E' },
+  { label: '🎁', chest: 'bronze', col: '#24BE82' }, { label: '150', coins: 150, col: '#8E52F5' }, { label: '30', coins: 30, col: '#FF7A2B' },
+  { label: '🎁', chest: 'silver', col: '#1FB6D2' }, { label: '300', coins: 300, col: '#EC4AB0' },
 ];
 export const WHEEL_WEIGHTS = [22, 10, 18, 10, 12, 20, 5, 3];
 export function spinPick(rnd = Math.random) {
