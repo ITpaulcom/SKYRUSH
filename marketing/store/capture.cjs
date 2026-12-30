@@ -1,7 +1,7 @@
 // Echte Spielszenen für die Store-Bilder. node capture.cjs <format> <sprachen|alle> <ausgabe> [szenen] [--pick]
 // Voraussetzung: statischer Server mit www auf Port 8793. Zufall und Zeit sind fest, dadurch in jeder Sprache dieselbe Szene.
 const { chromium } = require('playwright'); const fs = require('fs');
-const FMT = { phone: [390, 855, 3], play: [390, 722, 3], ipad: [768, 1030, 2.25] };
+const FMT = { phone: [390, 855, 3], play: [390, 722, 3], ipad: [768, 1030, 2.25], pc: [1280, 720, 1.5] };
 const [fmt, langs, out, only] = process.argv.slice(2); const PICK = process.argv.includes('--pick');
 const ALL = ['de', 'en', 'es', 'fr', 'it', 'pt', 'tr', 'pl', 'id', 'ja', 'ko'], [W, H, D] = FMT[fmt], wait = ms => new Promise(r => setTimeout(r, ms));
 const FL = { de: 'de', en: 'us', es: 'es', fr: 'fr', it: 'it', pt: 'br', tr: 'tr', pl: 'pl', id: 'id', ja: 'jp', ko: 'kr' };
@@ -20,7 +20,7 @@ const SC = {
   lanes: [run('kiki', 5200), 120], worlds: [run('robo', 28600), 120], heaven: [run('glimmer', 99700), 120], worlds2: [run('pingo', +process.env.Y2 || 130500), 120],
   rush: [run('kiki', 40400, { jet: 'dragon', trail: 'rainbow', shoe: 'neon', hat: 'crown', face: 'stars' }, '__sky.G.p.rush = 900; __sky.G.rush = 1;'), 90],
 };
-const AT = { phone: { lanes: 80, worlds: 140, heaven: 80, worlds2: 80, rush: 80 }, play: { lanes: 60, worlds: 40, heaven: 80, worlds2: 80, rush: 60 }, ipad: { lanes: 60, worlds: 20, heaven: 80, worlds2: 40, rush: 80 } }[fmt];
+const AT = { phone: { lanes: 80, worlds: 140, heaven: 80, worlds2: 80, rush: 80 }, play: { lanes: 60, worlds: 40, heaven: 80, worlds2: 80, rush: 60 }, ipad: { lanes: 60, worlds: 20, heaven: 80, worlds2: 40, rush: 80 }, pc: { lanes: 80, worlds: 60, heaven: 80, worlds2: 60, rush: 80 } }[fmt];
 const UI = {
   home: async p => {},
   lobby: async (p, o, me) => { await p.evaluate(async ([N, me, a]) => { const { Net } = await import('./net.js'); const u = Net.uid(), s = __sky.save, st = s.style || {};
@@ -37,7 +37,7 @@ const UI = {
     const SAVE = { tutorial: true, hintRuns: 99, name: ME, avatar: 'f:' + FL[L], coins: 12450, bestH: 8420, best: 31250, lastH: 6110, bonusDay: today, milestone: 1, worldMaxAt: 999999, games: 140, newW: Array.from({ length: 60 }, (_, i) => i), owned: ['hops', 'kiki', 'robo', 'sprout', 'glimmer', 'pingo', 'aurum', 'flammi'], char: 'hops', haptics: false, sound: false, streak: { day: today, count: 4, claimed: today } };
     const keys = [...Object.keys(SC), ...Object.keys(UI)]; tries = 0;
     while (keys.length) { const n = keys.shift(); if (only && !only.startsWith('--') && !only.split(',').includes(n)) continue;
-      const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: D, hasTouch: true, isMobile: true, locale: L, serviceWorkers: 'block' });
+      const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: D, hasTouch: fmt !== 'pc', isMobile: fmt !== 'pc', locale: L, serviceWorkers: 'block' });
       await c.addInitScript(([s, l, d]) => { localStorage.setItem('skyrush.lang', l); localStorage.setItem('skyrush.consent', JSON.stringify({ v: 1, ads: false, at: Date.now() })); localStorage.setItem('skyrush.save.v1', s); localStorage.setItem('sr_gfx', '0'); window.__noAutoGfx = true; window.__dprMax = d; window.__seed = q => { let r = q; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; }; }, [JSON.stringify(SAVE), L, D]);
       const p = await c.newPage(); p.on('pageerror', e => console.log('ERR', L, n, e.message));
       // schwebende Wörter (BOING! …) im Standbild weglassen

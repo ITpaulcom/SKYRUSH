@@ -79,7 +79,7 @@ Den Großteil verdienen die freiwilligen Videos (Zweite Chance, Münzen verdoppe
 ### Tablet-Bilder für Google Play
 
 Google verlangt für 7 und 10 Zoll 9:16, die iPad-Bilder (3:4) passen nicht, und Handybilder gehören dort nicht hin.
-Nach neuen iPad-Bildern: `python3 scripts/play-tablet.py`, dann `NODE_PATH=$(npm root -g) node scripts/play-tablet.cjs`.
+Neue Store-Bilder: `www` auf Port 8793 bereitstellen, dann in `marketing/store` je Format `node capture.cjs phone|ipad|play alle /home/claude/raw/<format>` und danach `node render.cjs`.
 Ergebnis: `store/screenshots/play-tablet/de-DE/`. In der Play Console in beide Tablet-Bereiche einsetzen, in der Bibliothek in der Reihenfolge 01 bis 08 anhaken.
 
 ### Game Center und App-Store-Events (iPhone/iPad, ab App 1.8.0)
