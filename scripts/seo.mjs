@@ -16,11 +16,12 @@ import { BIOMES, worldAt } from '../www/core.js';
 const ROOT = process.cwd(), SITE = path.join(ROOT, 'site');
 export const LANGS = ['de', 'en', 'es', 'fr', 'it', 'pt', 'tr', 'pl', 'id', 'ja', 'ko'];
 // Welten des Spiels: Reihenfolge und Höhe aus www/core.js, Farben aus BIO in www/index.html, Namen aus den Spiel-Übersetzungen
-function worldList() {
+export function worldList() {
   const col = [...fs.readFileSync(path.join(ROOT, 'www', 'index.html'), 'utf8').split('const BIO = [')[1].split('];')[0].matchAll(/top: '(#\w+)', mid: '(#\w+)', bot: '(#\w+)'/g)].map(m => m.slice(1));
-  const list = BIOMES.map(b => [b.name, b.at / 10, ...col[b.base]]); list.push(['Goldenes Himmelstor', -10000, ...col[8]]);
-  const seen = new Set(list.map(w => w[0]));
-  for (let y = 100000; y < 400000; y += 250) { const w = worldAt(y); if (!seen.has(w.name) && !/Himmelstor/.test(w.name)) { seen.add(w.name); list.push([w.name, Math.round(y / 1000) * 100, ...col[w.base]]); } }
+  const list = BIOMES.map(b => [b.name, b.at / 10, ...col[b.base]]);
+  const seen = new Set(BIOMES.map(b => b.base)); seen.add(8);   // 8 = Himmelstor (alle Varianten): zählt nicht als eigene Welt
+  for (let y = 100000; y < 400000; y += 250) { const w = worldAt(y); if (!seen.has(w.base)) { seen.add(w.base); list.push([w.name, Math.round(y / 1000) * 100, ...col[w.base]]); } }
+  list.push(['Goldenes Himmelstor', -10000, ...col[8]]);
   return list;
 }
 const HREF = { pt: 'pt-BR' };                       // hreflang-Code (Inhalte sind brasilianisches Portugiesisch)
