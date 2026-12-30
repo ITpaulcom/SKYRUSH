@@ -8,8 +8,8 @@ const STORE = ['duel', 'lobby', 'lanes', 'worlds', 'heaven', 'worlds2', 'rush', 
 const SETS = {
   iphone: { raw: 'phone', W: 1320, H: 2868, list: [['04-heaven', 'heaven'], ['05-worlds2', 'worlds2'], ['06-chest', 'chest'], ['07-rush', 'rush'], ['08-lanes', 'lanes'], ['09-home', 'home'], ['10-shop', 'shop']], f: { w: 1104, r: 98, pad: 20, top: 330 }, t: 128, s: 47, y: 104 },
   ipad: { raw: 'ipad', W: 2064, H: 2752, list: [['01-duel', 'duel'], ['02-worlds', 'worlds'], ['03-lobby', 'lobby'], ['04-heaven', 'heaven'], ['05-worlds2', 'worlds2'], ['06-chest', 'chest'], ['07-rush', 'rush'], ['08-lanes', 'lanes'], ['09-home', 'home'], ['10-shop', 'shop']], f: { w: 1700, r: 84, pad: 20, top: 372 }, t: 132, s: 54, y: 96 },
-  play: { raw: 'play', W: 1080, H: 1920, langs: ['de', 'en'], list: [['01-duel', 'duel'], ['02-worlds', 'worlds'], ['03-lobby', 'lobby'], ['04-heaven', 'heaven'], ['05-worlds2', 'worlds2'], ['06-chest', 'chest'], ['07-rush', 'rush'], ['08-home', 'home']], f: { w: 850, r: 74, pad: 16, top: 262 }, t: 96, s: 37, y: 74 },
-  tablet: { raw: 'ipad', W: 1440, H: 2560, langs: ['de', 'en'], two: true, list: [['tablet-01-duel', 'duel'], ['tablet-02-worlds', 'worlds'], ['tablet-03-lobby', 'lobby'], ['tablet-04-heaven', 'heaven'], ['tablet-05-worlds2', 'worlds2'], ['tablet-06-chest', 'chest'], ['tablet-07-rush', 'rush'], ['tablet-08-home', 'home']], f: { w: 1290, r: 72, pad: 22, top: 700 }, t: 176, s: 58, y: 120 },
+  play: { raw: 'play', W: 1080, H: 1920, list: [['01-duel', 'duel'], ['02-worlds', 'worlds'], ['03-lobby', 'lobby'], ['04-heaven', 'heaven'], ['05-worlds2', 'worlds2'], ['06-chest', 'chest'], ['07-rush', 'rush'], ['08-home', 'home']], f: { w: 850, r: 74, pad: 16, top: 262 }, t: 96, s: 37, y: 74 },
+  tablet: { raw: 'ipad', W: 1440, H: 2560, two: true, list: [['tablet-01-duel', 'duel'], ['tablet-02-worlds', 'worlds'], ['tablet-03-lobby', 'lobby'], ['tablet-04-heaven', 'heaven'], ['tablet-05-worlds2', 'worlds2'], ['tablet-06-chest', 'chest'], ['tablet-07-rush', 'rush'], ['tablet-08-home', 'home']], f: { w: 1290, r: 72, pad: 22, top: 700 }, t: 176, s: 58, y: 120 },
   site: { raw: 'phone', W: 1080, H: 1920, list: [['1', 'home'], ['2', 'duel'], ['3', 'worlds'], ['4', 'heaven']], f: { w: 742, r: 74, pad: 16, top: 262 }, t: 92, s: 36, y: 74 },
 };
 const OUT = { iphone: l => `store/appstore/iphone-6.9/${l}`, ipad: l => `store/appstore/ipad/${l}`, play: l => `store/screenshots/play-phone/${l}`, tablet: l => `store/screenshots/play-tablet/${l}`, site: (l, k) => `site/img/${k}` };
@@ -36,7 +36,7 @@ const fit = () => { const f = (e, max) => { let z = parseFloat(getComputedStyle(
   const { CAP, LOC } = await import('./captions.mjs'), base = () => `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch(), p = await b.newPage();
   const want = !process.argv[2] || process.argv[2] === 'alle' ? null : process.argv[2].split(','), sets = (process.argv[3] || 'iphone,ipad,play,tablet,pano,site,og').split(',');
   for (const [loc, l] of Object.entries(LOC)) { if (want && !want.includes(l)) continue;
-    for (const n of sets) { if (n === 'pano' || n === 'og') continue; const S = SETS[n]; if (S.langs && !S.langs.includes(l)) continue;
+    for (const n of sets) { if (n === 'pano' || n === 'og') continue; let S = SETS[n]; if (n === 'play' && !fs.existsSync(`${RAW}/play/${l}-duel.png`)) S = { ...S, raw: 'phone', f: SETS.site.f, t: 92, s: 36 };   // ohne eigene Aufnahme: Handyszene im 9:16-Bild
       const dir = path.join(ROOT, OUT[n](loc, l)); fs.mkdirSync(dir, { recursive: true }); if (n !== 'site') for (const f of fs.readdirSync(dir)) if (n !== 'iphone' || !/pano/.test(f)) fs.unlinkSync(path.join(dir, f));
       await p.setViewportSize({ width: S.W, height: S.H }); await p.goto(base() + '/leer');
       for (const [file, sc] of S.list) { const buf = fs.readFileSync(`${RAW}/${S.raw}/${l}-${sc}.png`), size = [buf.readUInt32BE(16), buf.readUInt32BE(20)];
