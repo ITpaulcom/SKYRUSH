@@ -1,7 +1,8 @@
 # Import-Ordner für den Microsoft Store bauen: python3 build_ms.py  -> /tmp/msout/Import-Ordner
 import csv,json,os,shutil
 from PIL import Image
-OLD='/mnt/user-data/uploads/Projekte/sky-rush/MATERIAL/1 Store-Paket/Microsoft Store/Import-Ordner/listingData.csv'
+import imagequant   # pip install imagequant – 256 Farben, ein Drittel der Größe
+OLD=os.environ.get('MSCSV','/mnt/user-data/uploads/Projekte/sky-rush/MATERIAL/1 Store-Paket/Microsoft Store/Import-Ordner/listingData.csv')
 R='/home/claude/skyrush/'; O='/tmp/msout/Import-Ordner/'
 shutil.rmtree(O,ignore_errors=True); os.makedirs(O+'art'); os.makedirs(O+'screenshots')
 rows=list(csv.reader(open(OLD,encoding='utf-8-sig'))); H=rows[0]
@@ -19,7 +20,7 @@ for r in rows[1:]:
         elif f=='ReleaseNotes': r[i]=neu[l].split('\n',1)[1]
         elif f.startswith('DesktopScreenshot') and f[17:].isdigit() and int(f[17:])<=8:
             n=SH[int(f[17:])-1]; rel=f'screenshots/{k}-{int(f[17:])}-{n}.png'; r[i]='Import-Ordner/'+rel   # Partner Center will den Ordnernamen im Pfad
-            im=Image.open(f'/home/claude/raw/pc/{k}-{n}.png').convert('RGB'); assert im.size==(1920,1080); im.save(O+rel)
+            im=Image.open(f'/home/claude/raw/pc/{k}-{n}.png').convert('RGB'); assert im.size==(1920,1080); imagequant.quantize_pil_image(im.convert('RGBA'),dithering_level=1.0,max_colors=256).save(O+rel,optimize=True)
         elif f=='SearchTerm1': r[i]='sky duell'
         elif f=='SearchTerm2': r[i]='sky rush'
         elif r[i].startswith('art/'): r[i]='Import-Ordner/'+r[i]
