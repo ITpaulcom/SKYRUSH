@@ -11,13 +11,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { BIOMES, worldAt } from '../www/core.js';
 
 const ROOT = process.cwd(), SITE = path.join(ROOT, 'site');
 export const LANGS = ['de', 'en', 'es', 'fr', 'it', 'pt', 'tr', 'pl', 'id', 'ja', 'ko'];
-// Welten des Spiels (Farben wie im Spiel, Höhe in Metern) – Namen kommen aus den Spiel-Übersetzungen
-const WORLDS = [['Stadt', 0, '#FF7EB3', '#FFA37A', '#FFD36E'], ['Wolken', 250, '#3DA9FF', '#7FD3FF', '#D6F4FF'], ['Gewitterfront', 550, '#141A30', '#36405E', '#66769A'],
-  ['Polarlicht', 850, '#071A3A', '#0E3B5C', '#1F6D7A'], ['Weltall', 1200, '#06021A', '#1B0B4A', '#3A1470'], ['Mondbasis', 1650, '#03040F', '#11163A', '#2A3260'],
-  ['Sternennebel', 2150, '#14012E', '#43105F', '#9A2A72'], ['Kristallgalaxie', 2700, '#020B26', '#0B2E5C', '#17708E'], ['Goldenes Himmelstor', -10000, '#3A1C6E', '#F29A6B', '#FFE7A3']];   // muss zu BIOMES in www/core.js passen
+// Welten des Spiels: Reihenfolge und Höhe aus www/core.js, Farben aus BIO in www/index.html, Namen aus den Spiel-Übersetzungen
+function worldList() {
+  const col = [...fs.readFileSync(path.join(ROOT, 'www', 'index.html'), 'utf8').split('const BIO = [')[1].split('];')[0].matchAll(/top: '(#\w+)', mid: '(#\w+)', bot: '(#\w+)'/g)].map(m => m.slice(1));
+  const list = BIOMES.map(b => [b.name, b.at / 10, ...col[b.base]]); list.push(['Goldenes Himmelstor', -10000, ...col[8]]);
+  const seen = new Set(list.map(w => w[0]));
+  for (let y = 100000; y < 400000; y += 250) { const w = worldAt(y); if (!seen.has(w.name) && !/Himmelstor/.test(w.name)) { seen.add(w.name); list.push([w.name, Math.round(y / 1000) * 100, ...col[w.base]]); } }
+  return list;
+}
 const HREF = { pt: 'pt-BR' };                       // hreflang-Code (Inhalte sind brasilianisches Portugiesisch)
 const DIR_NAMES = { de: 'Deutsch', en: 'English', es: 'Español', fr: 'Français', it: 'Italiano', pt: 'Português', tr: 'Türkçe', pl: 'Polski', id: 'Bahasa Indonesia', ja: '日本語', ko: '한국어' };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -82,7 +87,7 @@ export function build({ origin, out = path.join(ROOT, '.publish'), cfg = readCfg
   const urls = [];
   const gameT = l => { try { return l === 'de' ? {} : JSON.parse(fs.readFileSync(path.join(ROOT, 'www', 'lang', l + '.json'), 'utf8')); } catch { return {}; } };
   const worldsHtml = (l, t) => { const g = gameT(l), nf = new Intl.NumberFormat(HREF[l] || l);
-    return WORLDS.map(([n, m, a, b, c]) => `<div class="w" style="--a:${a};--b:${b};--c:${c}"><b>${esc(g[n] || n)}</b><span>${esc((m < 0 ? t.every_m : t.from_m).replace('{}', nf.format(Math.abs(m))))}</span></div>`).join(''); };
+    return worldList().map(([n, m, a, b, c]) => `<div class="w" style="--a:${a};--b:${b};--c:${c}"><b>${esc(g[n] || n)}</b><span>${esc((m < 0 ? t.every_m : t.from_m).replace('{}', nf.format(Math.abs(m))))}</span></div>`).join(''); };
 
   // ---------- Info-Seiten je Sprache ----------
   for (const l of LANGS) {

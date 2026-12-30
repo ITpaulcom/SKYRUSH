@@ -69,9 +69,9 @@ const q = new URLSearchParams(location.search), L = q.get('lang') || 'de', C = J
 document.getElementById('c1').innerHTML = C.duel[0];
 document.getElementById('c2').innerHTML = C.lobby[0]; document.getElementById('s2').textContent = C.lobby[1];
 document.getElementById('c3').innerHTML = C.worlds[0]; document.getElementById('s3').textContent = C.worlds[1];
-document.getElementById('i1').src = `/__raw/${L}-phone-duel.png`;
-document.getElementById('i2').src = `/__raw/${L}-phone-lobby.png`;
-document.getElementById('i3').src = `/__raw/${L}-phone-worlds.png`;
+document.getElementById('i1').src = `/__raw/phone/${L}-duel.png`;
+document.getElementById('i2').src = `/__raw/phone/${L}-lobby.png`;
+document.getElementById('i3').src = `/__raw/phone/${L}-worlds.png`;
 let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
 // Sterne: nach rechts dichter
 const sc = document.getElementById('stars').getContext('2d');
