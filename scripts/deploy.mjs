@@ -6,6 +6,11 @@ import fs from 'node:fs';
 const NL = 'npx --yes netlify-cli@27';
 const run = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', ...opts });
 const out = cmd => execSync(cmd, { encoding: 'utf8', stdio: ['inherit', 'pipe', 'inherit'] });
+// Schlüssel bei Netlify hinterlegen: Fehler brechen das Veröffentlichen nicht ab (der bisherige Wert bleibt dort stehen), und der Wert taucht nie in einer Meldung auf
+function setEnv(name, value) {
+  for (let i = 0; i < 2; i++) if (spawnSync(`${NL} env:set ${name} ${value} --force`, { shell: true, stdio: 'ignore' }).status === 0) return true;
+  console.log(`  ! ${name} konnte gerade nicht übertragen werden – bei Netlify bleibt der bisherige Wert.`); return false;
+}
 const step = t => console.log(`\n▶ ${t}`);
 
 step('Spielkern testen');
@@ -48,10 +53,17 @@ const svPre = fs.existsSync('.skyrush.json') ? JSON.parse(fs.readFileSync('.skyr
 const domain = String(svPre.DOMAIN || site.custom_domain || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 async function domainLive(d) {
   if (!d) return false;
-  try { const r = await fetch(`https://${d}/api/health`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }); const j = await r.json(); return r.ok && j.ok === true; } catch { return false; }
+  for (let i = 0; i < 4; i++) {
+    try { const r = await fetch(`https://${d}/api/health`, { cache: 'no-store', signal: AbortSignal.timeout(20000) }); const j = await r.json(); if (r.ok && j.ok === true) return true; } catch {}
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  return false;
 }
 if (domain && process.platform === 'win32') { try { execSync('ipconfig /flushdns', { stdio: 'ignore' }); } catch {} }   // alte DNS-Antworten verwerfen
-const live = await domainLive(domain);
+const reach = await domainLive(domain);
+// War die Domain schon einmal in Betrieb, bleibt sie es auch bei einer kurzen Störung der eigenen Leitung
+const live = reach || (!!domain && svPre.DOMAIN_LIVE === domain);
+if (reach && svPre.DOMAIN_LIVE !== domain) fs.writeFileSync('.skyrush.json', JSON.stringify({ ...svPre, DOMAIN_LIVE: domain }, null, 2));
 if (domain) console.log(live ? `  ✔ ${domain} ist erreichbar – Spiel, Apps und Suchmaschinen nutzen ab jetzt diese Adresse` : `  … ${domain} zeigt noch nicht hierher (DNS/Zertifikat) – vorerst bleibt ${netUrl}`);
 const url = live ? 'https://' + domain : netUrl;
 let cfg = fs.readFileSync('www/config.js', 'utf8');
@@ -60,13 +72,13 @@ if (!cfg.includes(`apiBase: '${url}'`)) { cfg = cfg.replace(/apiBase: '[^']*'/, 
 step('Admin-Schlüssel hinterlegen');
 const env = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8') : '';
 const token = ((env.match(/ADMIN_TOKEN=(.*)/) || [])[1] || '').trim();
-if (token) run(`${NL} env:set ADMIN_TOKEN ${token} --force`, { stdio: ['inherit', 'ignore', 'inherit'] });
+if (token) setEnv('ADMIN_TOKEN', token);
 else console.log('  (kein .env gefunden – erst `npm run setup` ausführen, dann ist /admin.html nutzbar)');
 const rcSecret = (env.match(/REVENUECAT_SECRET=(sk_\S+)/) || [])[1];
-if (rcSecret) run(`${NL} env:set REVENUECAT_SECRET ${rcSecret} --force`, { stdio: ['inherit', 'ignore', 'inherit'] });
+if (rcSecret) setEnv('REVENUECAT_SECRET', rcSecret);
 // Duell-Relais (Cloudflare TURN): Direktverbindung auch in strengen Mobilfunknetzen – optional, per SKY-RUSH-DUELL-RELAIS.bat eingetragen
 const turnId = ((env.match(/CF_TURN_KEY_ID=([A-Za-z0-9_-]+)/) || [])[1] || '').trim(), turnTok = ((env.match(/CF_TURN_KEY_TOKEN=([A-Za-z0-9_.-]+)/) || [])[1] || '').trim();
-if (turnId && turnTok) { run(`${NL} env:set CF_TURN_KEY_ID ${turnId} --force`, { stdio: ['inherit', 'ignore', 'inherit'] }); run(`${NL} env:set CF_TURN_KEY_TOKEN ${turnTok} --force`, { stdio: ['inherit', 'ignore', 'inherit'] }); console.log('  ✔ Duell-Relais (Cloudflare TURN) eingerichtet'); }
+if (turnId && turnTok) { if (setEnv('CF_TURN_KEY_ID', turnId) && setEnv('CF_TURN_KEY_TOKEN', turnTok)) console.log('  ✔ Duell-Relais (Cloudflare TURN) eingerichtet'); }
 
 step('Sichtbarkeit: Info-Seiten in 11 Sprachen, Sitemap, strukturierte Daten, llms.txt');
 const seo = await import('./seo.mjs');
