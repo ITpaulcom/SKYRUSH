@@ -4972,10 +4972,12 @@ function drawCrown(x, y, s) {
   ctx.fillStyle = '#FF5A7A'; ctx.beginPath(); ctx.arc(0, 1, 2.6, 0, 7); ctx.fill();
   ctx.restore();
 }
-// Eigener Name über der Figur. Im Menü groß mit Profilbild und Stift (antippen = Profil), im Lauf klein und ohne Ablenkung.
+// Eigener Name über der Figur. Im Menü groß mit Profilbild und Stift (antippen = Profil), im Duell klein. Allein blendet er beim Start aus.
 const TAG = { w: 0, sig: '', txt: '', box: '', rect: null };
 function drawNameTag(world, ix, iy) {
   const e = homeE, name = save.name || (e > .02 ? tr('Name wählen') : ''), p = world.p;
+  const fade = DUEL.on ? 1 : Math.min(1, e * 1.6);
+  if (fade < .02) { TAG.rect = null; return; }
   if (!name || p.down > 0 || (G && G.over)) return;
   const k = e > 0 ? hmV.k : 1, tx = v => e > 0 ? hmV.x + (v - hmV.ax) * k : v, ty = v => e > 0 ? hmV.y + (v - hmV.ay) * k : v;
   const r = SZ.player * S * k, up = headUp(), head = v => ty(sy(v)) - r * 1.12 - r * up, Z = 1 + (tagZ() - 1) * e, h = (20 + 12 * e) * Z;
@@ -4997,12 +4999,12 @@ function drawNameTag(world, ix, iy) {
   if (y > ch + 40) return;
   ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   const duel = DUEL.on && e < .5;
-  ctx.globalAlpha = duel ? .95 : .62 + .1 * e; ctx.fillStyle = duel ? '#FFC83D' : '#1B1240'; rr(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+  ctx.globalAlpha = duel ? .95 : (.62 + .1 * e) * fade; ctx.fillStyle = duel ? '#FFC83D' : '#1B1240'; rr(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
   if (duel) { ctx.strokeStyle = '#1B1240'; ctx.lineWidth = 2.5; ctx.stroke(); }
-  ctx.globalAlpha = duel ? 1 : .92 + .08 * e; ctx.fillStyle = duel ? '#1B1240' : '#fff'; ctx.font = f(TAG.fs);
+  ctx.globalAlpha = duel ? 1 : (.92 + .08 * e) * fade; ctx.fillStyle = duel ? '#1B1240' : '#fff'; ctx.font = f(TAG.fs);
   ctx.fillText(new String(TAG.txt), x - w / 2 + pad + ic, y + 1);   // new String: Spielernamen nie übersetzen
   if (e > .05) {
-    const a = avatarImg(myAvatar()), d = h - 7; ctx.globalAlpha = e;
+    const a = avatarImg(myAvatar()), d = h - 7; ctx.globalAlpha = e * fade;
     if (a && a.width) ctx.drawImage(a, x - w / 2 + 3.5, y - d / 2, d, d);
     ctx.translate(x + w / 2 - pad - 6 * Z, y); ctx.rotate(Math.PI / 4); ctx.scale(Z, Z); ctx.fillStyle = '#FFD966'; rr(-2.2, -7, 4.4, 9.5, 1.2); ctx.fill(); ctx.beginPath(); ctx.moveTo(-2.2, 3.4); ctx.lineTo(2.2, 3.4); ctx.lineTo(0, 7.4); ctx.closePath(); ctx.fill();
   }
