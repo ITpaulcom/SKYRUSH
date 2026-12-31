@@ -488,6 +488,7 @@ button.pill{cursor:pointer;font:inherit;font-weight:700;color:var(--ink)}
 .lb .sc{font-weight:700;font-variant-numeric:tabular-nums}
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:2px dashed rgba(27,18,64,.15)}
 .set a{color:var(--ink);font-weight:700}
+.set.ntfr{padding:8px 2px 8px 18px;font-size:15px}.row.even{align-items:stretch}.row.even>.btn{flex:1 1 0;min-width:0}
 .set .btn{padding:8px 14px;font-size:15px;box-shadow:0 3px 0 var(--ink)}
 .set>span:first-child{min-width:0;flex:1 1 auto}.set .btn{flex:0 1 auto;max-width:55%;white-space:normal;line-height:1.2}
 @media (max-width:360px){.set .btn{padding:8px 10px;font-size:14px}}
@@ -999,6 +1000,7 @@ import { Pad, pickDefault, focusEl, move as padMove } from './pad.js';
 import { loadCachedRemote, refreshRemote } from './remote.js';
 import { createMesh, p2pOk } from './p2p.js';
 import { GameCenter, onEventLink } from './gamecenter.js';
+import { Notify } from './notify.js';
 import { drawScene, sceneOnly, warmScene, gasOf, bakeGas } from './worlds.js';
 import { drawChest, ChestStage, WheelStage, PAL as CHEST_LOOK, rocketIcon } from './reveal.js';
 loadCachedRemote();   // Werbe-/Anbieter-Einstellungen aus der Zentrale (letzter Stand) – vor dem Start der Werbung
@@ -5818,6 +5820,8 @@ function openSettings() {
     <div class="set"><span>Testen</span><div class="tiltmeter" id="s-tm"><i></i><b></b></div></div>` : ''}
     ${Pad.connected || save.padSeen ? `<div class="set"><span>🎮 Controller<br><span class="muted small">${Pad.connected ? 'Verbunden' : 'Nicht verbunden'}</span></span><button class="btn" id="s-pad">Belegung</button></div>` : ''}
     <div class="set"><span>Pausen-Hinweis nach 45 Min.</span>${sw('s-brk', save.breakReminder)}</div>
+    ${Notify.available ? `<div class="set"><span>Erinnerungen<br><span class="muted small" id="s-ntf-t">Höchstens eine am Tag, nie nachts</span></span>${sw('s-ntf', Notify.pref.on)}</div>
+    ${Notify.pref.on ? [['daily', 'Tagesbelohnung und Glücksrad'], ['tour', 'Wochenturnier'], ['season', 'Saison']].map(([k, n]) => `<div class="set ntfr"><span>${n}</span>${sw('s-ntf-' + k, Notify.pref[k] !== false)}</div>`).join('') : ''}` : ''}
     ${Monetize.iapChannel ? `<div class="set"><span>Werbefrei<br><span class="muted small">Keine Werbepausen. Freiwillige Bonus-Videos bleiben.</span></span><button class="btn" id="s-noads" ${Monetize.noAds ? 'disabled' : ''}>${Monetize.noAds ? 'Aktiv' : (Monetize.shopInfo().noAds.price || 'Kaufen')}</button></div>
     <div class="set"><span>Käufe wiederherstellen<br><span class="muted small">z. B. nach Handywechsel oder Neuinstallation</span></span><button class="btn" id="s-restore">Wiederherstellen</button></div>
     <div class="set"><span>${fmt(CONFIG.economy.coinPack)} Münzen</span><button class="btn" id="s-coins">Kaufen</button></div>` : ''}
@@ -5829,6 +5833,12 @@ function openSettings() {
     <p class="muted small" id="s-msg"></p>`);
   const tog = (id, key) => $(id).onclick = () => { save[key] = !save[key]; persist(); $(id).classList.toggle('on', save[key]); $(id).setAttribute('aria-checked', save[key]); };
   tog('s-sound', 'sound'); tog('s-hap', 'haptics'); tog('s-brk', 'breakReminder');
+  if ($('s-ntf')) {
+    const NOPE = 'Dein Handy blockiert Mitteilungen. Du kannst sie in den Handy-Einstellungen bei Sky Duell erlauben.';
+    $('s-ntf').onclick = async () => { if (Notify.pref.on) await Notify.disable(); else if (!(await Notify.enable())) return msg(NOPE); if ($('s-ntf')) openSettings(); };
+    for (const k of ['daily', 'tour', 'season']) if ($('s-ntf-' + k)) $('s-ntf-' + k).onclick = e => { const v = Notify.pref[k] === false; Notify.topic(k, v); e.currentTarget.classList.toggle('on', v); e.currentTarget.setAttribute('aria-checked', String(v)); };
+    Notify.blocked().then(b => { if (b && $('s-ntf')) msg(NOPE); });
+  }
   if ($('s-pad')) $('s-pad').onclick = openPadHelp;
   $('s-look').onclick = openLooks;
   $('s-acct').onclick = () => openAccount();
@@ -5902,11 +5912,22 @@ function openStreak(reward) {
     const got = er.res; refreshHome();
     confetti(40); flash();
     await claimView(rewardCards(got), `${got.chest ? '<button class="btn go" id="st-chest">Truhe öffnen</button>' : ''}<button class="btn ${got.chest ? '' : 'go'}" id="st-done">Super!</button>`, () => {
-      $('st-done').onclick = () => closeSheet(); if ($('st-chest')) $('st-chest').onclick = () => openChests();
+      $('st-done').onclick = () => { closeSheet(); askNotify(); }; if ($('st-chest')) $('st-chest').onclick = () => openChests();
     });
   };
   $('st-ok').onclick = () => take(1);
   if ($('st-ad')) $('st-ad').onclick = async () => { if (await Monetize.rewarded('streak_double')) take(2); };
+}
+// Einmalige Frage (nur in den Apps, ab dem zweiten Tag). Beide Antworten sind gleichwertig; ändern geht jederzeit in den Optionen.
+function askNotify() {
+  if (!Notify.shouldAsk(save) || Monetize.portal) return;
+  Notify.asked();
+  openSheet(`<div class="mono">Erinnerungen</div><h2>Sollen wir dir Bescheid geben?</h2>
+    <p>Zum Beispiel, wenn deine Tagesbelohnung bereitliegt oder das Turnier endet.</p>
+    <p class="muted small">Höchstens eine am Tag, nie nachts. In den Optionen kannst du das jederzeit ändern.</p>
+    <div class="row even"><button class="btn" id="nt-no">Nein danke</button><button class="btn" id="nt-yes">Ja, gern</button></div>`);
+  $('nt-no').onclick = closeSheet;
+  $('nt-yes').onclick = async () => { const ok = await Notify.enable(); closeSheet(); toast(ok ? 'Erinnerungen sind an' : 'Erinnerungen bleiben aus'); };
 }
 // ---------- Belohnungs-Präsentation (Truhen, Glücksrad, Tagesserie) ----------
 const stageHTML = id => `<canvas class="rvcv" id="${id}"></canvas>`;
@@ -6339,13 +6360,14 @@ else acctResume();
 Net.ensure().then(() => { if (Net.uid()) Monetize.setUser(Net.uid()); vaultFlush().catch(() => {}).finally(adoptFinish); acSeed(); if (Net.online()) refreshRemote(() => Net.config()).then(ok => { if (ok) { Monetize.refresh(); acctRow(); } }); }).catch(() => adoptFinish());
 // Game Center (iPhone/iPad) und Links aus App-Store-Events: skyrush://event/duell | cup | saison | tagesrun | erfolge
 GameCenter.init(() => save);
-const EVENT_GO = { duell: () => openDuel(), cup: () => save.tour.period !== C.weekKey() || save.tour.used < CONFIG.tournament.freeAttempts ? openTourLobby() : openLeaderboard('tournament'), saison: () => openSeason(), tagesrun: () => openLeaderboard('daily'), erfolge: () => openAchievements() };
+const EVENT_GO = { duell: () => openDuel(), cup: () => save.tour.period !== C.weekKey() || save.tour.used < CONFIG.tournament.freeAttempts ? openTourLobby() : openLeaderboard('tournament'), saison: () => openSeason(), tagesrun: () => openLeaderboard('daily'), erfolge: () => openAchievements(), belohnung: () => openRewards() };
 let eventT = 0;
 function goEvent(k, tries = 0) {
   clearTimeout(eventT); if (!EVENT_GO[k] || tries > 200) return;
   if ((G && !G.over) || $('home').hidden || sheetOpen) return void (eventT = setTimeout(goEvent, 600, k, tries + 1));   // nie einen Lauf oder ein offenes Fenster unterbrechen
   EVENT_GO[k]();
 }
+Notify.init(() => save, tr, k => { clearTimeout(eventT); eventT = setTimeout(goEvent, 700, k); });   // Erinnerung angetippt → passendes Fenster
 onEventLink(k => { clearTimeout(eventT); eventT = setTimeout(goEvent, 900, k); });
 // Direkt zum Duell (Link „#duel“ von der Info-Seite)
 if (location.hash === '#duel') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { if (!G && !sheetOpen) openDuel(); }, 700); }
@@ -6357,7 +6379,7 @@ if (AC.restored) setTimeout(() => toast('Spielstand wurde wiederhergestellt'), 1
 if (new URLSearchParams(location.search).has('debug') && !Monetize.portal) setTimeout(openRevenue, 300);   // nur ?debug, nie auf Portalen (dort hängt z. B. sdk_debug an der Adresse)
 if (native) cap.Plugins?.SplashScreen?.hide?.();
 if ('serviceWorker' in navigator && !native && !Monetize.portal && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-if (DEV_HOST) window.__sky = { goEvent, GameCenter, openRewards, openProfile, get G() { return G; }, bgBench: (y, n = 60, low = false) => { const oc = cam, ol = lowFx; cam = y; lowFx = low; drawBackground(0, y); ctx.getImageData(0, 0, 1, 1); const t0 = performance.now(); for (let i = 0; i < n; i++) { drawBackground(1 + i / 60, y); ctx.getImageData(0, 0, 1, 1); } const r = (performance.now() - t0) / n; cam = oc; lowFx = ol; return r; }, worldAt: y => C.worldAt(y), oppsOnScreen: () => { const at = (p, fx = 0, fy = 0) => { const px = p.ox + (p.x - p.ox) * alpha + fx, py = p.oy + (p.y - p.oy) * alpha + fy; return { x: sx(px * C.LANE_W + C.LANE_W / 2), y: sy(py) - SZ.player * S * 1.12, down: p.down || 0 }; }; return { me: G ? at(G.p) : null, opps: (DUEL.opps || []).map(o => at(o.s.p, o.fx, o.fy)), colX, colW, cw, ch }; }, stepFrame: t => { perfN = 0; perfSum = 0; frameBody(t); }, fnBench: (name, y, n = 40) => { const F = { glow: () => drawHeavenGlow(1, y), amb: () => drawAmbient(1, y), fx: () => { const [A] = biomeBlend(y); drawWorldFx(A, 1, 1, y); }, bg: () => drawBackground(1, y), walls: () => drawWalls(1, 1 / 60) }[name]; const oc = cam; cam = y; F(); ctx.getImageData(0, 0, 1, 1); const t0 = performance.now(); for (let i = 0; i < n; i++) { F(); ctx.getImageData(0, 0, 1, 1); } cam = oc; return (performance.now() - t0) / n; }, paintBg: (y, t = 1, wy = null) => { const oc = cam; cam = y; drawBackground(t, y); drawWalls(t); if (wy !== null) { const p = { id: 1, lane: C.START_LANE, y: y + 200, type: '' }; for (let i = 0; i < 6; i++) drawPlatform({ id: i * 3 + 1, lane: 3 + i, y: y + 120 + i * 70, type: '' }, t, 0); } cam = oc; return cv.toDataURL('image/jpeg', .82); }, Monetize, previewChar, openTourLobby, showTourPrize, showDailyPrize, openLeaderboard, openShop, showResults, showRestore, wallBench: n => { const t0 = performance.now(); for (let i = 0; i < n; i++) drawWalls(i / 60, 1 / 60, G, G.p.x, G.p.y); return (performance.now() - t0) / n; }, train: r => startTraining(r), restore: r => { save.restoreMsg = r; showRestore(); }, duelSetup: (r) => duelSetup(r || {}, () => {}, () => {}), duelLobby: (r, q) => duelLobby(r, q), edge: (k, f = 2.5) => { edgeK = k; edgeFx = f; }, Vault, vaultFlush, eco, act, startGame, C, save, DUEL, openDuel, openShop, openSeason, closeSheet: () => closeSheet(), openChests: () => openChests(), refresh: () => refreshHome(), openAchievements, openLeaderboard, openLevel, openMissions, openSets, openSettings, openStreak, openTasks, openWheel, offerRescue: (...a) => offerRescue(...a), tutorial: () => tutorial() };
+if (DEV_HOST) window.__sky = { goEvent, Notify, askNotify, GameCenter, openRewards, openProfile, get G() { return G; }, bgBench: (y, n = 60, low = false) => { const oc = cam, ol = lowFx; cam = y; lowFx = low; drawBackground(0, y); ctx.getImageData(0, 0, 1, 1); const t0 = performance.now(); for (let i = 0; i < n; i++) { drawBackground(1 + i / 60, y); ctx.getImageData(0, 0, 1, 1); } const r = (performance.now() - t0) / n; cam = oc; lowFx = ol; return r; }, worldAt: y => C.worldAt(y), oppsOnScreen: () => { const at = (p, fx = 0, fy = 0) => { const px = p.ox + (p.x - p.ox) * alpha + fx, py = p.oy + (p.y - p.oy) * alpha + fy; return { x: sx(px * C.LANE_W + C.LANE_W / 2), y: sy(py) - SZ.player * S * 1.12, down: p.down || 0 }; }; return { me: G ? at(G.p) : null, opps: (DUEL.opps || []).map(o => at(o.s.p, o.fx, o.fy)), colX, colW, cw, ch }; }, stepFrame: t => { perfN = 0; perfSum = 0; frameBody(t); }, fnBench: (name, y, n = 40) => { const F = { glow: () => drawHeavenGlow(1, y), amb: () => drawAmbient(1, y), fx: () => { const [A] = biomeBlend(y); drawWorldFx(A, 1, 1, y); }, bg: () => drawBackground(1, y), walls: () => drawWalls(1, 1 / 60) }[name]; const oc = cam; cam = y; F(); ctx.getImageData(0, 0, 1, 1); const t0 = performance.now(); for (let i = 0; i < n; i++) { F(); ctx.getImageData(0, 0, 1, 1); } cam = oc; return (performance.now() - t0) / n; }, paintBg: (y, t = 1, wy = null) => { const oc = cam; cam = y; drawBackground(t, y); drawWalls(t); if (wy !== null) { const p = { id: 1, lane: C.START_LANE, y: y + 200, type: '' }; for (let i = 0; i < 6; i++) drawPlatform({ id: i * 3 + 1, lane: 3 + i, y: y + 120 + i * 70, type: '' }, t, 0); } cam = oc; return cv.toDataURL('image/jpeg', .82); }, Monetize, previewChar, openTourLobby, showTourPrize, showDailyPrize, openLeaderboard, openShop, showResults, showRestore, wallBench: n => { const t0 = performance.now(); for (let i = 0; i < n; i++) drawWalls(i / 60, 1 / 60, G, G.p.x, G.p.y); return (performance.now() - t0) / n; }, train: r => startTraining(r), restore: r => { save.restoreMsg = r; showRestore(); }, duelSetup: (r) => duelSetup(r || {}, () => {}, () => {}), duelLobby: (r, q) => duelLobby(r, q), edge: (k, f = 2.5) => { edgeK = k; edgeFx = f; }, Vault, vaultFlush, eco, act, startGame, C, save, DUEL, openDuel, openShop, openSeason, closeSheet: () => closeSheet(), openChests: () => openChests(), refresh: () => refreshHome(), openAchievements, openLeaderboard, openLevel, openMissions, openSets, openSettings, openStreak, openTasks, openWheel, offerRescue: (...a) => offerRescue(...a), tutorial: () => tutorial() };
 </script>
 </body>
 </html>

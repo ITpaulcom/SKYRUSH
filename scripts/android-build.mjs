@@ -125,6 +125,9 @@ log(`  Version ${vc}`);
 
 // ---------- 6. Bauen ----------
 step(6, 'App bauen (dauert beim ersten Mal 5–10 Minuten)');
+// Neue Bausteine (z. B. Erinnerungen) nachinstallieren, wenn sie im node_modules-Ordner noch fehlen
+{ const dep = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).dependencies || {}).filter(d => !fs.existsSync(path.join(ROOT, 'node_modules', d, 'package.json')));
+  if (dep.length) { log('  Installiere: ' + dep.join(', ')); run('npm', ['install', '--no-audit', '--no-fund']); } }
 run('node', ['scripts/configure-native.mjs']);
 run('npx', ['cap', 'sync', 'android']);
 if (GALAXY) {
@@ -132,7 +135,7 @@ if (GALAXY) {
   fs.writeFileSync(path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'public', 'channel.js'), "// Galaxy-Build – automatisch erzeugt\nexport const CHANNEL = 'galaxy';\n");
   const MF = path.join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), orig = fs.readFileSync(MF, 'utf8');
   process.on('exit', () => { try { fs.writeFileSync(MF, orig); } catch {} });   // Original immer zurück – auch bei Fehlern
-  fs.writeFileSync(MF, orig.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android"', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"')
+  fs.writeFileSync(MF, (orig.includes('xmlns:tools') ? orig : orig.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android"', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"'))
     .replace('<uses-permission android:name="android.permission.INTERNET" />', '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />'));
   run(path.join(ROOT, 'android', 'gradlew.bat'), ['assembleRelease', `-PversionCode=${vc}`, '--no-daemon', '--console=plain'], { cwd: path.join(ROOT, 'android') });
   const apk = path.join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');

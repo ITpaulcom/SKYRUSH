@@ -9,6 +9,7 @@
       "@capacitor-community/admob",
       "@capacitor-community/in-app-review",
       "@capacitor/haptics",
+      "@capacitor/local-notifications",
       "@revenuecat/purchases-capacitor"
     ]
   },
@@ -27,6 +28,11 @@
     "SystemBars": {
       "style": "DARK",
       "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_sky",
+      "iconColor": "#FF5CA8",
+      "presentationOptions": []
     }
   }
 }
